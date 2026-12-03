@@ -1,0 +1,98 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: sahayai-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sahayai}
+      POSTGRES_USER: ${POSTGRES_USER:-sahayai}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sahayai_dev_pass}
+    ports:
+      - "${DB_HOST_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sahayai} -d ${POSTGRES_DB:-sahayai}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+    container_name: sahayai-redis
+    ports:
+      - "${REDIS_HOST_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  core-service:
+    build:
+      context: ./core-service
+      dockerfile: Dockerfile
+    container_name: sahayai-core
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-sahayai}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-sahayai}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-sahayai_dev_pass}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      JWT_SECRET: ${JWT_SECRET:-change_me_jwt_secret_at_least_32_characters_long}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-change_me_internal_shared_api_key}
+      AI_SERVICE_URL: http://ai-service:8000
+      SCHEMES_SEED_PATH: /app/data/schemes_seed.json
+      SCHEMES_SEED_ENABLED: ${SCHEMES_SEED_ENABLED:-true}
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/app/data
+
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    container_name: sahayai-ai
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-sahayai}:${POSTGRES_PASSWORD:-sahayai_dev_pass}@db:5432/${POSTGRES_DB:-sahayai}
+      REDIS_URL: redis://redis:6379/0
+      CORE_SERVICE_URL: http://core-service:8080
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-change_me_internal_shared_api_key}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-intfloat/multilingual-e5-small}
+      LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-gemini-2.0-flash}
+      RAW_PDFS_DIR: /app/data/raw_pdfs
+      EVAL_QUESTIONS_PATH: /app/data/eval_questions.json
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - hf_cache:/root/.cache/huggingface
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080}
+    container_name: sahayai-frontend
+    depends_on:
+      - core-service
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080}
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:
+  hf_cache:
