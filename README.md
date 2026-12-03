@@ -1,0 +1,69 @@
+# SahayAI
+
+[![CI](https://github.com/abhijeetshaarma/sahayai/actions/workflows/ci.yml/badge.svg)](https://github.com/abhijeetshaarma/sahayai/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+**SahayAI** is a multilingual (English, Hindi, Odia) government scheme discovery assistant combining **Retrieval-Augmented Generation (RAG)** with a **deterministic Kleene three-valued rule-based eligibility engine**.
+
+> **Core Principle:** The LLM extracts facts and explains official guidelines with citations—**the deterministic Java rule engine always decides eligibility**.
+
+## Key Features
+
+- **Multilingual Chat (`en`, `hi`, `or`):** Automatic Unicode script detection (`U+0B00–U+0B7F` Odia, `U+0900–U+097F` Devanagari/Hindi, English fallback) + browser Web Speech API voice input/output option.
+- **Deterministic Kleene 3-Valued Rule Engine:** Built in Java 21 using the **Composite & Strategy patterns** (`RuleNode`, `ConditionNode`, `AllNode`, `AnyNode`, `NotNode`) supporting `TRUE` / `FALSE` / `UNKNOWN` $\rightarrow$ `ELIGIBLE` / `NOT_ELIGIBLE` / `NEED_INFO`, with an information-gain **Next-Question Selector**.
+- **Hybrid Multilingual RAG:** PyMuPDF + Tesseract OCR (`eng`, `hin`, `ori`) ingestion pipeline, 300–500 word overlapping chunks, `intfloat/multilingual-e5-small` (`passage:` / `query:` prefixes), and PostgreSQL `pgvector` (HNSW) + `tsvector` (GIN) Reciprocal Rank Fusion.
+- **36+ Curated Schemes:** Central and Odisha state schemes across farmers, students, women, senior citizens, health, housing, and small business.
+- **Security & Admin Panel:** JWT access + refresh tokens, BCrypt, `@PreAuthorize` (`CITIZEN` / `ADMIN`), `@ControllerAdvice` unified errors, scheme/rule CRUD with validator, PDF upload & re-indexing, checklist PDF export, feedback tracking, and evaluation runner.
+
+## Repository Structure
+
+```text
+sahayai/
+├── .github/workflows/   # CI & deployment pipelines
+├── core-service/        # Java 21 + Spring Boot 3 (Auth, Profiles, Rule Engine, Admin, PDF Export)
+├── ai-service/          # Python 3.12 + FastAPI (Ingestion, Hybrid RAG, LLM Orchestration, Eval)
+├── frontend/            # Next.js + Tailwind CSS (Multilingual UI, Chat, Schemes, Admin)
+├── infra/               # Production compose, Caddyfile, deploy script
+├── data/                # schemes_seed.json, raw_pdfs/, eval_questions.json
+├── docs/                # architecture.md, decisions.md, data-sources.md
+└── docker-compose.yml   # Local PostgreSQL 16 (pgvector) + Redis 7 + Services
+```
+
+## Quick Start (Local Development)
+
+1. Copy environment variables:
+   ```bash
+   cp .env.example .env
+   ```
+2. Start PostgreSQL (`pgvector/pgvector:pg16`) and Redis (`redis:7`):
+   ```bash
+   docker compose up -d db redis
+   ```
+3. Run `core-service` (Spring Boot runs Flyway migrations and seeds `data/schemes_seed.json` in `dev` profile):
+   ```bash
+   cd core-service
+   mvn spring-boot:run
+   ```
+4. Run `ai-service` and ingest scheme PDFs:
+   ```bash
+   cd ai-service
+   python -m venv .venv
+   # Activate venv, then:
+   pip install -r requirements.txt
+   python scripts/ingest_all.py
+   uvicorn app.main:app --reload --port 8000
+   ```
+5. Run `frontend`:
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+
+Open `http://localhost:3000` for the web UI and `http://localhost:8080/swagger-ui.html` for OpenAPI docs.
+
+## Documentation
+- [Architecture Overview](docs/architecture.md)
+- [Design Decisions](docs/decisions.md)
+- [Official Scheme Data Sources](docs/data-sources.md)
+- [Project Status](PROJECT_STATUS.md) & [Test Report](TEST_REPORT.md)
