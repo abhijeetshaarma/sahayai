@@ -1,0 +1,152 @@
+export const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
+
+export interface UserSummary {
+  id: string;
+  email: string;
+  role: "CITIZEN" | "ADMIN";
+  preferredLang: "en" | "hi" | "or";
+}
+
+export interface AuthResponse {
+  accessToken: string;
+  refreshToken: string;
+  tokenType: string;
+  expiresInSeconds: number;
+  user: UserSummary;
+}
+
+export interface SchemeItem {
+  id: string;
+  slug: string;
+  name: Record<string, string>;
+  category: string;
+  level: string;
+  state: string | null;
+  benefits: Record<string, string>;
+  documentsRequired: string[];
+  deadline: string | null;
+  applyUrl: string | null;
+  sourceUrl: string | null;
+  active: boolean;
+  rule: Record<string, unknown> | null;
+  ruleVersion: number | null;
+}
+
+export interface EligibilityItem {
+  schemeId: string;
+  slug: string;
+  name: Record<string, string>;
+  category: string;
+  level: string;
+  state: string | null;
+  benefits: Record<string, string>;
+  documentsRequired: string[];
+  applyUrl: string | null;
+  sourceUrl: string | null;
+  status: "ELIGIBLE" | "NOT_ELIGIBLE" | "NEED_INFO";
+  missingFields: string[];
+  reasons: string[];
+}
+
+export interface ChatSource {
+  source_file: string;
+  page: number | null;
+  section: string | null;
+  slug: string | null;
+  score: number;
+}
+
+export interface ChatResponse {
+  conversationId: string;
+  messageId: string;
+  lang: string;
+  answer: string;
+  profile: Record<string, unknown>;
+  eligibility: EligibilityItem[];
+  nextQuestion: { field: string; schemesUnlocked: number } | null;
+  sources: ChatSource[];
+  latencyMs: number;
+}
+
+function getTokens(): { access: string | null; refresh: string | null } {
+  if (typeof window === "undefined") return { access: null, refresh: null };
+  return {
+    access: localStorage.getItem("sahayai_access_token"),
+    refresh: localStorage.getItem("sahayai_refresh_token"),
+  };
+}
+
+export function saveAuthSession(auth: AuthResponse): void {
+  localStorage.setItem("sahayai_access_token", auth.accessToken);
+  localStorage.setItem("sahayai_refresh_token", auth.refreshToken);
+  localStorage.setItem("sahayai_user", JSON.stringify(auth.user));
+}
+
+export function clearAuthSession(): void {
+  localStorage.removeItem("sahayai_access_token");
+  localStorage.removeItem("sahayai_refresh_token");
+  localStorage.removeItem("sahayai_user");
+}
+
+async function tryRefreshToken(): Promise<string | null> {
+  const { refresh } = getTokens();
+  if (!refresh) return null;
+  const res = await fetch(`${API_BASE}/api/auth/refresh`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ refreshToken: refresh }),
+  });
+  if (!res.ok) {
+    clearAuthSession();
+    return null;
+  }
+  const data: AuthResponse = await res.json();
+  saveAuthSession(data);
+  return data.accessToken;
+}
+
+export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const { access } = getTokens();
+  const headers = new Headers(init.headers);
+  if (!(init.body instanceof FormData) && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+  if (access) {
+    headers.set("Authorization", `Bearer ${access}`);
+  }
+
+  let res = await fetch(`${API_BASE}${path}`, { ...init, headers });
+  if (res.status === 401 && access) {
+    const newAccess = await tryRefreshToken();
+    if (newAccess) {
+      headers.set("Authorization", `Bearer ${newAccess}`);
+      res = await fetch(`${API_BASE}${path}`, { ...init, headers });
+    }
+  }
+
+  if (!res.ok) {
+    let errMsg = `Request failed (${res.status})`;
+    try {
+      const body = await res.json();
+      if (body.fieldErrors) {
+        errMsg = Object.entries(body.fieldErrors)
+          .map(([k, v]) => `${k}: ${v}`)
+          .join("; ");
+      } else if (body.message) {
+        errMsg = body.message;
+      }
+    } catch {
+      // ignore parse failure
+    }
+    throw new Error(errMsg);
+  }
+
+  if (res.status === 204) {
+    return undefined as T;
+  }
+  return res.json() as Promise<T>;
+}
+
+export function checklistPdfUrl(schemeId: string): string {
+  return `${API_BASE}/api/export/checklist/${schemeId}`;
+}
