@@ -50,5 +50,5 @@
 ## Phase 7: Full Verification, Release & Final Report
 - [x] Run full live E2E verification across `core-service`, `ai-service`, `frontend`, `pgvector/pgvector:pg16`, and `redis:7`
 - [x] Update `TEST_REPORT.md` with exact observed outputs
-- [ ] Push all changes to `abhijeetshaarma/sahayai` and verify CI green
-- [ ] Tag `v0.1.0` after CI passes
+- [x] Push all changes to `abhijeetshaarma/sahayai` and verify CI green (Run `47208924576`)
+- [x] Tag `v0.1.0` after CI passes

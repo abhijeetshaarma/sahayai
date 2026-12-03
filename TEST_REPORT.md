@@ -41,3 +41,9 @@
   - `POST /api/feedback`: HTTP `201`
   - `GET /api/export/checklist/{schemeId}`: HTTP `200`, `application/pdf`, `1159` bytes
   - `POST /api/admin/eval/run` (`ADMIN` JWT): `{"total_questions": 15, "retrieval_top5_recall": 1.0, "eligibility_accuracy": 1.0, "language_detection_accuracy": 1.0}`
+
+## 6. GitHub Actions CI Verification
+- **Workflow Run:** `47208924576` on `abhijeetshaarma/sahayai` (`main`)
+  - `Core Service (Java 21 / Maven)`: **PASSED** in 1m16s
+  - `Frontend (Next.js / Lint & Build)`: **PASSED** in 34s
+  - `AI Service (Python 3.12 / Ruff & Pytest)`: **PASSED** in 2m2s
