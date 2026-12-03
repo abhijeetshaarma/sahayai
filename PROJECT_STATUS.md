@@ -1,22 +1,16 @@
 # SahayAI — Project Status
 
 **Last Updated:** 2026-12-04  
-**Repository Target:** `https://github.com/abhijeetshaarma/sahayai` (`abhijeetshaarma01@gmail.com`)  
-**Current Phase:** Phase 1 — Repository Setup, Documentation, and Data Baseline
+**Repository:** `https://github.com/abhijeetshaarma/sahayai` (`abhijeetshaarma01@gmail.com`)  
+**Current Phase:** MVP Complete & Verified Locally — Ready for CI & Deployment Target Confirmation
 
-## Environment Verification
-- **Git:** `2.56.0.windows.2` (local user configured: `Abhijeet Kumar Sharma <abhijeetshaarma01@gmail.com>`)
-- **GitHub CLI (`gh`):** `2.106.0` (authenticated as `abhijeetshaarma`, email `abhijeetshaarma01@gmail.com`)
-- **Java:** Temurin `21.0.13.1` LTS (`JAVA_HOME` default was JDK 25; using JDK 21 for Maven builds)
-- **Maven:** `3.10.0`
-- **Python:** `3.12.3`
-- **Node.js / npm:** `v26.3.0` / `11.16.0`
-- **Docker / Compose:** `29.10.1` / `v5.8.1` (daemon running)
-- **Tesseract OCR (host):** `v5.5.3` (`eng`, `osd` on host; `eng`, `hin`, `ori` configured in `ai-service` Docker image)
-- **LLM API Keys in Env:** Not set yet (building multi-provider abstraction + offline fallback; will request key / deployment target when ready for live external LLM calls & hosting)
+## Verified Components
+1. `core-service/` — Java 21 + Spring Boot 3 (Flyway `V1__init.sql`, JWT + Refresh, BCrypt, `@PreAuthorize`, `@ControllerAdvice`, 11-field Profile API, 36-scheme Seed Loader, Kleene 3-valued Rule Engine with 54 unit tests + Next-Question Selector + Rule Validator, Admin CRUD + PDF upload/reindex/eval triggers, Checklist PDF export, Testcontainers `pgvector/pgvector:pg16` IT).
+2. `ai-service/` — Python 3.12 + FastAPI (PyMuPDF + Tesseract OCR fallback, cleaner, 300–500w/50–80w-overlap chunker, `intfloat/multilingual-e5-small` embeddings with `passage:`/`query:` prefixes, idempotent `document_chunks` + `ingestion_jobs`, hybrid pgvector HNSW + `tsvector` GIN RRF retrieval, Unicode EN/HI/OR detector, pluggable LLM provider, 8-step chat orchestrator, `eval_runs` harness).
+3. `frontend/` — Next.js 15 + Tailwind CSS (Multilingual EN/HI/OR UI, chat with citations & eligibility badges, browser Web Speech API voice stretch, schemes directory, 11-field profile editor, auth pages, admin console).
+4. `data/` & `docs/` — 36 real Central & Odisha schemes in `data/schemes_seed.json`, 37 PDFs in `data/raw_pdfs/` (including scanned OCR sample), `data/eval_questions.json`, `docs/architecture.md`, `docs/decisions.md`, `docs/data-sources.md`, `docs/api.md`, `docs/setup.md`, `docs/deployment.md`, `docs/troubleshooting.md`.
+5. `infra/` & `.github/workflows/ci.yml` — Production Docker Compose + Caddyfile + 3-job GitHub Actions CI pipeline.
 
-## Active Architecture
-1. `frontend/` — Next.js + Tailwind CSS (English, Hindi, Odia UI, chat, schemes, profile, admin panel, PDF checklist download, feedback, Web Speech API voice stretch)
-2. `core-service/` — Java 21 + Spring Boot 3 (Auth/JWT/RBAC, Profiles, Schemes, Kleene 3-valued Rule Engine, Next-Question Selector, Admin CRUD, Checklist PDF export, Flyway migrations)
-3. `ai-service/` — Python 3.12 + FastAPI (PyMuPDF + Tesseract OCR ingestion, `multilingual-e5-small` embeddings, hybrid vector + `tsvector` retrieval, Unicode language detection, profile extraction, grounded chat orchestration, evaluation harness)
-4. `infra/` & `docker-compose.yml` — PostgreSQL 16 + pgvector (`pgvector/pgvector:pg16`), Redis 7 (`redis:7`), Caddyfile / deploy configs
+## Pending Human Input (Optional for Public Hosting / Live External LLM)
+- External LLM API key (`LLM_PROVIDER` = `gemini` / `groq` / `openai`) if switching from the offline `mock` grounded synthesizer.
+- Approval of cloud/VPS hosting target before provisioning external deployment infrastructure.
