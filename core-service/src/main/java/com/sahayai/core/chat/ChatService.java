@@ -1,0 +1,192 @@
+package com.sahayai.core.chat;
+
+import com.sahayai.core.config.AppProperties;
+import com.sahayai.core.config.InternalApiKeyFilter;
+import com.sahayai.core.profile.ProfileService;
+import com.sahayai.core.rules.EvaluationResult;
+import com.sahayai.core.rules.NextQuestionSelector;
+import com.sahayai.core.rules.RuleEngineService;
+import jakarta.validation.constraints.NotBlank;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.*;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.*;
+
+@Service
+public class ChatService {
+
+    private final ConversationRepository conversationRepository;
+    private final MessageRepository messageRepository;
+    private final ProfileService profileService;
+    private final RuleEngineService ruleEngineService;
+    private final NextQuestionSelector nextQuestionSelector;
+    private final AppProperties properties;
+    private final RestTemplate restTemplate = new RestTemplate();
+
+    public ChatService(
+            ConversationRepository conversationRepository,
+            MessageRepository messageRepository,
+            ProfileService profileService,
+            RuleEngineService ruleEngineService,
+            NextQuestionSelector nextQuestionSelector,
+            AppProperties properties
+    ) {
+        this.conversationRepository = conversationRepository;
+        this.messageRepository = messageRepository;
+        this.profileService = profileService;
+        this.ruleEngineService = ruleEngineService;
+        this.nextQuestionSelector = nextQuestionSelector;
+        this.properties = properties;
+    }
+
+    @Transactional
+    @SuppressWarnings("unchecked")
+    public ChatResponse handleChat(UUID userId, ChatRequest req) {
+        long start = System.currentTimeMillis();
+        Conversation conv;
+        if (req.conversationId() != null) {
+            conv = conversationRepository.findById(req.conversationId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Conversation not found"));
+            if (!Objects.equals(conv.getUserId(), userId)) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Conversation does not belong to user");
+            }
+        } else {
+            conv = conversationRepository.save(Conversation.builder()
+                    .userId(userId)
+                    .lang(req.lang() != null ? req.lang() : "en")
+                    .build());
+        }
+
+        messageRepository.save(Message.builder()
+                .conversationId(conv.getId())
+                .role("USER")
+                .content(req.message())
+                .build());
+
+        Map<String, Object> storedProfile = profileService.getProfileData(userId);
+        List<Message> history = messageRepository.findByConversationIdOrderByCreatedAtAsc(conv.getId());
+        List<Map<String, String>> recentHistory = history.stream()
+                .skip(Math.max(0, history.size() - 8))
+                .map(m -> Map.of("role", m.getRole(), "content", m.getContent()))
+                .toList();
+
+        Map<String, Object> aiPayload = new LinkedHashMap<>();
+        aiPayload.put("message", req.message());
+        aiPayload.put("preferred_lang", req.lang() != null ? req.lang() : conv.getLang());
+        aiPayload.put("profile", storedProfile);
+        aiPayload.put("history", recentHistory);
+
+        Map<String, Object> aiResponse = callAiService(aiPayload, storedProfile);
+
+        Map<String, Object> extracted = (Map<String, Object>) aiResponse.getOrDefault("extracted_profile", Map.of());
+        Map<String, Object> mergedProfile = profileService.mergeProfile(userId, extracted);
+
+        String detectedLang = Objects.toString(aiResponse.get("lang"), conv.getLang());
+        if (!Objects.equals(conv.getLang(), detectedLang)) {
+            conv.setLang(detectedLang);
+            conversationRepository.save(conv);
+        }
+
+        String answer = Objects.toString(aiResponse.get("answer"), "");
+        List<Map<String, Object>> sources = (List<Map<String, Object>>) aiResponse.getOrDefault("sources", List.of());
+        List<Map<String, Object>> eligibility = (List<Map<String, Object>>) aiResponse.getOrDefault("eligibility", List.of());
+        Map<String, Object> nextQuestion = (Map<String, Object>) aiResponse.get("next_question");
+
+        int latencyMs = (int) (System.currentTimeMillis() - start);
+        Message assistantMsg = messageRepository.save(Message.builder()
+                .conversationId(conv.getId())
+                .role("ASSISTANT")
+                .content(answer)
+                .sources(sources)
+                .latencyMs(latencyMs)
+                .build());
+
+        return new ChatResponse(
+                conv.getId(),
+                assistantMsg.getId(),
+                detectedLang,
+                answer,
+                mergedProfile,
+                eligibility,
+                nextQuestion,
+                sources,
+                latencyMs
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public List<Conversation> listConversations(UUID userId) {
+        return conversationRepository.findByUserIdOrderByCreatedAtDesc(userId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Message> listMessages(UUID userId, UUID conversationId) {
+        Conversation conv = conversationRepository.findById(conversationId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Conversation not found"));
+        if (!Objects.equals(conv.getUserId(), userId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Conversation does not belong to user");
+        }
+        return messageRepository.findByConversationIdOrderByCreatedAtAsc(conversationId);
+    }
+
+    private Map<String, Object> callAiService(Map<String, Object> payload, Map<String, Object> fallbackProfile) {
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.set(InternalApiKeyFilter.HEADER_NAME, properties.getInternalApiKey());
+            HttpEntity<Map<String, Object>> entity = new HttpEntity<>(payload, headers);
+            ResponseEntity<Map<String, Object>> response = restTemplate.exchange(
+                    properties.getAiServiceUrl() + "/chat",
+                    HttpMethod.POST,
+                    entity,
+                    new ParameterizedTypeReference<>() {}
+            );
+            if (response.getBody() != null) {
+                return response.getBody();
+            }
+        } catch (RestClientException ignored) {
+            // Fall back deterministically using core-service rule engine if ai-service is offline
+        }
+        List<EvaluationResult> evals = ruleEngineService.evaluateAllActiveSchemes(fallbackProfile);
+        var nextQ = nextQuestionSelector.selectNextQuestion(evals).orElse(null);
+        long eligibleCount = evals.stream().filter(r -> r.status().name().equals("ELIGIBLE")).count();
+        String fallbackAnswer = "AI retrieval service is currently offline, but deterministic eligibility check found "
+                + eligibleCount + " eligible scheme(s)."
+                + (nextQ != null ? " Please provide your '" + nextQ.field() + "' to unlock " + nextQ.schemesUnlocked() + " more scheme(s)." : "");
+
+        Map<String, Object> fallback = new LinkedHashMap<>();
+        fallback.put("lang", payload.getOrDefault("preferred_lang", "en"));
+        fallback.put("extracted_profile", Map.of());
+        fallback.put("answer", fallbackAnswer);
+        fallback.put("sources", List.of());
+        fallback.put("eligibility", evals);
+        fallback.put("next_question", nextQ);
+        return fallback;
+    }
+
+    public record ChatRequest(
+            UUID conversationId,
+            @NotBlank(message = "message is required")
+            String message,
+            String lang
+    ) {
+    }
+
+    public record ChatResponse(
+            UUID conversationId,
+            UUID messageId,
+            String lang,
+            String answer,
+            Map<String, Object> profile,
+            List<Map<String, Object>> eligibility,
+            Map<String, Object> nextQuestion,
+            List<Map<String, Object>> sources,
+            int latencyMs
+    ) {
+    }
+}

@@ -1,0 +1,152 @@
+package com.sahayai.core.scheme;
+
+import com.sahayai.core.rules.RuleValidator;
+import com.sahayai.core.scheme.SchemeDtos.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.Instant;
+import java.util.*;
+
+@Service
+public class SchemeService {
+
+    private final SchemeRepository schemeRepository;
+    private final SchemeRuleRepository schemeRuleRepository;
+    private final RuleValidator ruleValidator;
+
+    public SchemeService(
+            SchemeRepository schemeRepository,
+            SchemeRuleRepository schemeRuleRepository,
+            RuleValidator ruleValidator
+    ) {
+        this.schemeRepository = schemeRepository;
+        this.schemeRuleRepository = schemeRuleRepository;
+        this.ruleValidator = ruleValidator;
+    }
+
+    @Transactional(readOnly = true)
+    public Page<SchemeResponse> listSchemes(String category, String level, String state, Pageable pageable) {
+        String cat = (category == null || category.isBlank()) ? null : category.trim();
+        String lvl = (level == null || level.isBlank()) ? null : level.trim();
+        String st = (state == null || state.isBlank()) ? null : state.trim();
+        return schemeRepository.findFiltered(cat, lvl, st, pageable).map(this::toResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public SchemeResponse getScheme(UUID id) {
+        Scheme s = schemeRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Scheme not found"));
+        return toResponse(s);
+    }
+
+    @Transactional
+    public SchemeResponse createScheme(UpsertSchemeRequest req) {
+        if (schemeRepository.findBySlug(req.slug()).isPresent()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Scheme slug already exists: " + req.slug());
+        }
+        if (req.rule() != null && !req.rule().isEmpty()) {
+            ruleValidator.parseAndValidate(req.rule());
+        }
+        Scheme saved = schemeRepository.save(Scheme.builder()
+                .slug(req.slug().trim())
+                .name(req.name())
+                .category(req.category().trim())
+                .level(req.level().trim().toUpperCase(Locale.ROOT))
+                .state(req.state())
+                .benefits(req.benefits() != null ? req.benefits() : Map.of())
+                .documentsRequired(req.documentsRequired() != null ? req.documentsRequired() : List.of())
+                .deadline(req.deadline())
+                .applyUrl(req.applyUrl())
+                .sourceUrl(req.sourceUrl())
+                .active(req.active() == null || req.active())
+                .updatedAt(Instant.now())
+                .build());
+        if (req.rule() != null && !req.rule().isEmpty()) {
+            schemeRuleRepository.save(SchemeRule.builder()
+                    .schemeId(saved.getId())
+                    .rule(req.rule())
+                    .version(1)
+                    .build());
+        }
+        return toResponse(saved);
+    }
+
+    @Transactional
+    public SchemeResponse updateScheme(UUID id, UpsertSchemeRequest req) {
+        Scheme s = schemeRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Scheme not found"));
+        if (req.rule() != null && !req.rule().isEmpty()) {
+            ruleValidator.parseAndValidate(req.rule());
+        }
+        s.setSlug(req.slug().trim());
+        s.setName(req.name());
+        s.setCategory(req.category().trim());
+        s.setLevel(req.level().trim().toUpperCase(Locale.ROOT));
+        s.setState(req.state());
+        s.setBenefits(req.benefits() != null ? req.benefits() : Map.of());
+        s.setDocumentsRequired(req.documentsRequired() != null ? req.documentsRequired() : List.of());
+        s.setDeadline(req.deadline());
+        s.setApplyUrl(req.applyUrl());
+        s.setSourceUrl(req.sourceUrl());
+        if (req.active() != null) {
+            s.setActive(req.active());
+        }
+        s.setUpdatedAt(Instant.now());
+        schemeRepository.save(s);
+
+        if (req.rule() != null && !req.rule().isEmpty()) {
+            updateRuleInternal(id, req.rule());
+        }
+        return toResponse(s);
+    }
+
+    @Transactional
+    public SchemeResponse updateRule(UUID schemeId, Map<String, Object> ruleJson) {
+        Scheme s = schemeRepository.findById(schemeId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Scheme not found"));
+        ruleValidator.parseAndValidate(ruleJson);
+        updateRuleInternal(schemeId, ruleJson);
+        return toResponse(s);
+    }
+
+    @Transactional
+    public void deleteScheme(UUID id) {
+        if (!schemeRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Scheme not found");
+        }
+        schemeRepository.deleteById(id);
+    }
+
+    private void updateRuleInternal(UUID schemeId, Map<String, Object> ruleJson) {
+        SchemeRule sr = schemeRuleRepository.findById(schemeId)
+                .orElseGet(() -> SchemeRule.builder().schemeId(schemeId).version(0).build());
+        sr.setRule(ruleJson);
+        sr.setVersion(sr.getVersion() + 1);
+        schemeRuleRepository.save(sr);
+    }
+
+    private SchemeResponse toResponse(Scheme s) {
+        Optional<SchemeRule> sr = schemeRuleRepository.findById(s.getId());
+        return new SchemeResponse(
+                s.getId(),
+                s.getSlug(),
+                s.getName(),
+                s.getCategory(),
+                s.getLevel(),
+                s.getState(),
+                s.getBenefits(),
+                s.getDocumentsRequired(),
+                s.getDeadline(),
+                s.getApplyUrl(),
+                s.getSourceUrl(),
+                s.isActive(),
+                sr.map(SchemeRule::getRule).orElse(null),
+                sr.map(SchemeRule::getVersion).orElse(null)
+        );
+    }
+}

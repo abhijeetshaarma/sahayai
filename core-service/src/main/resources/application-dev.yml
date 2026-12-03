@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/sahayai}
+    username: ${SPRING_DATASOURCE_USERNAME:sahayai}
+    password: ${SPRING_DATASOURCE_PASSWORD:sahayai_dev_pass}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6380}
