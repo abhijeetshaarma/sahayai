@@ -1,0 +1,195 @@
+[
+  {
+    "id": "q01",
+    "query": "How much financial support does PM-KISAN provide to farmers per year?",
+    "lang": "en",
+    "expected_slug": "pm-kisan",
+    "expected_page": 1,
+    "profile": {
+      "occupation": "farmer",
+      "land_acres": 2,
+      "annual_income": 120000
+    },
+    "expected_status": "ELIGIBLE"
+  },
+  {
+    "id": "q02",
+    "query": "What is the annual assistance under Subhadra Yojana in Odisha and which age group qualifies?",
+    "lang": "en",
+    "expected_slug": "subhadra-yojana-odisha",
+    "expected_page": 1,
+    "profile": {
+      "state": "Odisha",
+      "gender": "female",
+      "age": 30,
+      "annual_income": 150000
+    },
+    "expected_status": "ELIGIBLE"
+  },
+  {
+    "id": "q03",
+    "query": "What are the required documents for CM-KISAN Odisha scheme?",
+    "lang": "en",
+    "expected_slug": "cm-kisan-odisha",
+    "expected_page": 2,
+    "profile": {
+      "state": "Odisha",
+      "occupation": "farmer",
+      "land_acres": 3,
+      "annual_income": 150000
+    },
+    "expected_status": "ELIGIBLE"
+  },
+  {
+    "id": "q04",
+    "query": "What is the interest rate and loan limit under PM Vishwakarma Yojana for artisans?",
+    "lang": "en",
+    "expected_slug": "pm-vishwakarma",
+    "expected_page": 1,
+    "profile": {
+      "age": 28,
+      "occupation": "artisan"
+    },
+    "expected_status": "ELIGIBLE"
+  },
+  {
+    "id": "q05",
+    "query": "Who qualifies for Ayushman Bharat PM-JAY Rs 5 lakh health insurance cover?",
+    "lang": "en",
+    "expected_slug": "ayushman-bharat-pmjay",
+    "expected_page": 1,
+    "profile": {
+      "age": 72,
+      "annual_income": 500000
+    },
+    "expected_status": "ELIGIBLE"
+  },
+  {
+    "id": "q06",
+    "query": "What is the monthly pension under Madhu Babu Pension Yojana for senior citizens in Odisha?",
+    "lang": "en",
+    "expected_slug": "madhu-babu-old-age-odisha",
+    "expected_page": 1,
+    "profile": {
+      "state": "Odisha",
+      "age": 65,
+      "annual_income": 80000
+    },
+    "expected_status": "ELIGIBLE"
+  },
+  {
+    "id": "q07",
+    "query": "What benefits does Gopabandhu Jan Arogya Yojana provide to women members in Odisha?",
+    "lang": "en",
+    "expected_slug": "gbsky-odisha",
+    "expected_page": 1,
+    "profile": {
+      "state": "Odisha",
+      "annual_income": 180000
+    },
+    "expected_status": "ELIGIBLE"
+  },
+  {
+    "id": "q08",
+    "query": "What documents are needed for Post-Matric Scholarship for SC Students?",
+    "lang": "en",
+    "expected_slug": "nsp-post-matric-sc",
+    "expected_page": 2,
+    "profile": {
+      "occupation": "student",
+      "social_category": "SC",
+      "annual_income": 180000,
+      "education_level": "graduate"
+    },
+    "expected_status": "ELIGIBLE"
+  },
+  {
+    "id": "q09",
+    "query": "What is the loan limit and interest rate under SWAYAM Youth Entrepreneurship Scheme Odisha?",
+    "lang": "en",
+    "expected_slug": "swayam-odisha",
+    "expected_page": 1,
+    "profile": {
+      "state": "Odisha",
+      "age": 25,
+      "occupation": "unemployed",
+      "annual_income": 100000
+    },
+    "expected_status": "ELIGIBLE"
+  },
+  {
+    "id": "q10",
+    "query": "What financial grant does Antyodaya Gruha Yojana provide for rural housing in Odisha?",
+    "lang": "en",
+    "expected_slug": "antyodaya-gruha-odisha",
+    "expected_page": 1,
+    "profile": {
+      "state": "Odisha",
+      "annual_income": 120000
+    },
+    "expected_status": "ELIGIBLE"
+  },
+  {
+    "id": "q11",
+    "query": "मैं 2 एकड़ जमीन वाला किसान हूँ, मुझे कौन सी सरकारी योजना मिल सकती है?",
+    "lang": "hi",
+    "expected_slug": "pm-kisan",
+    "expected_page": 1,
+    "profile": {
+      "occupation": "farmer",
+      "land_acres": 2,
+      "annual_income": 120000
+    },
+    "expected_status": "ELIGIBLE"
+  },
+  {
+    "id": "q12",
+    "query": "ମୁଁ ଓଡ଼ିଶାର ଜଣେ ମହିଳା, ମୋ ବୟସ ୩୦ ବର୍ଷ, ସୁଭଦ୍ରା ଯୋଜନାରେ କେତେ ଟଙ୍କା ମିଳିବ?",
+    "lang": "or",
+    "expected_slug": "subhadra-yojana-odisha",
+    "expected_page": 1,
+    "profile": {
+      "state": "Odisha",
+      "gender": "female",
+      "age": 30,
+      "annual_income": 150000
+    },
+    "expected_status": "ELIGIBLE"
+  },
+  {
+    "id": "q13",
+    "query": "What crop insurance premium do farmers pay under PMFBY?",
+    "lang": "en",
+    "expected_slug": "pmfby",
+    "expected_page": 1,
+    "profile": {
+      "occupation": "farmer",
+      "land_acres": 3
+    },
+    "expected_status": "ELIGIBLE"
+  },
+  {
+    "id": "q14",
+    "query": "Can an urban salaried citizen with Rs 4 lakh income apply for PMAY Urban?",
+    "lang": "en",
+    "expected_slug": "pmay-urban",
+    "expected_page": 1,
+    "profile": {
+      "annual_income": 400000,
+      "occupation": "salaried"
+    },
+    "expected_status": "ELIGIBLE"
+  },
+  {
+    "id": "q15",
+    "query": "What assistive devices are covered under the ADIP scheme for persons with disabilities?",
+    "lang": "en",
+    "expected_slug": "adip-disability-health",
+    "expected_page": 1,
+    "profile": {
+      "disability": true,
+      "annual_income": 200000
+    },
+    "expected_status": "ELIGIBLE"
+  }
+]
