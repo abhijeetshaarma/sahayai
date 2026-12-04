@@ -396,11 +396,34 @@ class RuleEngineTest {
 
     @Test void regressionPmayUrbanExcludesFarmers() {
         var rule = Map.<String, Object>of("all", List.of(
+                Map.of("field", "residence_type", "op", "eq", "value", "urban"),
+                Map.of("field", "owns_pucca_house", "op", "eq", "value", false),
                 Map.of("field", "annual_income", "op", "lte", "value", 600000),
                 Map.of("field", "occupation", "op", "ne", "value", "farmer")
         ));
-        assertThat(eval(rule, Map.of("annual_income", 450000, "occupation", "salaried")).value()).isEqualTo(TruthValue.TRUE);
-        assertThat(eval(rule, Map.of("annual_income", 450000, "occupation", "farmer")).value()).isEqualTo(TruthValue.FALSE);
+        assertThat(eval(rule, Map.of("residence_type", "urban", "owns_pucca_house", false, "annual_income", 450000, "occupation", "salaried")).value())
+                .isEqualTo(TruthValue.TRUE);
+        assertThat(eval(rule, Map.of("residence_type", "urban", "owns_pucca_house", false, "annual_income", 450000, "occupation", "farmer")).value())
+                .isEqualTo(TruthValue.FALSE);
+        assertThat(eval(rule, Map.of("residence_type", "urban", "owns_pucca_house", true, "annual_income", 450000, "occupation", "student")).value())
+                .isEqualTo(TruthValue.FALSE);
+        var needInfo = eval(rule, Map.of("annual_income", 499999, "occupation", "student"));
+        assertThat(needInfo.value().toEligibilityStatus()).isEqualTo(EligibilityStatus.NEED_INFO);
+        assertThat(needInfo.missingFields()).containsExactlyInAnyOrder("residence_type", "owns_pucca_house");
+    }
+
+    @Test void regressionPmayGraminNeedsRuralAndNoPuccaHouse() {
+        var rule = Map.<String, Object>of("all", List.of(
+                Map.of("field", "residence_type", "op", "eq", "value", "rural"),
+                Map.of("field", "owns_pucca_house", "op", "eq", "value", false),
+                Map.of("field", "annual_income", "op", "lte", "value", 180000),
+                Map.of("field", "land_acres", "op", "lte", "value", 2.5)
+        ));
+        assertThat(eval(rule, Map.of("residence_type", "rural", "owns_pucca_house", false, "annual_income", 120000, "land_acres", 1)).value())
+                .isEqualTo(TruthValue.TRUE);
+        var needInfo = eval(rule, Map.of("annual_income", 120000, "land_acres", 1));
+        assertThat(needInfo.value().toEligibilityStatus()).isEqualTo(EligibilityStatus.NEED_INFO);
+        assertThat(needInfo.missingFields()).containsExactlyInAnyOrder("residence_type", "owns_pucca_house");
     }
 
     @Test void regressionMadhuBabuOldAgeOdisha() {

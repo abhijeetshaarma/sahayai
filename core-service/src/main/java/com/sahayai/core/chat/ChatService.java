@@ -11,12 +11,14 @@ import com.sahayai.core.rules.RuleEngineService;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
+import org.springframework.http.converter.StringHttpMessageConverter;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 @Service
@@ -29,7 +31,7 @@ public class ChatService {
     private final NextQuestionSelector nextQuestionSelector;
     private final AppProperties properties;
     private final ObjectMapper objectMapper;
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final RestTemplate restTemplate;
 
     public ChatService(
             ConversationRepository conversationRepository,
@@ -47,6 +49,8 @@ public class ChatService {
         this.nextQuestionSelector = nextQuestionSelector;
         this.properties = properties;
         this.objectMapper = objectMapper;
+        this.restTemplate = new RestTemplate();
+        this.restTemplate.getMessageConverters().add(0, new StringHttpMessageConverter(StandardCharsets.UTF_8));
     }
 
     @Transactional
@@ -142,7 +146,7 @@ public class ChatService {
     private Map<String, Object> callAiService(Map<String, Object> payload, Map<String, Object> fallbackProfile) {
         try {
             HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.setContentType(new MediaType(MediaType.APPLICATION_JSON, StandardCharsets.UTF_8));
             headers.set(InternalApiKeyFilter.HEADER_NAME, properties.getInternalApiKey());
             HttpEntity<Map<String, Object>> entity = new HttpEntity<>(payload, headers);
             ResponseEntity<Map<String, Object>> response = restTemplate.exchange(

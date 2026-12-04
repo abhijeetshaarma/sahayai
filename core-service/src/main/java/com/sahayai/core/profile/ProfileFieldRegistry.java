@@ -13,6 +13,8 @@ public final class ProfileFieldRegistry {
             "social_category",
             "land_acres",
             "education_level",
+            "residence_type",
+            "owns_pucca_house",
             "marital_status",
             "disability",
             "district"
@@ -21,14 +23,15 @@ public final class ProfileFieldRegistry {
     public static final Set<String> ALLOWED_FIELDS = Set.copyOf(ORDERED_FIELDS);
 
     private static final Set<String> NUMERIC_FIELDS = Set.of("age", "land_acres", "annual_income");
-    private static final Set<String> BOOLEAN_FIELDS = Set.of("disability");
+    private static final Set<String> BOOLEAN_FIELDS = Set.of("disability", "owns_pucca_house");
 
     private static final Map<String, Set<String>> ENUM_VALUES = Map.of(
             "gender", Set.of("male", "female", "other"),
             "occupation", Set.of("farmer", "student", "salaried", "self_employed", "unemployed", "labourer", "artisan", "homemaker", "retired"),
             "social_category", Set.of("GENERAL", "OBC", "SC", "ST", "EWS"),
             "marital_status", Set.of("single", "married", "widowed", "divorced"),
-            "education_level", Set.of("none", "primary", "secondary", "higher_secondary", "graduate", "postgraduate", "iti_diploma")
+            "education_level", Set.of("none", "primary", "secondary", "higher_secondary", "graduate", "postgraduate", "iti_diploma"),
+            "residence_type", Set.of("urban", "rural")
     );
 
     private ProfileFieldRegistry() {
