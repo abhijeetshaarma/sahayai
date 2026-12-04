@@ -43,3 +43,9 @@
   - `POST/GET/DELETE /api/reminders`: `201` -> `1` listed -> `204` cancelled
   - `GET/POST /api/webhooks/messaging`: Meta verify `ok123`, JSON POST `200` (`['pmfby']`), Twilio form POST `200`
   - `POST /api/admin/eval/run`: `{"total_questions": 15, "retrieval_top5_recall": 1.0, "eligibility_accuracy": 1.0, "language_detection_accuracy": 1.0}`
+
+## 6. GitHub Actions CI Verification (`v1.0.0`)
+- **Workflow Run:** `47313856505` on `abhijeetshaarma/sahayai` (`main`, commit `1bc8a99`)
+  - `Frontend (Next.js / Lint & Build)`: **PASSED** in 45s
+  - `AI Service (Python 3.12 / Ruff & Pytest)`: **PASSED** in 2m4s
+  - `Core Service (Java 21 / Maven)`: **PASSED** in 54s

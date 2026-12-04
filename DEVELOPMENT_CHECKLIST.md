@@ -16,4 +16,4 @@
 - [x] **Stretch E — PWA Offline Mode:** `manifest.json`, SVG icons, `/sw.js`, `PwaManager` offline banner, `localStorage` caching
 - [x] **Hardening & Docs:** Enhanced `/api/health` & `/health`, structured request logging, updated `.env.example`, Compose files, `README.md`, `docs/*`
 - [x] **Verification:** `core-service` `mvn verify` (65 unit + 1 Testcontainers IT), `ai-service` `ruff` + `pytest` (13/13), `frontend` `lint` + `build`, and live Phase 5 E2E smoke test
-- [ ] Merge `feat/post-mvp-stretch-and-hardening` -> `main`, verify CI green, and tag `v1.0.0`
+- [x] Merge `feat/post-mvp-stretch-and-hardening` -> `main`, verify CI green (Run `47313856505`), and tag `v1.0.0`
