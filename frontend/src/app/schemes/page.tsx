@@ -3,7 +3,8 @@
 import React, { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { SchemeItem, apiFetch, checklistPdfUrl } from "@/lib/api";
-import { ExternalLink, FileDown } from "lucide-react";
+import { NearestOfficeDrawer } from "@/components/NearestOfficeDrawer";
+import { Bell, ExternalLink, FileDown, MapPin } from "lucide-react";
 
 interface PageResponse {
   content: SchemeItem[];
@@ -13,7 +14,7 @@ interface PageResponse {
 }
 
 export default function SchemesPage() {
-  const { lang } = useAuth();
+  const { user, lang } = useAuth();
   const [schemes, setSchemes] = useState<SchemeItem[]>([]);
   const [category, setCategory] = useState("");
   const [level, setLevel] = useState("");
@@ -21,6 +22,9 @@ export default function SchemesPage() {
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [officeCategory, setOfficeCategory] = useState<{ category: string; title: string } | null>(null);
 
   useEffect(() => {
     const load = async () => {
@@ -33,12 +37,37 @@ export default function SchemesPage() {
         const data = await apiFetch<PageResponse>(`/api/schemes?${params.toString()}`);
         setSchemes(data.content);
         setTotalPages(Math.max(1, data.totalPages));
+        localStorage.setItem("sahayai_offline_schemes", JSON.stringify(data.content));
+      } catch {
+        const cached = localStorage.getItem("sahayai_offline_schemes");
+        if (cached) {
+          setSchemes(JSON.parse(cached));
+          setNotice("Showing cached schemes for offline viewing.");
+        }
       } finally {
         setLoading(false);
       }
     };
     void load();
   }, [category, level, stateFilter, page]);
+
+  const handleRemind = async (schemeId: string, name: string) => {
+    setError(null);
+    setNotice(null);
+    if (!user) {
+      setError("Please sign in to set deadline email reminders.");
+      return;
+    }
+    try {
+      await apiFetch("/api/reminders", {
+        method: "POST",
+        body: JSON.stringify({ schemeId, remindBeforeDays: 7 }),
+      });
+      setNotice(`Deadline reminder scheduled for "${name}" (view/cancel on Profile).`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to schedule reminder");
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -96,74 +125,97 @@ export default function SchemesPage() {
         </div>
       </div>
 
+      {notice && <div className="rounded-xl bg-emerald-50 px-4 py-2 text-xs font-medium text-emerald-800">{notice}</div>}
+      {error && <div className="rounded-xl bg-rose-50 px-4 py-2 text-xs font-medium text-rose-700">{error}</div>}
+
       {loading ? (
         <div className="py-12 text-center text-sm text-slate-500">Loading schemes...</div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
-          {schemes.map((s) => (
-            <div
-              key={s.id}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-emerald-700">
-                    {s.category}
-                  </span>
-                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
-                    {s.level}
-                    {s.state ? ` · ${s.state}` : ""}
-                  </span>
+          {schemes.map((s) => {
+            const title = s.name?.[lang] || s.name?.en || s.slug;
+            return (
+              <div
+                key={s.id}
+                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-emerald-700">
+                      {s.category}
+                    </span>
+                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
+                      {s.level}
+                      {s.state ? ` · ${s.state}` : ""}
+                      {s.deadline ? ` · Due ${s.deadline}` : ""}
+                    </span>
+                  </div>
+
+                  <h2 className="mt-2 text-base font-bold text-slate-900">{title}</h2>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                    {s.benefits?.[lang] || s.benefits?.en}
+                  </p>
+
+                  {s.documentsRequired?.length > 0 && (
+                    <div className="mt-3">
+                      <div className="text-[11px] font-semibold text-slate-700">Documents:</div>
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        {s.documentsRequired.map((doc) => (
+                          <span
+                            key={doc}
+                            className="rounded bg-amber-50 px-2 py-0.5 text-[11px] text-amber-900"
+                          >
+                            {doc}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
-                <h2 className="mt-2 text-base font-bold text-slate-900">
-                  {s.name?.[lang] || s.name?.en || s.slug}
-                </h2>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                  {s.benefits?.[lang] || s.benefits?.en}
-                </p>
-
-                {s.documentsRequired?.length > 0 && (
-                  <div className="mt-3">
-                    <div className="text-[11px] font-semibold text-slate-700">Documents:</div>
-                    <div className="mt-1 flex flex-wrap gap-1">
-                      {s.documentsRequired.map((doc) => (
-                        <span
-                          key={doc}
-                          className="rounded bg-amber-50 px-2 py-0.5 text-[11px] text-amber-900"
-                        >
-                          {doc}
-                        </span>
-                      ))}
-                    </div>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <a
+                      href={checklistPdfUrl(s.id)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline"
+                    >
+                      <FileDown className="h-3.5 w-3.5" />
+                      Checklist PDF
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setOfficeCategory({ category: s.category, title })}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-slate-700 hover:text-emerald-700"
+                    >
+                      <MapPin className="h-3.5 w-3.5 text-emerald-600" />
+                      Nearest Office
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleRemind(s.id, title)}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 hover:text-amber-900"
+                    >
+                      <Bell className="h-3.5 w-3.5" />
+                      Remind Me
+                    </button>
                   </div>
-                )}
+                  {s.applyUrl && (
+                    <a
+                      href={s.applyUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900"
+                    >
+                      Official Portal
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                </div>
               </div>
-
-              <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-                <a
-                  href={checklistPdfUrl(s.id)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline"
-                >
-                  <FileDown className="h-3.5 w-3.5" />
-                  Checklist PDF
-                </a>
-                {s.applyUrl && (
-                  <a
-                    href={s.applyUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900"
-                  >
-                    Official Portal
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
-                )}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -188,6 +240,12 @@ export default function SchemesPage() {
           Next
         </button>
       </div>
+
+      <NearestOfficeDrawer
+        category={officeCategory?.category || null}
+        schemeTitle={officeCategory?.title}
+        onClose={() => setOfficeCategory(null)}
+      />
     </div>
   );
 }

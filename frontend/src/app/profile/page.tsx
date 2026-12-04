@@ -3,15 +3,23 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
-import { EligibilityItem, apiFetch, checklistPdfUrl } from "@/lib/api";
+import { EligibilityItem, ReminderItem, apiFetch, checklistPdfUrl } from "@/lib/api";
+import { Bell, Trash2 } from "lucide-react";
 
 export default function ProfilePage() {
   const { user, lang, ready } = useAuth();
   const [profile, setProfile] = useState<Record<string, string>>({});
   const [results, setResults] = useState<EligibilityItem[]>([]);
+  const [reminders, setReminders] = useState<ReminderItem[]>([]);
   const [nextQuestion, setNextQuestion] = useState<{ field?: string; schemesUnlocked?: number } | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const loadReminders = () => {
+    apiFetch<ReminderItem[]>("/api/reminders")
+      .then((list) => setReminders(list))
+      .catch(() => {});
+  };
 
   useEffect(() => {
     if (!user) return;
@@ -22,8 +30,13 @@ export default function ProfilePage() {
           mapped[k] = String(v);
         }
         setProfile(mapped);
+        localStorage.setItem("sahayai_offline_profile", JSON.stringify(mapped));
       })
-      .catch(() => {});
+      .catch(() => {
+        const cached = localStorage.getItem("sahayai_offline_profile");
+        if (cached) setProfile(JSON.parse(cached));
+      });
+    loadReminders();
   }, [user]);
 
   const buildTypedPayload = () => {
@@ -47,6 +60,7 @@ export default function ProfilePage() {
     try {
       const payload = buildTypedPayload();
       await apiFetch("/api/profile", { method: "PUT", body: JSON.stringify(payload) });
+      localStorage.setItem("sahayai_offline_profile", JSON.stringify(profile));
       const evalRes = await apiFetch<{
         results: EligibilityItem[];
         nextQuestion: { field?: string; schemesUnlocked?: number };
@@ -59,10 +73,19 @@ export default function ProfilePage() {
     }
   };
 
+  const handleCancelReminder = async (id: string) => {
+    try {
+      await apiFetch(`/api/reminders/${id}`, { method: "DELETE" });
+      loadReminders();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to cancel reminder");
+    }
+  };
+
   if (ready && !user) {
     return (
       <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
-        Please <Link href="/login" className="font-semibold underline">sign in</Link> to manage your citizen profile.
+        Please <Link href="/login" className="font-semibold underline">sign in</Link> to manage your citizen profile and deadline reminders.
       </div>
     );
   }
@@ -72,7 +95,7 @@ export default function ProfilePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Citizen Profile</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Citizen Profile & Reminders</h1>
         <p className="text-sm text-slate-600">
           Update your profile fields to run deterministic Kleene three-valued eligibility checks.
         </p>
@@ -220,6 +243,59 @@ export default function ProfilePage() {
           </div>
         </div>
       )}
+
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+        <div className="flex items-center gap-2">
+          <Bell className="h-4 w-4 text-amber-600" />
+          <h2 className="text-base font-bold text-slate-900">Deadline Email Reminders ({reminders.length})</h2>
+        </div>
+        {reminders.length === 0 ? (
+          <p className="mt-2 text-xs text-slate-500">
+            No reminders scheduled yet. Click &ldquo;Remind Me&rdquo; on any scheme card in Chat or Schemes.
+          </p>
+        ) : (
+          <div className="mt-3 space-y-2">
+            {reminders.map((r) => (
+              <div
+                key={r.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-xs"
+              >
+                <div>
+                  <div className="font-semibold text-slate-900">
+                    {r.schemeName?.[lang] || r.schemeName?.en || r.schemeSlug}
+                  </div>
+                  <div className="text-[11px] text-slate-500">
+                    To: {r.email} · Scheduled: {new Date(r.remindAt).toLocaleDateString()} ({r.remindBeforeDays}d before {r.schemeDeadline || "rolling"})
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                      r.status === "SENT"
+                        ? "bg-emerald-100 text-emerald-800"
+                        : r.status === "CANCELLED"
+                        ? "bg-slate-200 text-slate-600"
+                        : "bg-amber-100 text-amber-800"
+                    }`}
+                  >
+                    {r.status}
+                  </span>
+                  {r.status === "PENDING" && (
+                    <button
+                      type="button"
+                      onClick={() => void handleCancelReminder(r.id)}
+                      className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 text-[11px] font-medium text-rose-600 ring-1 ring-slate-200 hover:bg-rose-50"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                      Cancel
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -147,6 +147,35 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   return res.json() as Promise<T>;
 }
 
+export interface OfficeItem {
+  id: string;
+  name: string;
+  officeType: string;
+  state: string;
+  district: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+  phone: string | null;
+  hours: string | null;
+  schemeCategories: string[];
+  distanceKm: number | null;
+}
+
+export interface ReminderItem {
+  id: string;
+  schemeId: string;
+  schemeSlug: string | null;
+  schemeName: Record<string, string>;
+  schemeDeadline: string | null;
+  email: string;
+  remindBeforeDays: number;
+  remindAt: string;
+  status: "PENDING" | "SENT" | "CANCELLED";
+  lastError: string | null;
+  createdAt: string;
+}
+
 export function checklistPdfUrl(schemeId: string): string {
   return `${API_BASE}/api/export/checklist/${schemeId}`;
 }

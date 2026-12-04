@@ -1,5 +1,7 @@
 package com.sahayai.core.chat;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sahayai.core.config.AppProperties;
 import com.sahayai.core.config.InternalApiKeyFilter;
 import com.sahayai.core.profile.ProfileService;
@@ -26,6 +28,7 @@ public class ChatService {
     private final RuleEngineService ruleEngineService;
     private final NextQuestionSelector nextQuestionSelector;
     private final AppProperties properties;
+    private final ObjectMapper objectMapper;
     private final RestTemplate restTemplate = new RestTemplate();
 
     public ChatService(
@@ -34,7 +37,8 @@ public class ChatService {
             ProfileService profileService,
             RuleEngineService ruleEngineService,
             NextQuestionSelector nextQuestionSelector,
-            AppProperties properties
+            AppProperties properties,
+            ObjectMapper objectMapper
     ) {
         this.conversationRepository = conversationRepository;
         this.messageRepository = messageRepository;
@@ -42,6 +46,7 @@ public class ChatService {
         this.ruleEngineService = ruleEngineService;
         this.nextQuestionSelector = nextQuestionSelector;
         this.properties = properties;
+        this.objectMapper = objectMapper;
     }
 
     @Transactional
@@ -164,8 +169,8 @@ public class ChatService {
         fallback.put("extracted_profile", Map.of());
         fallback.put("answer", fallbackAnswer);
         fallback.put("sources", List.of());
-        fallback.put("eligibility", evals);
-        fallback.put("next_question", nextQ);
+        fallback.put("eligibility", objectMapper.convertValue(evals, new TypeReference<List<Map<String, Object>>>() {}));
+        fallback.put("next_question", nextQ != null ? objectMapper.convertValue(nextQ, new TypeReference<Map<String, Object>>() {}) : null);
         return fallback;
     }
 

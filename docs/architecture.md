@@ -50,4 +50,12 @@ Eligibility is **never** decided by the LLM. Each scheme's eligibility rule is s
 - `RuleNode` interface: `evaluate(Map<String, Object> profile)`
 - Leaf: `ConditionNode` supporting `eq`, `ne`, `lt`, `lte`, `gt`, `gte`, `in`, `not_in`, `between`, `exists`
 - Combinators: `AllNode` (`all`), `AnyNode` (`any`), `NotNode` (`not`)
+- `NotNode` (`not`): flips `TRUE` <-> `FALSE`, keeps `UNKNOWN` as `UNKNOWN`
 - Missing profile fields evaluate to `UNKNOWN`, ensuring citizens are asked targeted follow-up questions rather than falsely disqualified.
+
+## Phase 5 Stretch Extensions (`V2__offices_and_reminders.sql`)
+
+- **Nearest Office Finder:** `office_locations` seeded from `data/offices_seed.json`; `GET /api/offices` computes Haversine distances when `lat`/`lng` are supplied and renders interactive Leaflet pins on `/offices` and in scheme drawers.
+- **Deadline Reminders:** `deadline_reminders` managed via `/api/reminders` and dispatched by `ReminderDispatcher` (`@Scheduled`) via SMTP or safe Local Outbox fallback.
+- **Messaging Webhook:** `/api/webhooks/messaging` accepts Meta Cloud API JSON or Twilio form-urlencoded payloads and invokes `ChatService` + the deterministic rule engine.
+- **Speech & PWA:** `ai-service/app/speech/` provides `BrowserFallbackSpeechProvider` and `CloudSpeechProvider`; Next.js registers `/sw.js` and `manifest.json` for offline scheme/profile caching.

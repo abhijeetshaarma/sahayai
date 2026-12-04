@@ -14,6 +14,12 @@
 - **Hybrid Multilingual RAG:** PyMuPDF + Tesseract OCR (`eng`, `hin`, `ori`) ingestion pipeline, 300–500 word overlapping chunks, `intfloat/multilingual-e5-small` (`passage:` / `query:` prefixes), and PostgreSQL `pgvector` (HNSW) + `tsvector` (GIN) Reciprocal Rank Fusion.
 - **36+ Curated Schemes:** Central and Odisha state schemes across farmers, students, women, senior citizens, health, housing, and small business.
 - **Security & Admin Panel:** JWT access + refresh tokens, BCrypt, `@PreAuthorize` (`CITIZEN` / `ADMIN`), `@ControllerAdvice` unified errors, scheme/rule CRUD with validator, PDF upload & re-indexing, checklist PDF export, feedback tracking, and evaluation runner.
+- **Post-MVP Stretch Capabilities (`v1.0.0`):**
+  - **Voice Input / Output:** Browser Web Speech API (`en-IN`, `hi-IN`, `or-IN` with graceful Odia fallback notice) plus pluggable `SpeechProvider` in `ai-service/app/speech/`.
+  - **Nearest CSC / Government Office Finder (`/offices`):** `V2__offices_and_reminders.sql` + `data/offices_seed.json` (15 Odisha offices across 10 districts), Haversine distance sorting, interactive Leaflet + OpenStreetMap map, and Google Maps directions.
+  - **Deadline Email Reminders:** `POST/GET/DELETE /api/reminders` + `@Scheduled` `ReminderDispatcher` supporting SMTP or local outbox simulation when `SMTP_HOST` is blank.
+  - **WhatsApp / SMS Webhook Adapter:** `GET/POST /api/webhooks/messaging` supporting JSON and Twilio TwiML form payloads routed through the deterministic rule engine + RAG pipeline.
+  - **PWA Offline Mode:** `manifest.json`, `/sw.js` service worker, offline status banner, and cached schemes/offices/profile views.
 
 ## Repository Structure
 

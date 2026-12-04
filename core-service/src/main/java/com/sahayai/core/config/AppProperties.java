@@ -15,6 +15,9 @@ public class AppProperties {
     private Seed seed = new Seed();
     private AdminBootstrap adminBootstrap = new AdminBootstrap();
     private Cors cors = new Cors();
+    private Smtp smtp = new Smtp();
+    private Reminders reminders = new Reminders();
+    private Messaging messaging = new Messaging();
 
     @Data
     public static class Jwt {
@@ -27,6 +30,7 @@ public class AppProperties {
     public static class Seed {
         private boolean enabled = true;
         private String path = "../data/schemes_seed.json";
+        private String officesPath = "../data/offices_seed.json";
     }
 
     @Data
@@ -38,5 +42,25 @@ public class AppProperties {
     @Data
     public static class Cors {
         private List<String> allowedOrigins = List.of("http://localhost:3000");
+    }
+
+    @Data
+    public static class Smtp {
+        private String host = "";
+        private int port = 587;
+        private String username = "";
+        private String password = "";
+        private String from = "noreply@sahayai.local";
+    }
+
+    @Data
+    public static class Reminders {
+        private long pollIntervalMs = 60000L;
+    }
+
+    @Data
+    public static class Messaging {
+        private String provider = "mock";
+        private String verifyToken = "sahayai_dev_webhook_token";
     }
 }

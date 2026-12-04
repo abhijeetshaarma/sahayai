@@ -12,6 +12,9 @@ class Settings(BaseSettings):
     llm_provider: str = "mock"
     llm_api_key: str = ""
     llm_model: str = "gemini-2.0-flash"
+    speech_provider: str = "browser"
+    speech_api_key: str = ""
+    speech_api_url: str = ""
     raw_pdfs_dir: str = "../data/raw_pdfs"
     eval_questions_path: str = "../data/eval_questions.json"
 

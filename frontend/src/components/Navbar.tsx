@@ -14,6 +14,7 @@ export function Navbar() {
   const navLinks = [
     { href: "/", label: t.navChat },
     { href: "/schemes", label: t.navSchemes },
+    { href: "/offices", label: t.navOffices },
     { href: "/profile", label: t.navProfile },
   ];
 
