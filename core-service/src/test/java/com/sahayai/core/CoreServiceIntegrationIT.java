@@ -44,6 +44,7 @@ class CoreServiceIntegrationIT {
         registry.add("spring.datasource.password", postgres::getPassword);
         registry.add("sahayai.seed.enabled", () -> "true");
         registry.add("sahayai.seed.path", () -> "../data/schemes_seed.json");
+        registry.add("sahayai.seed.offices-path", () -> "../data/offices_seed.json");
     }
 
     @Autowired
@@ -165,5 +166,56 @@ class CoreServiceIntegrationIT {
         mockMvc.perform(get("/api/export/checklist/" + schemeId))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_PDF));
+
+        // 10. Office finder API with district & Haversine sorting
+        mockMvc.perform(get("/api/offices")
+                        .param("state", "Odisha")
+                        .param("category", "farmer")
+                        .param("lat", "20.29")
+                        .param("lng", "85.84"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", not(empty())))
+                .andExpect(jsonPath("$[0].distanceKm", notNullValue()));
+
+        // 11. Deadline reminders create, list, cancel
+        String reminderJson = mockMvc.perform(post("/api/reminders")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + citizenAuth.accessToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"schemeId\":\"" + schemeId + "\",\"remindBeforeDays\":5}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("PENDING"))
+                .andReturn().getResponse().getContentAsString();
+        String reminderId = objectMapper.readTree(reminderJson).get("id").asText();
+
+        mockMvc.perform(get("/api/reminders")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + citizenAuth.accessToken()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(reminderId));
+
+        mockMvc.perform(delete("/api/reminders/" + reminderId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + citizenAuth.accessToken()))
+                .andExpect(status().isNoContent());
+
+        // 12. WhatsApp / SMS webhook verification & message processing
+        mockMvc.perform(get("/api/webhooks/messaging")
+                        .param("hub.mode", "subscribe")
+                        .param("hub.verify_token", "sahayai_dev_webhook_token")
+                        .param("hub.challenge", "challenge_123"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("challenge_123"));
+
+        mockMvc.perform(post("/api/webhooks/messaging")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"from\":\"+919876543210\",\"body\":\"I am a farmer with 2 acres\",\"channel\":\"whatsapp\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.channel").value("whatsapp"))
+                .andExpect(jsonPath("$.replyText", not(emptyString())));
+
+        mockMvc.perform(post("/api/webhooks/messaging")
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .param("From", "whatsapp:+919876543210")
+                        .param("Body", "Hello"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("<Response><Message>")));
     }
 }
