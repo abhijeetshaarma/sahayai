@@ -48,7 +48,15 @@ services:
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:-change_me_internal_shared_api_key}
       AI_SERVICE_URL: http://ai-service:8000
       SCHEMES_SEED_PATH: /app/data/schemes_seed.json
+      OFFICES_SEED_PATH: /app/data/offices_seed.json
       SCHEMES_SEED_ENABLED: ${SCHEMES_SEED_ENABLED:-true}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-noreply@sahayai.local}
+      MESSAGING_PROVIDER: ${MESSAGING_PROVIDER:-mock}
+      WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN:-sahayai_dev_webhook_token}
     ports:
       - "8080:8080"
     volumes:

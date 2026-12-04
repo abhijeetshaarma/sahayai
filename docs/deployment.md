@@ -1,7 +1,7 @@
 # SahayAI Deployment & Operations Guide
 
 ## Option A: Full Docker Compose (Local or Single-VM Production)
-1. Copy `.env.example` to `.env` and set strong secrets (`POSTGRES_PASSWORD`, `JWT_SECRET`, `INTERNAL_API_KEY`, `ADMIN_BOOTSTRAP_PASSWORD`, `LLM_PROVIDER`, `LLM_API_KEY`, `DOMAIN`, `NEXT_PUBLIC_API_URL`).
+1. Copy `.env.example` to `.env` and set strong secrets (`POSTGRES_PASSWORD`, `JWT_SECRET`, `INTERNAL_API_KEY`, `ADMIN_BOOTSTRAP_PASSWORD`, `LLM_PROVIDER`, `LLM_API_KEY`, `SMTP_HOST`/`SMTP_USER`/`SMTP_PASS` if enabling live email reminders, `WHATSAPP_VERIFY_TOKEN`, `SPEECH_PROVIDER`, `DOMAIN`, `NEXT_PUBLIC_API_URL`).
 2. Start the production stack with Caddy TLS reverse proxy:
    ```bash
    ./infra/deploy.sh
