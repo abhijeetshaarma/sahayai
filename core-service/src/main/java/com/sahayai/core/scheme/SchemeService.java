@@ -2,8 +2,10 @@ package com.sahayai.core.scheme;
 
 import com.sahayai.core.rules.RuleValidator;
 import com.sahayai.core.scheme.SchemeDtos.*;
+import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,10 +33,28 @@ public class SchemeService {
 
     @Transactional(readOnly = true)
     public Page<SchemeResponse> listSchemes(String category, String level, String state, Pageable pageable) {
-        String cat = (category == null || category.isBlank()) ? null : category.trim();
-        String lvl = (level == null || level.isBlank()) ? null : level.trim();
-        String st = (state == null || state.isBlank()) ? null : state.trim();
-        return schemeRepository.findFiltered(cat, lvl, st, pageable).map(this::toResponse);
+        String cat = (category == null || category.isBlank()) ? null : category.trim().toLowerCase(Locale.ROOT);
+        String lvl = (level == null || level.isBlank()) ? null : level.trim().toUpperCase(Locale.ROOT);
+        String st = (state == null || state.isBlank()) ? null : state.trim().toLowerCase(Locale.ROOT);
+
+        Specification<Scheme> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            predicates.add(cb.isTrue(root.get("active")));
+            if (cat != null) {
+                predicates.add(cb.equal(cb.lower(root.get("category")), cat));
+            }
+            if (lvl != null) {
+                predicates.add(cb.equal(cb.upper(root.get("level")), lvl));
+            }
+            if (st != null) {
+                predicates.add(cb.or(
+                        cb.equal(cb.lower(cb.coalesce(root.get("state"), "")), st),
+                        cb.equal(cb.upper(root.get("level")), "CENTRAL")
+                ));
+            }
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+        return schemeRepository.findAll(spec, pageable).map(this::toResponse);
     }
 
     @Transactional(readOnly = true)

@@ -60,7 +60,9 @@ sahayai/
    npm run dev
    ```
 
-Open `http://localhost:3000` for the web UI and `http://localhost:8080/swagger-ui.html` for OpenAPI docs.
+Open `http://localhost:3000` for the web UI, `http://localhost:8080/swagger-ui.html` for Core Service OpenAPI docs, and `http://localhost:8000/docs` for AI Service FastAPI docs.
+
+> **Local Ports & Dev Bootstrap:** If ports `5432`/`6379` are occupied on your machine, set `DB_HOST_PORT=5433` and `REDIS_HOST_PORT=6380` in `.env`. In `dev` profile, `core-service` seeds `data/schemes_seed.json` and bootstraps a local admin account (`ADMIN_BOOTSTRAP_EMAIL` / `ADMIN_BOOTSTRAP_PASSWORD` from `.env`). Set `LLM_PROVIDER` and `LLM_API_KEY` in `.env` for live Gemini/Groq/OpenAI generation, or keep `LLM_PROVIDER=mock` for offline grounded synthesis.
 
 ## Documentation
 - [Architecture Overview](docs/architecture.md)

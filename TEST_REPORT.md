@@ -29,17 +29,19 @@
 - **Lint:** `npm run lint` -> **No ESLint warnings or errors**
 - **Build:** `npm run build` -> **Compiled successfully** (static prerendered routes `/`, `/admin`, `/login`, `/profile`, `/register`, `/schemes`)
 
-## 5. Live End-to-End Stack Verification
+## 5. Live End-to-End Stack Verification (Continuation Run)
 - **Services Running:** `pgvector/pgvector:pg16` (`:5433`), `redis:7` (`:6380`), `core-service` (`:8080`), `ai-service` (`:8000`), `frontend` (`:3000`).
 - **Observed Results:**
-  - `GET /api/health` (`core-service`): `UP`
+  - `GET /api/health` (`core-service`): `UP` (`database: UP`)
   - `GET /health` (`ai-service`): `{'status': 'UP', 'service': 'ai-service', 'database': 'UP'}`
-  - `GET /` & `GET /schemes` (`frontend`): HTTP `200`
-  - `POST /api/chat` (EN): extracted `{'occupation': 'farmer', 'state': 'Odisha', 'land_acres': 2.0, 'annual_income': 120000.0}`, matched **8 eligible schemes** (`antyodaya-gruha-odisha`, `ayushman-bharat-pmjay`, `cm-kisan-odisha`, `gbsky-odisha`, etc.), returned **5 hybrid retrieval citations**
-  - `POST /api/chat` (HI): detected `lang='hi'`
-  - `POST /api/chat` (OR): detected `lang='or'`
+  - `GET` frontend routes `/`, `/schemes`, `/profile`, `/login`, `/register`, `/admin`: all HTTP `200 OK`
+  - `GET /api/schemes?size=50`: `totalElements: 36`; `GET /api/schemes?category=farmer&state=Odisha`: `totalElements: 6`
+  - `POST /api/chat` (EN): `lang='en'`, 5 hybrid retrieval citations
+  - `POST /api/chat` (HI): `lang='hi'`
+  - `POST /api/chat` (OR): `lang='or'`
   - `POST /api/feedback`: HTTP `201`
   - `GET /api/export/checklist/{schemeId}`: HTTP `200`, `application/pdf`, `1159` bytes
+  - `GET /api/admin/ingestion-jobs`: `37` jobs
   - `POST /api/admin/eval/run` (`ADMIN` JWT): `{"total_questions": 15, "retrieval_top5_recall": 1.0, "eligibility_accuracy": 1.0, "language_detection_accuracy": 1.0}`
 
 ## 6. GitHub Actions CI Verification

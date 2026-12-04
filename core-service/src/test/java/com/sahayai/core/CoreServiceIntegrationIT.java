@@ -54,11 +54,20 @@ class CoreServiceIntegrationIT {
 
     @Test
     void healthAndValidationAndAuthAndRbacAndRuleEvaluationWorkEndToEnd() throws Exception {
-        // 1. Health check
+        // 1. Health check & public scheme catalog
         mockMvc.perform(get("/api/health"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"))
                 .andExpect(jsonPath("$.database").value("UP"));
+
+        mockMvc.perform(get("/api/schemes").param("size", "10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(10)))
+                .andExpect(jsonPath("$.totalElements", greaterThanOrEqualTo(36)));
+
+        mockMvc.perform(get("/api/schemes").param("category", "farmer").param("state", "Odisha"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", not(empty())));
 
         // 2. Validation error format via @ControllerAdvice
         mockMvc.perform(post("/api/auth/register")
