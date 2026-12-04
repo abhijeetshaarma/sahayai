@@ -12,9 +12,11 @@ import {
 } from "@/lib/api";
 import { UI_TEXT } from "@/lib/i18n";
 import {
+  Bell,
   CheckCircle2,
   FileDown,
   HelpCircle,
+  MapPin,
   Mic,
   MicOff,
   Send,
@@ -23,6 +25,7 @@ import {
   Volume2,
   XCircle,
 } from "lucide-react";
+import { NearestOfficeDrawer } from "@/components/NearestOfficeDrawer";
 
 interface BrowserSpeechRecognitionEvent {
   results: ArrayLike<ArrayLike<{ transcript: string }>>;
@@ -58,6 +61,9 @@ export default function ChatPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
+  const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
+  const [officeCategory, setOfficeCategory] = useState<{ category: string; title: string } | null>(null);
+  const [reminderStatus, setReminderStatus] = useState<string | null>(null);
   const [profileSnapshot, setProfileSnapshot] = useState<Record<string, unknown>>({});
 
   const sendMessage = async (textToSend?: string) => {
@@ -154,11 +160,33 @@ export default function ChatPage() {
   };
 
   const speakText = (text: string) => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      setVoiceNotice("Speech synthesis is not supported in this browser.");
+      return;
+    }
+    setVoiceNotice(null);
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text.replaceAll("*", ""));
-    utter.lang = lang === "hi" ? "hi-IN" : lang === "or" ? "or-IN" : "en-IN";
+    const targetLocale = lang === "hi" ? "hi-IN" : lang === "or" ? "or-IN" : "en-IN";
+    utter.lang = targetLocale;
+    const voices = window.speechSynthesis.getVoices();
+    if (lang === "or" && voices.length > 0 && !voices.some((v) => v.lang.toLowerCase().startsWith("or"))) {
+      setVoiceNotice("Odia TTS voice is not installed in this browser; playing with default fallback voice.");
+    }
     window.speechSynthesis.speak(utter);
+  };
+
+  const handleQuickRemind = async (schemeId: string, title: string) => {
+    setReminderStatus(null);
+    try {
+      await apiFetch("/api/reminders", {
+        method: "POST",
+        body: JSON.stringify({ schemeId, remindBeforeDays: 7 }),
+      });
+      setReminderStatus(`Reminder scheduled for ${title} (manage on Profile page).`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not create reminder");
+    }
   };
 
   return (
@@ -274,15 +302,43 @@ export default function ChatPage() {
                                   {item.level} {item.state ? `· ${item.state}` : ""}
                                 </div>
                               </div>
-                              <a
-                                href={checklistPdfUrl(item.schemeId)}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-2 py-1 font-medium text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-50"
-                              >
-                                <FileDown className="h-3.5 w-3.5" />
-                                PDF
-                              </a>
+                              <div className="flex shrink-0 items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setOfficeCategory({
+                                      category: item.category,
+                                      title: item.name?.[lang] || item.name?.en || item.slug,
+                                    })
+                                  }
+                                  className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
+                                >
+                                  <MapPin className="h-3.5 w-3.5 text-emerald-600" />
+                                  Office
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    void handleQuickRemind(
+                                      item.schemeId,
+                                      item.name?.[lang] || item.name?.en || item.slug
+                                    )
+                                  }
+                                  className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 font-medium text-amber-700 ring-1 ring-amber-200 hover:bg-amber-50"
+                                >
+                                  <Bell className="h-3.5 w-3.5" />
+                                  Remind
+                                </button>
+                                <a
+                                  href={checklistPdfUrl(item.schemeId)}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 font-medium text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-50"
+                                >
+                                  <FileDown className="h-3.5 w-3.5" />
+                                  PDF
+                                </a>
+                              </div>
                             </div>
                           ))}
                         </div>
@@ -349,11 +405,29 @@ export default function ChatPage() {
         })}
       </div>
 
+      {voiceNotice && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900">
+          {voiceNotice}
+        </div>
+      )}
+
+      {reminderStatus && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs text-emerald-800">
+          {reminderStatus}
+        </div>
+      )}
+
       {error && (
         <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700">
           {error}
         </div>
       )}
+
+      <NearestOfficeDrawer
+        category={officeCategory?.category || null}
+        schemeTitle={officeCategory?.title}
+        onClose={() => setOfficeCategory(null)}
+      />
 
       <form
         onSubmit={(e) => {
