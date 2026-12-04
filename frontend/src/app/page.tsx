@@ -1,7 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { useAuth } from "@/context/AuthContext";
 import {
   ChatResponse,
@@ -17,9 +19,11 @@ import {
   FileDown,
   HelpCircle,
   MapPin,
+  MessageSquarePlus,
   Mic,
   MicOff,
   Send,
+  Sparkles,
   ThumbsDown,
   ThumbsUp,
   Volume2,
@@ -40,6 +44,8 @@ interface BrowserSpeechRecognition {
   start: () => void;
 }
 
+type EligibilityTab = "ELIGIBLE" | "NEED_INFO" | "NOT_ELIGIBLE";
+
 interface ChatTurn {
   id: string;
   role: "USER" | "ASSISTANT";
@@ -51,12 +57,112 @@ interface ChatTurn {
   feedbackGiven?: boolean | null;
 }
 
+const EDUCATION_LABELS: Record<string, string> = {
+  none: "None",
+  primary: "Primary",
+  secondary: "Secondary",
+  higher_secondary: "Higher Secondary",
+  graduate: "Graduate",
+  postgraduate: "Postgraduate",
+  iti_diploma: "ITI / Diploma",
+};
+
+const QUICK_REPLY_CHIPS: Record<string, { label: string; reply: string }[]> = {
+  state: [{ label: "Odisha", reply: "I live in Odisha." }],
+  residence_type: [
+    { label: "Urban", reply: "I live in an urban area." },
+    { label: "Rural", reply: "I live in a rural village." },
+  ],
+  owns_pucca_house: [
+    { label: "No Pucca House", reply: "I have no pucca house." },
+    { label: "Own Pucca House", reply: "I already have a pucca house." },
+  ],
+  social_category: ["GENERAL", "OBC", "SC", "ST", "EWS"].map((c) => ({
+    label: c,
+    reply: `My social category is ${c}.`,
+  })),
+  gender: [
+    { label: "Female", reply: "I am female." },
+    { label: "Male", reply: "I am male." },
+  ],
+  disability: [
+    { label: "No", reply: "No certified disability." },
+    { label: "Yes", reply: "Yes, I have a certified disability." },
+  ],
+};
+
+const FIELD_QUESTION_PROMPTS: Record<string, string> = {
+  occupation: "What is your primary occupation?",
+  state: "Which state do you live in?",
+  age: "What is your age?",
+  annual_income: "What is your annual household income?",
+  gender: "What is your gender?",
+  social_category: "What is your social category?",
+  land_acres: "How many acres of land does your family own?",
+  education_level: "What is your highest education level?",
+  residence_type: "Do you live in an urban or rural area?",
+  owns_pucca_house: "Does your family own a pucca house?",
+  marital_status: "What is your marital status?",
+  disability: "Do you have a certified disability?",
+  district: "Which district do you live in?",
+};
+
+function formatProfilePill(key: string, rawVal: unknown): { label: string; value: string } {
+  const str = String(rawVal);
+  switch (key) {
+    case "occupation":
+      return {
+        label: "Occupation",
+        value: str.replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+      };
+    case "annual_income": {
+      const num = Number(rawVal);
+      if (!Number.isNaN(num)) {
+        if (num > 0 && (num % 1000 === 999 || num % 100000 === 99999)) {
+          return { label: "Income", value: `< ₹${(num + 1).toLocaleString("en-IN")}` };
+        }
+        return { label: "Income", value: `₹${num.toLocaleString("en-IN")}` };
+      }
+      return { label: "Income", value: str };
+    }
+    case "education_level":
+      return {
+        label: "Education",
+        value: EDUCATION_LABELS[str] || str.replaceAll("_", " "),
+      };
+    case "land_acres":
+      return { label: "Land", value: `${str} acres` };
+    case "social_category":
+      return { label: "Category", value: str.toUpperCase() };
+    case "age":
+      return { label: "Age", value: `${str} yrs` };
+    case "gender":
+      return { label: "Gender", value: str.charAt(0).toUpperCase() + str.slice(1) };
+    case "state":
+      return { label: "State", value: str };
+    case "district":
+      return { label: "District", value: str };
+    case "residence_type":
+      return { label: "Area", value: str.charAt(0).toUpperCase() + str.slice(1) };
+    case "owns_pucca_house":
+      return { label: "Pucca House", value: rawVal === true || str === "true" ? "Yes" : "No" };
+    case "disability":
+      return { label: "Disability", value: rawVal === true || str === "true" ? "Yes" : "No" };
+    case "marital_status":
+      return { label: "Marital Status", value: str.charAt(0).toUpperCase() + str.slice(1) };
+    default:
+      return { label: key.replaceAll("_", " "), value: str };
+  }
+}
+
 export default function ChatPage() {
   const { user, lang, ready } = useAuth();
   const t = UI_TEXT[lang];
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [turns, setTurns] = useState<ChatTurn[]>([]);
+  const [activeTabs, setActiveTabs] = useState<Record<string, EligibilityTab>>({});
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,6 +171,8 @@ export default function ChatPage() {
   const [officeCategory, setOfficeCategory] = useState<{ category: string; title: string } | null>(null);
   const [reminderStatus, setReminderStatus] = useState<string | null>(null);
   const [profileSnapshot, setProfileSnapshot] = useState<Record<string, unknown>>({});
+
+  const hasConversation = turns.length > 0;
 
   const sendMessage = async (textToSend?: string) => {
     const content = (textToSend ?? input).trim();
@@ -96,6 +204,11 @@ export default function ChatPage() {
       });
       setConversationId(res.conversationId);
       setProfileSnapshot(res.profile || {});
+      const eligibleCount = (res.eligibility || []).filter((e) => e.status === "ELIGIBLE").length;
+      setActiveTabs((prev) => ({
+        ...prev,
+        [res.messageId]: eligibleCount > 0 ? "ELIGIBLE" : "NEED_INFO",
+      }));
       setTurns((prev) => [
         ...prev,
         {
@@ -189,33 +302,56 @@ export default function ChatPage() {
     }
   };
 
-  return (
-    <div className="space-y-6">
-      <section className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-amber-50 p-6 shadow-sm">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-          {t.heroTitle}
-        </h1>
-        <p className="mt-2 max-w-3xl text-sm text-slate-600">{t.heroSub}</p>
+  const handleResetChat = () => {
+    setTurns([]);
+    setConversationId(null);
+    setActiveTabs({});
+    setError(null);
+  };
 
-        <div className="mt-4 flex flex-wrap gap-2">
-          {[t.sample1, t.sample2, t.sample3].map((sample, idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => {
-                if (user) {
-                  void sendMessage(sample);
-                } else {
-                  setInput(sample);
-                }
-              }}
-              className="rounded-full border border-emerald-200 bg-white px-3 py-1 text-xs font-medium text-emerald-800 transition hover:bg-emerald-50"
-            >
-              {sample}
-            </button>
-          ))}
+  return (
+    <div className="space-y-5">
+      {!hasConversation ? (
+        <section className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-amber-50 p-6 shadow-sm">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            {t.heroTitle}
+          </h1>
+          <p className="mt-2 max-w-3xl text-sm text-slate-600">{t.heroSub}</p>
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            {[t.sample1, t.sample2, t.sample3].map((sample, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => {
+                  if (user) {
+                    void sendMessage(sample);
+                  } else {
+                    setInput(sample);
+                  }
+                }}
+                className="rounded-full border border-emerald-200 bg-white px-3 py-1 text-xs font-medium text-emerald-800 transition hover:bg-emerald-50"
+              >
+                {sample}
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : (
+        <div className="flex items-center justify-between rounded-xl border border-emerald-200/70 bg-emerald-50/60 px-4 py-2 text-xs">
+          <span className="font-semibold text-emerald-900">
+            Active Consultation · Deterministic Rule Engine + Multilingual RAG
+          </span>
+          <button
+            type="button"
+            onClick={handleResetChat}
+            className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
+          >
+            <MessageSquarePlus className="h-3.5 w-3.5" />
+            New Chat
+          </button>
         </div>
-      </section>
+      )}
 
       {ready && !user && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
@@ -238,24 +374,37 @@ export default function ChatPage() {
       )}
 
       {Object.keys(profileSnapshot).length > 0 && (
-        <div className="rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-700 shadow-xs">
-          <span className="font-semibold text-slate-900">Extracted Citizen Profile: </span>
-          {Object.entries(profileSnapshot).map(([k, v]) => (
-            <span
-              key={k}
-              className="mr-2 inline-block rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px]"
-            >
-              {k}={String(v)}
-            </span>
-          ))}
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-700 shadow-xs">
+          <span className="font-semibold text-slate-900">Citizen Profile:</span>
+          {Object.entries(profileSnapshot).map(([k, v]) => {
+            const pill = formatProfilePill(k, v);
+            return (
+              <span
+                key={k}
+                className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-900 ring-1 ring-emerald-200/70"
+              >
+                <span className="text-emerald-700">{pill.label}:</span>
+                <span className="font-semibold">{pill.value}</span>
+              </span>
+            );
+          })}
         </div>
       )}
 
       <div className="space-y-4">
         {turns.map((turn) => {
-          const eligibleList = (turn.eligibility || []).filter((e) => e.status === "ELIGIBLE");
-          const needInfoCount = (turn.eligibility || []).filter((e) => e.status === "NEED_INFO").length;
-          const notEligibleCount = (turn.eligibility || []).filter((e) => e.status === "NOT_ELIGIBLE").length;
+          const allEligibility = turn.eligibility || [];
+          const eligibleList = allEligibility.filter((e) => e.status === "ELIGIBLE");
+          const needInfoList = allEligibility.filter((e) => e.status === "NEED_INFO");
+          const notEligibleList = allEligibility.filter((e) => e.status === "NOT_ELIGIBLE");
+          const currentTab: EligibilityTab = activeTabs[turn.id] || "ELIGIBLE";
+
+          const visibleList =
+            currentTab === "ELIGIBLE"
+              ? eligibleList
+              : currentTab === "NEED_INFO"
+              ? needInfoList
+              : notEligibleList;
 
           return (
             <div
@@ -266,80 +415,203 @@ export default function ChatPage() {
                   : "border border-slate-200 bg-white text-slate-800"
               }`}
             >
-              <div className="whitespace-pre-wrap text-sm leading-relaxed">{turn.content}</div>
+              {turn.role === "USER" ? (
+                <div className="whitespace-pre-wrap text-sm leading-relaxed">{turn.content}</div>
+              ) : (
+                <div className="prose prose-sm max-w-none text-sm leading-relaxed text-slate-800">
+                  <ReactMarkdown
+                    remarkPlugins={[remarkGfm]}
+                    components={{
+                      p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
+                      strong: ({ children }) => (
+                        <strong className="font-semibold text-slate-950">{children}</strong>
+                      ),
+                      ul: ({ children }) => (
+                        <ul className="my-2 list-disc space-y-1.5 pl-5">{children}</ul>
+                      ),
+                      ol: ({ children }) => (
+                        <ol className="my-2 list-decimal space-y-1.5 pl-5">{children}</ol>
+                      ),
+                      li: ({ children }) => <li className="leading-relaxed">{children}</li>,
+                      h1: ({ children }) => <h3 className="mb-1 text-base font-bold">{children}</h3>,
+                      h2: ({ children }) => <h4 className="mb-1 text-sm font-bold">{children}</h4>,
+                      h3: ({ children }) => <h4 className="mb-1 text-sm font-semibold">{children}</h4>,
+                      a: ({ href, children }) => (
+                        <a
+                          href={href}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-medium text-emerald-700 underline"
+                        >
+                          {children}
+                        </a>
+                      ),
+                    }}
+                  >
+                    {turn.content}
+                  </ReactMarkdown>
+                </div>
+              )}
 
               {turn.role === "ASSISTANT" && (
                 <div className="mt-4 space-y-3 border-t border-slate-100 pt-3">
-                  {turn.eligibility && turn.eligibility.length > 0 && (
-                    <div className="space-y-2">
+                  {allEligibility.length > 0 && (
+                    <div className="space-y-2.5">
                       <div className="flex flex-wrap gap-2 text-xs font-semibold">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-emerald-800">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActiveTabs((prev) => ({ ...prev, [turn.id]: "ELIGIBLE" }))
+                          }
+                          className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition ${
+                            currentTab === "ELIGIBLE"
+                              ? "bg-emerald-600 text-white shadow-xs"
+                              : "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
+                          }`}
+                        >
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           {t.eligible}: {eligibleList.length}
-                        </span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-amber-800">
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActiveTabs((prev) => ({ ...prev, [turn.id]: "NEED_INFO" }))
+                          }
+                          className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition ${
+                            currentTab === "NEED_INFO"
+                              ? "bg-amber-600 text-white shadow-xs"
+                              : "bg-amber-100 text-amber-800 hover:bg-amber-200"
+                          }`}
+                        >
                           <HelpCircle className="h-3.5 w-3.5" />
-                          {t.needInfo}: {needInfoCount}
-                        </span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-700">
+                          {t.needInfo}: {needInfoList.length}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActiveTabs((prev) => ({ ...prev, [turn.id]: "NOT_ELIGIBLE" }))
+                          }
+                          className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition ${
+                            currentTab === "NOT_ELIGIBLE"
+                              ? "bg-slate-700 text-white shadow-xs"
+                              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                          }`}
+                        >
                           <XCircle className="h-3.5 w-3.5" />
-                          {t.notEligible}: {notEligibleCount}
-                        </span>
+                          {t.notEligible}: {notEligibleList.length}
+                        </button>
                       </div>
 
-                      {eligibleList.length > 0 && (
+                      {visibleList.length > 0 && (
                         <div className="grid gap-2 sm:grid-cols-2">
-                          {eligibleList.slice(0, 6).map((item) => (
+                          {visibleList.slice(0, 6).map((item) => (
                             <div
                               key={item.schemeId}
-                              className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/50 p-2.5 text-xs"
+                              className={`flex items-start justify-between gap-2 rounded-xl border p-2.5 text-xs ${
+                                currentTab === "ELIGIBLE"
+                                  ? "border-emerald-200 bg-emerald-50/50"
+                                  : currentTab === "NEED_INFO"
+                                  ? "border-amber-200 bg-amber-50/50"
+                                  : "border-slate-200 bg-slate-50"
+                              }`}
                             >
-                              <div>
+                              <div className="min-w-0">
                                 <div className="font-semibold text-slate-900">
                                   {item.name?.[lang] || item.name?.en || item.slug}
                                 </div>
                                 <div className="text-[11px] text-slate-500">
                                   {item.level} {item.state ? `· ${item.state}` : ""}
                                 </div>
+                                {currentTab === "NEED_INFO" && item.missingFields?.length > 0 && (
+                                  <div className="mt-1 text-[11px] text-amber-800">
+                                    Missing: {item.missingFields.join(", ")}
+                                  </div>
+                                )}
+                                {currentTab === "NOT_ELIGIBLE" && item.reasons?.length > 0 && (
+                                  <div className="mt-1 text-[11px] text-slate-600">
+                                    {item.reasons[0]}
+                                  </div>
+                                )}
                               </div>
-                              <div className="flex shrink-0 items-center gap-1.5">
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setOfficeCategory({
-                                      category: item.category,
-                                      title: item.name?.[lang] || item.name?.en || item.slug,
-                                    })
-                                  }
-                                  className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
-                                >
-                                  <MapPin className="h-3.5 w-3.5 text-emerald-600" />
-                                  Office
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    void handleQuickRemind(
-                                      item.schemeId,
-                                      item.name?.[lang] || item.name?.en || item.slug
-                                    )
-                                  }
-                                  className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 font-medium text-amber-700 ring-1 ring-amber-200 hover:bg-amber-50"
-                                >
-                                  <Bell className="h-3.5 w-3.5" />
-                                  Remind
-                                </button>
-                                <a
-                                  href={checklistPdfUrl(item.schemeId)}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 font-medium text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-50"
-                                >
-                                  <FileDown className="h-3.5 w-3.5" />
-                                  PDF
-                                </a>
-                              </div>
+                              {currentTab === "ELIGIBLE" && (
+                                <div className="flex shrink-0 items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setOfficeCategory({
+                                        category: item.category,
+                                        title: item.name?.[lang] || item.name?.en || item.slug,
+                                      })
+                                    }
+                                    className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
+                                  >
+                                    <MapPin className="h-3.5 w-3.5 text-emerald-600" />
+                                    Office
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      void handleQuickRemind(
+                                        item.schemeId,
+                                        item.name?.[lang] || item.name?.en || item.slug
+                                      )
+                                    }
+                                    className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 font-medium text-amber-700 ring-1 ring-amber-200 hover:bg-amber-50"
+                                  >
+                                    <Bell className="h-3.5 w-3.5" />
+                                    Remind
+                                  </button>
+                                  <a
+                                    href={checklistPdfUrl(item.schemeId)}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 font-medium text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-50"
+                                  >
+                                    <FileDown className="h-3.5 w-3.5" />
+                                    PDF
+                                  </a>
+                                </div>
+                              )}
                             </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {turn.nextQuestion?.field && (
+                    <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const field = turn.nextQuestion!.field;
+                            setInput(`My ${field.replaceAll("_", " ")} is `);
+                            inputRef.current?.focus();
+                          }}
+                          className="inline-flex items-center gap-1.5 text-left font-semibold text-emerald-900 hover:underline"
+                        >
+                          <Sparkles className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                          <span>
+                            {FIELD_QUESTION_PROMPTS[turn.nextQuestion.field] ||
+                              `Share your ${turn.nextQuestion.field.replaceAll("_", " ")}`}{" "}
+                            <span className="font-normal text-emerald-700">
+                              (unlocks {turn.nextQuestion.schemesUnlocked} scheme(s))
+                            </span>
+                          </span>
+                        </button>
+                      </div>
+                      {QUICK_REPLY_CHIPS[turn.nextQuestion.field] && (
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {QUICK_REPLY_CHIPS[turn.nextQuestion.field].map((chip) => (
+                            <button
+                              key={chip.label}
+                              type="button"
+                              onClick={() => void sendMessage(chip.reply)}
+                              className="rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-emerald-800 ring-1 ring-emerald-300 transition hover:bg-emerald-600 hover:text-white"
+                            >
+                              {chip.label}
+                            </button>
                           ))}
                         </div>
                       )}
@@ -437,6 +709,7 @@ export default function ChatPage() {
         className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:flex-row sm:items-center"
       >
         <input
+          ref={inputRef}
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
