@@ -162,10 +162,18 @@ class CoreServiceIntegrationIT {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.results[?(@.slug=='test-scheme-it')].status", hasItem("ELIGIBLE")));
 
+        // PMAY-U 2.0 must return NEED_INFO when urban/pucca-house criteria are unconfirmed
+        mockMvc.perform(post("/internal/eligibility/evaluate")
+                        .header(InternalApiKeyFilter.HEADER_NAME, "sahayai_dev_internal_api_key_2026")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"occupation\":\"student\",\"annual_income\":499999}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.results[?(@.slug=='pmay-urban')].status", hasItem("NEED_INFO")));
+
         // 9. Document checklist PDF download
         mockMvc.perform(get("/api/export/checklist/" + schemeId))
                 .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_PDF));
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PDF));
 
         // 10. Office finder API with district & Haversine sorting
         mockMvc.perform(get("/api/offices")

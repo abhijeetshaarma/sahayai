@@ -1282,6 +1282,16 @@
     "rule": {
       "all": [
         {
+          "field": "residence_type",
+          "op": "eq",
+          "value": "rural"
+        },
+        {
+          "field": "owns_pucca_house",
+          "op": "eq",
+          "value": false
+        },
+        {
           "field": "annual_income",
           "op": "lte",
           "value": 180000
@@ -1321,6 +1331,16 @@
     "active": true,
     "rule": {
       "all": [
+        {
+          "field": "residence_type",
+          "op": "eq",
+          "value": "urban"
+        },
+        {
+          "field": "owns_pucca_house",
+          "op": "eq",
+          "value": false
+        },
         {
           "field": "annual_income",
           "op": "lte",

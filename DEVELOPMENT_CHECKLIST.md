@@ -17,3 +17,11 @@
 - [x] **Hardening & Docs:** Enhanced `/api/health` & `/health`, structured request logging, updated `.env.example`, Compose files, `README.md`, `docs/*`
 - [x] **Verification:** `core-service` `mvn verify` (65 unit + 1 Testcontainers IT), `ai-service` `ruff` + `pytest` (13/13), `frontend` `lint` + `build`, and live Phase 5 E2E smoke test
 - [x] Merge `feat/post-mvp-stretch-and-hardening` -> `main`, verify CI green (Run `47313856505`), and tag `v1.0.0`
+
+## Bugfix & UX Polish (`fix/ux-utf8-eligibility-polish`)
+- [x] Render Markdown properly in chat messages (`react-markdown` + `remark-gfm`)
+- [x] Fix UTF-8 mojibake (`?????`) in PDF generation, ingestion, DB, and HTTP responses + re-ingest (`37` chunks, `0` mojibake)
+- [x] Remove empty `(Docs: )`, duplicate `**Grounded Official References:**`, and `NOT_ELIGIBLE` citation pollution
+- [x] Fix strict upper-bound income extraction (`< 5 lakhs` -> `499999`) + humanize profile pills (`Income: < ₹5,00,000`)
+- [x] Add `V3__update_housing_rules.sql` (`residence_type` + `owns_pucca_house` -> `NEED_INFO` for unconfirmed PMAY-U/PMAY-G) + collapsible hero, interactive tabs, and clickable quick-reply card
+- [x] Re-run `mvn verify` (66 unit + 1 IT), `ruff` + `pytest` (15/15), `npm run lint && npm run build`, and live E2E verification

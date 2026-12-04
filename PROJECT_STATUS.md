@@ -2,25 +2,18 @@
 
 **Last Updated:** 2026-12-04  
 **Repository:** `https://github.com/abhijeetshaarma/sahayai` (`abhijeetshaarma01@gmail.com`)  
-**Current Phase:** Phase 5 Complete — Post-MVP Stretch Features, Hardening & `v1.0.0` Release Ready
+**Current Phase:** UX, UTF-8 & Eligibility Polish Complete — All Local Services Running
 
 ## Running Localhost Services
 - **Frontend (Next.js 15 + PWA):** `http://localhost:3000` (`/`, `/schemes`, `/offices`, `/profile`, `/login`, `/register`, `/admin`)
 - **Core Service (Spring Boot 3):** `http://localhost:8080` (`Swagger UI`: `http://localhost:8080/swagger-ui.html`)
 - **AI Service (FastAPI):** `http://localhost:8000` (`OpenAPI`: `http://localhost:8000/docs`)
-- **PostgreSQL 16 + pgvector:** `localhost:5433` (`sahayai-db`: `V1__init.sql` + `V2__offices_and_reminders.sql`, 36 schemes, 36 rules, 37 chunks, 15 Odisha offices)
+- **PostgreSQL 16 + pgvector:** `localhost:5433` (`sahayai-db`: `V1__init.sql` + `V2__offices_and_reminders.sql` + `V3__update_housing_rules.sql`, 36 schemes, 36 rules, 37 UTF-8 chunks, 15 Odisha offices)
 - **Redis 7:** `localhost:6380` (`sahayai-redis`)
 
-## Implemented Phase 5 Capabilities
-1. **Multilingual Voice Input/Output & Speech Abstraction:** Polished `en-IN` / `hi-IN` / `or-IN` Web Speech API with graceful Odia TTS fallback notice + `ai-service/app/speech/provider.py` (`BrowserFallbackSpeechProvider` and `CloudSpeechProvider`).
-2. **Nearest CSC / Government Office Finder (`/offices`):** `V2__offices_and_reminders.sql` + `data/offices_seed.json` (15 offices across 10 Odisha districts), `GET /api/offices` with Haversine distance sorting, Leaflet + OpenStreetMap interactive map, scheme drawer integration, and Google Maps directions links.
-3. **Deadline Reminders (`POST/GET/DELETE /api/reminders`):** `@Scheduled` `ReminderDispatcher` supporting SMTP or safe Local Outbox simulation when `SMTP_HOST` is blank, plus `/schemes` and `/profile` UI controls.
-4. **WhatsApp / SMS Webhook Adapter (`/api/webhooks/messaging`):** Meta verification challenge + JSON/Twilio TwiML handler routed through the deterministic rule engine + RAG pipeline.
-5. **PWA Offline Mode:** `manifest.json`, SVG icons, `/sw.js` service worker, offline status banner, and `localStorage` caching for schemes, offices, and citizen profile.
-6. **Hardening:** Structured request logging in both services (`RequestLoggingFilter` + FastAPI middleware) and enhanced `/api/health` + `/health` readiness metrics.
-
-## Optional External Integrations (Not Required Locally)
-- `LLM_PROVIDER` (`gemini`/`groq`/`openai`) + `LLM_API_KEY` (currently `mock` grounded synthesizer).
-- `SMTP_HOST`/`SMTP_USER`/`SMTP_PASS` (currently Local Outbox simulation).
-- `SPEECH_PROVIDER=bhashini|cloud` + `SPEECH_API_KEY`/`SPEECH_API_URL`.
-- Twilio / Meta WhatsApp live credentials & public cloud hosting target.
+## Bugfix & UX Polish Summary (`fix/ux-utf8-eligibility-polish`)
+1. **Markdown Rendering:** Assistant responses render cleanly via `react-markdown` + `remark-gfm` (zero raw `**` symbols).
+2. **UTF-8 Mojibake Fix:** Regenerated all 36 PDFs with `Nirmala.ttc` Indic font support, normalized PDF non-breaking spaces/hyphens in `clean.py`, enforced UTF-8 across psycopg/FastAPI/Spring `RestTemplate`, and re-ingested all 37 PDFs (`0` mojibake rows).
+3. **Citation & Formatting Cleanup:** Omitted empty `(Docs: )`, removed duplicate `**Grounded Official References:**` text block, and filtered RAG citations to `ELIGIBLE` / `NEED_INFO` schemes only.
+4. **Income Extraction & Humanized Pills:** Strict upper-bound phrases (`"less than 5 lakhs"`, `"under ₹5,00,000"`) extract as `499999` and render as `Income: < ₹5,00,000` alongside humanized profile pills.
+5. **PMAY-U / PMAY-G Rules & Interactive Chat Polish:** Added `residence_type` & `owns_pucca_house` in `ProfileFieldRegistry` and `V3__update_housing_rules.sql` so unconfirmed housing criteria evaluate to `NEED_INFO`; added collapsible hero banner, interactive `Eligible`/`Need Info`/`Not Eligible` tabs, and clickable follow-up quick-reply card in `frontend`.

@@ -47,7 +47,19 @@ export default function ProfilePage() {
     if (profile.disability === "true" || profile.disability === "false") {
       out.disability = profile.disability === "true";
     }
-    for (const k of ["gender", "occupation", "social_category", "state", "district", "marital_status", "education_level"]) {
+    if (profile.owns_pucca_house === "true" || profile.owns_pucca_house === "false") {
+      out.owns_pucca_house = profile.owns_pucca_house === "true";
+    }
+    for (const k of [
+      "gender",
+      "occupation",
+      "social_category",
+      "state",
+      "district",
+      "marital_status",
+      "education_level",
+      "residence_type",
+    ]) {
       if (profile[k]) out[k] = profile[k];
     }
     return out;
@@ -175,6 +187,32 @@ export default function ProfilePage() {
             {["none", "primary", "secondary", "higher_secondary", "graduate", "postgraduate", "iti_diploma"].map((ed) => (
               <option key={ed} value={ed}>{ed}</option>
             ))}
+          </select>
+        </label>
+
+        <label className="block text-xs font-medium text-slate-700">
+          Residence Area
+          <select
+            value={profile.residence_type || ""}
+            onChange={(e) => setProfile({ ...profile, residence_type: e.target.value })}
+            className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+          >
+            <option value="">-- Select --</option>
+            <option value="urban">urban</option>
+            <option value="rural">rural</option>
+          </select>
+        </label>
+
+        <label className="block text-xs font-medium text-slate-700">
+          Owns Pucca House
+          <select
+            value={profile.owns_pucca_house || ""}
+            onChange={(e) => setProfile({ ...profile, owns_pucca_house: e.target.value })}
+            className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+          >
+            <option value="">-- Select --</option>
+            <option value="false">No</option>
+            <option value="true">Yes</option>
           </select>
         </label>
 
