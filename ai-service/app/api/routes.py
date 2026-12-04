@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Header, HTTPException, UploadFile
 from pydantic import BaseModel
 
 from app.chat.orchestrator import process_chat_message
@@ -9,6 +9,7 @@ from app.core.db import get_connection
 from app.eval.runner import run_evaluation
 from app.ingestion.pipeline import ingest_pdf
 from app.retrieval.hybrid import hybrid_search
+from app.speech.provider import get_speech_provider
 
 router = APIRouter()
 
@@ -36,17 +37,52 @@ class ChatRequest(BaseModel):
     history: list[dict] = []
 
 
+class SpeechSynthesizeRequest(BaseModel):
+    text: str
+    lang: str = "en"
+
+
 @router.get("/health")
 def health() -> dict:
+    settings = get_settings()
     db_status = "UP"
+    chunks_indexed = 0
     try:
         with get_connection() as conn:
             with conn.cursor() as cur:
-                cur.execute("SELECT 1")
-                cur.fetchone()
+                cur.execute("SELECT count(*) FROM document_chunks")
+                row = cur.fetchone()
+                chunks_indexed = int(row[0]) if row else 0
     except Exception:
         db_status = "DOWN"
-    return {"status": "UP", "service": "ai-service", "database": db_status}
+    return {
+        "status": "UP" if db_status == "UP" else "DEGRADED",
+        "service": "ai-service",
+        "database": db_status,
+        "chunks_indexed": chunks_indexed,
+        "embedding_model": settings.embedding_model,
+        "llm_provider": settings.llm_provider,
+        "speech_provider": settings.speech_provider,
+    }
+
+
+@router.get("/speech/capabilities")
+def speech_capabilities() -> dict:
+    return get_speech_provider().capabilities()
+
+
+@router.post("/speech/transcribe")
+async def speech_transcribe(
+    file: UploadFile = File(...),
+    lang: str = Form("en"),
+) -> dict:
+    audio_bytes = await file.read()
+    return get_speech_provider().transcribe(audio_bytes, lang=lang)
+
+
+@router.post("/speech/synthesize")
+def speech_synthesize(req: SpeechSynthesizeRequest) -> dict:
+    return get_speech_provider().synthesize(req.text, lang=req.lang)
 
 
 @router.post("/ingest", dependencies=[Depends(verify_internal_key)])
