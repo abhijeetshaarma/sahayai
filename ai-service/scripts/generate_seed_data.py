@@ -829,6 +829,8 @@ SCHEMES = [
         "active": True,
         "rule": {
             "all": [
+                {"field": "residence_type", "op": "eq", "value": "rural"},
+                {"field": "owns_pucca_house", "op": "eq", "value": False},
                 {"field": "annual_income", "op": "lte", "value": 180000},
                 {"field": "land_acres", "op": "lte", "value": 2.5}
             ]
@@ -857,6 +859,8 @@ SCHEMES = [
         "active": True,
         "rule": {
             "all": [
+                {"field": "residence_type", "op": "eq", "value": "urban"},
+                {"field": "owns_pucca_house", "op": "eq", "value": False},
                 {"field": "annual_income", "op": "lte", "value": 600000},
                 {"field": "occupation", "op": "ne", "value": "farmer"}
             ]
@@ -1088,10 +1092,27 @@ def format_rule_text(rule: dict, indent: int = 0) -> list[str]:
     return [f"{pad}- {rule['field']} {rule['op']} {rule.get('value')}"]
 
 
+def _resolve_indic_font() -> str | None:
+    candidates = [
+        Path("C:/Windows/Fonts/Nirmala.ttc"),
+        Path("/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"),
+        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+    ]
+    for p in candidates:
+        if p.exists():
+            return str(p)
+    return None
+
+
 def build_scheme_pdf(scheme: dict, out_path: Path) -> None:
     doc = fitz.open()
+    font_path = _resolve_indic_font()
+    font_name = "indic" if font_path else "helv"
+
     # Page 1: Overview, Benefits & Official Details
     p1 = doc.new_page(width=595, height=842)
+    if font_path:
+        p1.insert_font(fontname=font_name, fontfile=font_path)
     text_p1 = (
         f"OFFICIAL SCHEME GUIDELINE SUMMARY\n"
         f"Scheme Name: {scheme['name']['en']}\n"
@@ -1108,10 +1129,12 @@ def build_scheme_pdf(scheme: dict, out_path: Path) -> None:
         f"Hindi Benefit Summary: {scheme['benefits']['hi']}\n"
         f"Odia Benefit Summary: {scheme['benefits']['or']}\n"
     )
-    p1.insert_textbox(fitz.Rect(45, 45, 550, 790), text_p1, fontsize=11, fontname="helv")
+    p1.insert_textbox(fitz.Rect(45, 45, 550, 790), text_p1, fontsize=10.5, fontname=font_name)
 
     # Page 2: Eligibility Criteria & Required Documents
     p2 = doc.new_page(width=595, height=842)
+    if font_path:
+        p2.insert_font(fontname=font_name, fontfile=font_path)
     rule_lines = "\n".join(format_rule_text(scheme["rule"]))
     docs_lines = "\n".join(f"{idx}. {d}" for idx, d in enumerate(scheme["documents_required"], start=1))
     text_p2 = (
@@ -1125,7 +1148,7 @@ def build_scheme_pdf(scheme: dict, out_path: Path) -> None:
         f"Citizens should verify original Aadhaar, bank account seeding, and residence/income certificates "
         f"at their nearest Jan Seva Kendra / Mo Seba Kendra or official portal before submission.\n"
     )
-    p2.insert_textbox(fitz.Rect(45, 45, 550, 790), text_p2, fontsize=11, fontname="helv")
+    p2.insert_textbox(fitz.Rect(45, 45, 550, 790), text_p2, fontsize=10.5, fontname=font_name)
     doc.save(out_path)
     doc.close()
 
@@ -1311,7 +1334,7 @@ def main() -> None:
             "lang": "en",
             "expected_slug": "pmay-urban",
             "expected_page": 1,
-            "profile": {"annual_income": 400000, "occupation": "salaried"},
+            "profile": {"annual_income": 400000, "occupation": "salaried", "residence_type": "urban", "owns_pucca_house": False},
             "expected_status": "ELIGIBLE"
         },
         {

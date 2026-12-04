@@ -176,7 +176,9 @@
     "expected_page": 1,
     "profile": {
       "annual_income": 400000,
-      "occupation": "salaried"
+      "occupation": "salaried",
+      "residence_type": "urban",
+      "owns_pucca_house": false
     },
     "expected_status": "ELIGIBLE"
   },
