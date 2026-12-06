@@ -17,3 +17,6 @@ Leave `SMTP_HOST` empty for safe local simulation. To send real emails, configur
 
 ## 6. Odia Voice Synthesis Unavailable in Browser
 Some OS/browser environments do not ship an `or-IN` TTS voice pack; SahayAI automatically notifies the user and falls back gracefully without blocking text output.
+
+## 7. Windows `psycopg_binary` Blocked by Application Control
+If Windows Application Control blocks `_psycopg*.pyd`, run `ai-service` with `PSYCOPG_IMPL=python` and add an installed PostgreSQL `bin` directory containing `libpq.dll` (for example `C:\Program Files\PostgreSQL\18\bin`) to `PATH`.

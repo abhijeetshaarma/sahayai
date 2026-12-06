@@ -41,3 +41,7 @@
 - [x] Harden `RateLimitFilter` (`/api/auth/login` & `/api/auth/register` 30 req/min, `/api/chat` & `/api/schemes/evaluate` 120 req/min, `X-Forwarded-For`, `X-RateLimit-*` & `Retry-After` headers), `GlobalExceptionHandler` (safe 500 error messaging), `SecurityConfig` (`nosniff`, `DENY`, `strict-origin-when-cross-origin`), and `AdminController` (`%PDF-` magic header + 25MB + path-traversal guards)
 - [x] Harden `ai-service` (`hmac.compare_digest` internal key check, `CORSMiddleware`, 15MB speech payload limit, `.pdf` ingest suffix guard, `nosniff`, safe 500 JSON handler)
 - [x] Verify `mvn verify` (`68` unit + `1` IT), `ruff` + `pytest` (`19/19`), `npm run lint && npm run build`, secret hygiene scan, and live Redis/RBAC/rate-limit/E2E verification
+
+## Final End-to-End Audit & Docs Sync (`chore/final-audit-and-docs-sync`)
+- [x] Sync `docs/architecture.md`, `docs/setup.md`, `docs/api.md`, `docs/troubleshooting.md`, and `README.md` with 13 profile fields, `V1`–`V3` Flyway migrations, Redis versioned caching, security hardening, and Windows `libpq.dll` guidance
+- [x] Complete final clean runs of `mvn verify` (`68` unit + `1` IT), `ruff` + `pytest` (`19/19`), `npm run lint && npm run build`, and live E2E smoke check across `:3000`, `:8080`, and `:8000` (left running)
