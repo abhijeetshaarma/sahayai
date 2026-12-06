@@ -1,9 +1,13 @@
 package com.sahayai.core.scheme;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.sahayai.core.cache.VersionedCacheService;
 import com.sahayai.core.rules.RuleValidator;
 import com.sahayai.core.scheme.SchemeDtos.*;
 import jakarta.persistence.criteria.Predicate;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
@@ -20,15 +24,27 @@ public class SchemeService {
     private final SchemeRepository schemeRepository;
     private final SchemeRuleRepository schemeRuleRepository;
     private final RuleValidator ruleValidator;
+    private final VersionedCacheService cacheService;
 
     public SchemeService(
             SchemeRepository schemeRepository,
             SchemeRuleRepository schemeRuleRepository,
             RuleValidator ruleValidator
     ) {
+        this(schemeRepository, schemeRuleRepository, ruleValidator, null);
+    }
+
+    @Autowired
+    public SchemeService(
+            SchemeRepository schemeRepository,
+            SchemeRuleRepository schemeRuleRepository,
+            RuleValidator ruleValidator,
+            VersionedCacheService cacheService
+    ) {
         this.schemeRepository = schemeRepository;
         this.schemeRuleRepository = schemeRuleRepository;
         this.ruleValidator = ruleValidator;
+        this.cacheService = cacheService;
     }
 
     @Transactional(readOnly = true)
@@ -36,6 +52,16 @@ public class SchemeService {
         String cat = (category == null || category.isBlank()) ? null : category.trim().toLowerCase(Locale.ROOT);
         String lvl = (level == null || level.isBlank()) ? null : level.trim().toUpperCase(Locale.ROOT);
         String st = (state == null || state.isBlank()) ? null : state.trim().toLowerCase(Locale.ROOT);
+
+        String cacheKey = cacheService != null
+                ? cacheService.schemeListCacheKey(cat, lvl, st, pageable.getPageNumber(), pageable.getPageSize(), pageable.getSort().toString())
+                : null;
+        if (cacheKey != null) {
+            Optional<CachedSchemePage> cached = cacheService.get(cacheKey, new TypeReference<>() {});
+            if (cached.isPresent()) {
+                return new PageImpl<>(cached.get().content(), pageable, cached.get().totalElements());
+            }
+        }
 
         Specification<Scheme> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
@@ -54,7 +80,11 @@ public class SchemeService {
             }
             return cb.and(predicates.toArray(new Predicate[0]));
         };
-        return schemeRepository.findAll(spec, pageable).map(this::toResponse);
+        Page<SchemeResponse> result = schemeRepository.findAll(spec, pageable).map(this::toResponse);
+        if (cacheKey != null) {
+            cacheService.putSchemeList(cacheKey, new CachedSchemePage(result.getContent(), result.getTotalElements()));
+        }
+        return result;
     }
 
     @Transactional(readOnly = true)
@@ -93,6 +123,7 @@ public class SchemeService {
                     .version(1)
                     .build());
         }
+        bumpCatalogCache();
         return toResponse(saved);
     }
 
@@ -122,6 +153,7 @@ public class SchemeService {
         if (req.rule() != null && !req.rule().isEmpty()) {
             updateRuleInternal(id, req.rule());
         }
+        bumpCatalogCache();
         return toResponse(s);
     }
 
@@ -131,6 +163,7 @@ public class SchemeService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Scheme not found"));
         ruleValidator.parseAndValidate(ruleJson);
         updateRuleInternal(schemeId, ruleJson);
+        bumpCatalogCache();
         return toResponse(s);
     }
 
@@ -140,6 +173,13 @@ public class SchemeService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Scheme not found");
         }
         schemeRepository.deleteById(id);
+        bumpCatalogCache();
+    }
+
+    private void bumpCatalogCache() {
+        if (cacheService != null) {
+            cacheService.bumpCatalogVersion();
+        }
     }
 
     private void updateRuleInternal(UUID schemeId, Map<String, Object> ruleJson) {
@@ -169,4 +209,6 @@ public class SchemeService {
                 sr.map(SchemeRule::getVersion).orElse(null)
         );
     }
+
+    public record CachedSchemePage(List<SchemeResponse> content, long totalElements) {}
 }

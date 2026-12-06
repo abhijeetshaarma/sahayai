@@ -9,6 +9,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -224,6 +225,21 @@ class CoreServiceIntegrationIT {
                         .param("From", "whatsapp:+919876543210")
                         .param("Body", "Hello"))
                 .andExpect(status().isOk())
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(header().string("X-Frame-Options", "DENY"))
                 .andExpect(content().string(containsString("<Response><Message>")));
+
+        // 13. Admin PDF magic-header upload guard rejects spoofed .pdf payloads
+        MockMultipartFile spoofedPdf = new MockMultipartFile(
+                "file",
+                "malicious.pdf",
+                MediaType.APPLICATION_PDF_VALUE,
+                "NOT_A_REAL_PDF_HEADER".getBytes()
+        );
+        mockMvc.perform(multipart("/api/admin/schemes/" + schemeId + "/upload-pdf")
+                        .file(spoofedPdf)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminAuth.accessToken()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message", containsString("Invalid PDF file header")));
     }
 }
