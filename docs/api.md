@@ -17,7 +17,7 @@ Interactive OpenAPI / Swagger UI is available at `/swagger-ui.html`.
 - `POST /api/webhooks/messaging` — Incoming WhatsApp / SMS webhook (`application/json` or Twilio `application/x-www-form-urlencoded`)
 
 ### Citizen Endpoints (Bearer JWT Required)
-- `GET /api/profile` — Retrieve citizen's 11-field profile JSON
+- `GET /api/profile` — Retrieve citizen's 13-field profile JSON (`age`, `gender`, `occupation`, `land_acres`, `annual_income`, `social_category`, `state`, `district`, `disability`, `marital_status`, `education_level`, `residence_type`, `owns_pucca_house`)
 - `PUT /api/profile` — Validate and replace citizen's profile
 - `POST /api/schemes/evaluate` — Run deterministic Kleene 3-valued evaluation + next-question selection
 - `POST /api/chat` — Send multilingual (`en`/`hi`/`or`) message through 8-step RAG + rule engine pipeline

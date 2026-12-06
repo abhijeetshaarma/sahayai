@@ -31,4 +31,4 @@
    npm install
    npm run dev
    ```
-Open `http://localhost:3000` (PWA-enabled UI), `http://localhost:3000/offices` (interactive CSC/office map), `http://localhost:8080/swagger-ui.html`, and `http://localhost:8000/docs`. Note Flyway automatically applies both `V1__init.sql` and `V2__offices_and_reminders.sql` and seeds `schemes_seed.json` + `offices_seed.json`.
+Open `http://localhost:3000` (PWA-enabled UI), `http://localhost:3000/offices` (interactive CSC/office map), `http://localhost:8080/swagger-ui.html`, and `http://localhost:8000/docs`. Note Flyway automatically applies `V1__init.sql`, `V2__offices_and_reminders.sql`, and `V3__update_housing_rules.sql`, and seeds `schemes_seed.json` + `offices_seed.json` in `dev` profile.

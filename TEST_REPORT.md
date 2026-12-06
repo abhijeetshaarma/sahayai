@@ -58,3 +58,9 @@
 - **Live Redis Cache, Rate Limit & Security Verification (`:3000`, `:8080`, `:8000`):**
   - Security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`), internal endpoint `401` without API key, citizen RBAC `403` on `/api/admin/eval-runs`, spoofed `.pdf` upload `400`, and `X-RateLimit-Limit` (`30` auth / `120` chat & eval).
   - Redis cache latency & keys (`sahayai-redis`): chat `cold=9293ms` -> `warm=410ms`, evaluate `warm=16ms`; verified `sahayai:catalog:version`, `sahayai:schemes:v2:*`, `sahayai:eval:v2:*`, and `sahayai:chat:v2:{en|hi|or}:*` keys in Redis.
+
+## 9. Final End-to-End Audit & Documentation Sync (2026-12-06)
+- **Core Service (`mvn verify`):** `68` unit tests + `1` Testcontainers `CoreServiceIntegrationIT` -> **BUILD SUCCESS** (`47.39s`).
+- **AI Service (`ruff check .` & `pytest -v`):** **All checks passed!**; **19 passed in 11.47s**.
+- **Frontend (`npm run lint && npm run build`):** Zero ESLint warnings/errors; production build succeeded across 10 static routes.
+- **Live Stack & E2E Verification (`:3000`, `:8080`, `:8000`):** Verified security headers (`nosniff`, `DENY`), internal `401`, citizen `403`, rate-limit headers (`X-RateLimit-Limit`), spoofed `.pdf` `400`, Redis cache (`chat cold=8318ms` -> `warm=596ms`, `eval warm=17ms`), EN/HI/OR multi-turn extraction & UTF-8 integrity, `36` schemes, `15` offices, PDF export (`1159` bytes), feedback, reminders, and webhooks.
