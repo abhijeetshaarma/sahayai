@@ -65,7 +65,15 @@ class CoreServiceIntegrationIT {
         mockMvc.perform(get("/api/schemes").param("size", "10"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content", hasSize(10)))
-                .andExpect(jsonPath("$.totalElements", greaterThanOrEqualTo(36)));
+                .andExpect(jsonPath("$.totalElements", greaterThanOrEqualTo(77)));
+
+        mockMvc.perform(get("/api/languages"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(23)));
+
+        mockMvc.perform(get("/api/states"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(36)));
 
         mockMvc.perform(get("/api/schemes").param("category", "farmer").param("state", "Odisha"))
                 .andExpect(status().isOk())
@@ -170,6 +178,21 @@ class CoreServiceIntegrationIT {
                         .content("{\"occupation\":\"student\",\"annual_income\":499999}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.results[?(@.slug=='pmay-urban')].status", hasItem("NEED_INFO")));
+
+        // Pan-India State isolation & regional 22-language registration
+        mockMvc.perform(post("/internal/eligibility/evaluate")
+                        .header(InternalApiKeyFilter.HEADER_NAME, "sahayai_dev_internal_api_key_2026")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"state\":\"Maharashtra\",\"gender\":\"female\",\"age\":30,\"annual_income\":180000}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.results[?(@.slug=='ladki-bahin-maharashtra')].status", hasItem("ELIGIBLE")))
+                .andExpect(jsonPath("$.results[?(@.slug=='subhadra-yojana-odisha')].status", hasItem("NOT_ELIGIBLE")));
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"tamil_citizen@test.local\",\"password\":\"Password123!\",\"preferredLang\":\"ta\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.user.preferredLang").value("ta"));
 
         // 9. Document checklist PDF download
         mockMvc.perform(get("/api/export/checklist/" + schemeId))

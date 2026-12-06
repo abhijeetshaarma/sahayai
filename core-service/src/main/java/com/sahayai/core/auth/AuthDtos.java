@@ -1,5 +1,6 @@
 package com.sahayai.core.auth;
 
+import com.sahayai.core.registry.LanguageRegistry;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -21,7 +22,7 @@ public final class AuthDtos {
             @Size(min = 8, max = 100, message = "Password must be 8-100 characters")
             String password,
 
-            @Pattern(regexp = "en|hi|or", message = "preferredLang must be one of: en, hi, or")
+            @Pattern(regexp = LanguageRegistry.LANGUAGE_REGEX, message = "preferredLang must be 'en' or one of the 22 Eighth Schedule language codes")
             String preferredLang
     ) {}
 

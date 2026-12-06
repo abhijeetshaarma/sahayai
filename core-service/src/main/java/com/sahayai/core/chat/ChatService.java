@@ -6,6 +6,7 @@ import com.sahayai.core.cache.VersionedCacheService;
 import com.sahayai.core.config.AppProperties;
 import com.sahayai.core.config.InternalApiKeyFilter;
 import com.sahayai.core.profile.ProfileService;
+import com.sahayai.core.registry.LanguageRegistry;
 import com.sahayai.core.rules.EvaluationResult;
 import com.sahayai.core.rules.NextQuestionSelector;
 import com.sahayai.core.rules.RuleEngineService;
@@ -107,7 +108,7 @@ public class ChatService {
                 .map(Message::getContent)
                 .orElse("");
 
-        String effectivePreferredLang = req.lang() != null ? req.lang() : conv.getLang();
+        String effectivePreferredLang = LanguageRegistry.normalizeOrDefault(req.lang() != null ? req.lang() : conv.getLang());
         String chatCacheKey = cacheService != null
                 ? cacheService.chatCacheKey(effectivePreferredLang, req.message(), storedProfile, lastAssistantContent)
                 : null;

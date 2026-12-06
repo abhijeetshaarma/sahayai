@@ -5,13 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { AuthResponse, apiFetch } from "@/lib/api";
+import { ALL_LANGUAGES } from "@/lib/languages";
 
 export default function RegisterPage() {
   const { setAuth } = useAuth();
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [preferredLang, setPreferredLang] = useState<"en" | "hi" | "or">("en");
+  const [preferredLang, setPreferredLang] = useState<string>("en");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -62,12 +63,14 @@ export default function RegisterPage() {
           Preferred Language
           <select
             value={preferredLang}
-            onChange={(e) => setPreferredLang(e.target.value as "en" | "hi" | "or")}
+            onChange={(e) => setPreferredLang(e.target.value)}
             className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
           >
-            <option value="en">English</option>
-            <option value="hi">Hindi (हिन्दी)</option>
-            <option value="or">Odia (ଓଡ଼ିଆ)</option>
+            {ALL_LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code}>
+                {l.nativeName} ({l.englishName})
+              </option>
+            ))}
           </select>
         </label>
         {error && <div className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">{error}</div>}

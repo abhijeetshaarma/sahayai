@@ -1,6 +1,6 @@
 # Official Scheme Data Sources
 
-SahayAI curates **36 real Central and Odisha State government welfare schemes** across farmers, students, women, senior citizens, health, housing, and small business.
+SahayAI curates **77 real Central, State, and Union Territory welfare schemes** across all 28 Indian States and 8 Union Territories.
 
 | # | Slug | Scheme Name | Category | Level | State | Official Source URL |
 |---|---|---|---|---|---|---|
@@ -40,3 +40,44 @@ SahayAI curates **36 real Central and Odisha State government welfare schemes** 
 | 34 | `pm-svanidhi` | PM SVANidhi (Street Vendor AtmaNirbhar Nidhi) | business | CENTRAL | All India | https://pmsvanidhi.mohua.gov.in/ |
 | 35 | `pmegp` | Prime Minister's Employment Generation Programme (PMEGP) | business | CENTRAL | All India | https://msme.gov.in/ |
 | 36 | `swayam-odisha` | SWAYAM Youth Entrepreneurship Scheme (Odisha) | business | STATE | Odisha | https://odisha.gov.in/ |
+| 37 | `pm-surya-ghar` | PM Surya Ghar: Muft Bijli Yojana | housing | CENTRAL | All India | https://pmsuryaghar.gov.in/ |
+| 38 | `atal-pension-yojana` | Atal Pension Yojana (APY) | senior_citizen | CENTRAL | All India | https://www.pfrda.org.in/ |
+| 39 | `pm-shram-yogi-maandhan` | Pradhan Mantri Shram Yogi Maandhan (PM-SYM) | business | CENTRAL | All India | https://labour.gov.in/ |
+| 40 | `nsp-obc-pre-post-matric` | PM-YASASVI Post-Matric Scholarship for OBC / EBC / DNT Students | student | CENTRAL | All India | https://socialjustice.gov.in/ |
+| 41 | `annadata-sukhibhava-ap` | Annadata Sukhibhava (Andhra Pradesh) | farmer | STATE | Andhra Pradesh | https://ap.gov.in/ |
+| 42 | `atma-nirbhar-krishi-arunachal` | Atma Nirbhar Krishi Yojana (Arunachal Pradesh) | farmer | STATE | Arunachal Pradesh | https://arunachalpradesh.gov.in/ |
+| 43 | `orunodoi-assam` | Orunodoi 3.0 Women Empowerment Scheme (Assam) | women | STATE | Assam | https://assam.gov.in/ |
+| 44 | `bihar-student-credit-card` | Bihar Student Credit Card Yojana | student | STATE | Bihar | https://state.bihar.gov.in/ |
+| 45 | `mahtari-vandana-cg` | Mahtari Vandana Yojana (Chhattisgarh) | women | STATE | Chhattisgarh | https://cgstate.gov.in/ |
+| 46 | `griha-aadhar-goa` | Griha Aadhar Scheme (Goa) | women | STATE | Goa | https://goa.gov.in/ |
+| 47 | `namo-lakshmi-gujarat` | Namo Lakshmi Yojana (Gujarat) | student | STATE | Gujarat | https://education.gujarat.gov.in/ |
+| 48 | `lado-lakshmi-haryana` | Deen Dayal Lado Lakshmi Yojana (Haryana) | women | STATE | Haryana | https://wcdhry.gov.in/ |
+| 49 | `pyari-behna-himachal` | Indira Gandhi Pyari Behna Sukh Samman Nidhi (Himachal Pradesh) | women | STATE | Himachal Pradesh | https://esomsa.hp.gov.in/ |
+| 50 | `maiya-samman-jharkhand` | Mukhyamantri Maiya Samman Yojana (Jharkhand) | women | STATE | Jharkhand | https://jharkhand.gov.in/ |
+| 51 | `gruha-lakshmi-karnataka` | Gruha Lakshmi Scheme (Karnataka) | women | STATE | Karnataka | https://karnataka.gov.in/ |
+| 52 | `yuva-nidhi-karnataka` | Yuva Nidhi Unemployment Assistance (Karnataka) | student | STATE | Karnataka | https://kaushalkar.com/ |
+| 53 | `karunya-arogya-kerala` | Karunya Arogya Suraksha Padhathi (KASP - Kerala) | health | STATE | Kerala | https://kerala.gov.in/ |
+| 54 | `ladli-behna-mp` | Mukhyamantri Ladli Behna Yojana (Madhya Pradesh) | women | STATE | Madhya Pradesh | https://mp.gov.in/ |
+| 55 | `ladki-bahin-maharashtra` | Mukhyamantri Majhi Ladki Bahin Yojana (Maharashtra) | women | STATE | Maharashtra | https://maharashtra.gov.in/ |
+| 56 | `mjp-shetkari-maharashtra` | Namo Shetkari Mahasanman Nidhi Yojana (Maharashtra) | farmer | STATE | Maharashtra | https://maharashtra.gov.in/ |
+| 57 | `cmht-manipur` | Chief Minister's Hakshelgi Tengbang (CMHT - Manipur) | health | STATE | Manipur | https://manipur.gov.in/ |
+| 58 | `focus-farmer-meghalaya` | FOCUS / FOCUS+ Farmer Producer Grant (Meghalaya) | farmer | STATE | Meghalaya | https://meghalaya.gov.in/ |
+| 59 | `bana-kaih-mizoram` | Bana Kaih Handholding Scheme (Mizoram) | business | STATE | Mizoram | https://planning.mizoram.gov.in/ |
+| 60 | `cmhis-nagaland` | Chief Minister's Health Insurance Scheme (CMHIS - Nagaland) | health | STATE | Nagaland | https://nagaland.gov.in/ |
+| 61 | `ashirwad-shagun-punjab` | Ashirwad (Shagun) Financial Assistance Scheme (Punjab) | women | STATE | Punjab | https://punjab.gov.in/ |
+| 62 | `cm-kisan-rajasthan` | Mukhyamantri Kisan Samman Nidhi (Rajasthan) | farmer | STATE | Rajasthan | https://rajasthan.gov.in/ |
+| 63 | `aama-yojana-sikkim` | Sikkim Aama Yojana (Mothers Financial Empowerment) | women | STATE | Sikkim | https://sikkim.gov.in/ |
+| 64 | `kalaignar-magalir-urimai-tn` | Kalaignar Magalir Urimai Thogai (Tamil Nadu) | women | STATE | Tamil Nadu | https://tn.gov.in/ |
+| 65 | `rythu-bharosa-telangana` | Rythu Bharosa Farmer Investment Support (Telangana) | farmer | STATE | Telangana | https://telangana.gov.in/ |
+| 66 | `cm-jan-arogya-tripura` | Mukhyamantri Jan Arogya Yojana (Tripura) | health | STATE | Tripura | https://tripura.gov.in/ |
+| 67 | `kanya-sumangala-up` | Mukhyamantri Kanya Sumangala Yojana (Uttar Pradesh) | women | STATE | Uttar Pradesh | https://up.gov.in/ |
+| 68 | `gaura-devi-uttarakhand` | Nanda Gaura Yojana (Uttarakhand) | women | STATE | Uttarakhand | https://uk.gov.in/ |
+| 69 | `lakshmir-bhandar-wb` | Lakshmir Bhandar Scheme (West Bengal) | women | STATE | West Bengal | https://wb.gov.in/ |
+| 70 | `an-islands-farmer-fisheries` | Andaman & Nicobar Islands Fisheries & Coconut Farmer Subsidy | farmer | STATE | Andaman and Nicobar Islands | https://fisheries.andaman.gov.in/ |
+| 71 | `chandigarh-senior-pension` | Chandigarh UT Senior Citizen & Widow Financial Assistance | senior_citizen | STATE | Chandigarh | https://chandigarh.gov.in/ |
+| 72 | `dnhdd-saraswati-sadhana` | DNH & DD Girl Student Free Bicycle & Scholarship Scheme | student | STATE | Dadra and Nagar Haveli and Daman and Diu | https://ddd.gov.in/ |
+| 73 | `mahila-samridhi-delhi` | Delhi Mahila Samridhi & Widow Assistance Yojana | women | STATE | Delhi | https://delhi.gov.in/ |
+| 74 | `ladli-beti-jk` | Ladli Beti Scheme (Jammu and Kashmir) | women | STATE | Jammu and Kashmir | https://socialwelfarekashmir.jk.gov.in/ |
+| 75 | `ladakh-greenhouse-subsidy` | Ladakh Solar Greenhouse & Pashmina Livelihood Subsidy | farmer | STATE | Ladakh | https://ladakh.nic.in/ |
+| 76 | `lakshadweep-coconut-livelihood` | Lakshadweep Coconut Growers & Coastal Fisheries Assistance | farmer | STATE | Lakshadweep | https://lakshadweep.gov.in/ |
+| 77 | `kamarajar-financial-assistance-puducherry` | Perunthalaivar Kamarajar Higher Education Assistance (Puducherry) | student | STATE | Puducherry | https://py.gov.in/ |

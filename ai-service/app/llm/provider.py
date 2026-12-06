@@ -5,6 +5,7 @@ from abc import ABC, abstractmethod
 import httpx
 
 from app.core.config import get_settings
+from app.core.languages import LANGUAGE_BY_CODE, LANGUAGE_NAMES
 
 ALLOWED_PROFILE_FIELDS = {
     "age",
@@ -22,10 +23,10 @@ ALLOWED_PROFILE_FIELDS = {
     "owns_pucca_house",
 }
 
-FIELD_QUESTIONS = {
+FIELD_QUESTIONS: dict[str, dict[str, str]] = {
     "en": {
         "occupation": "What is your primary occupation (e.g., farmer, student, artisan, self-employed, salaried, unemployed)?",
-        "state": "Which state do you reside in (e.g., Odisha)?",
+        "state": "Which state or union territory do you reside in (e.g., Maharashtra, Odisha, Tamil Nadu, Uttar Pradesh)?",
         "age": "What is your age in years?",
         "annual_income": "What is your approximate annual household income in INR?",
         "gender": "What is your gender (male, female, or other)?",
@@ -40,7 +41,7 @@ FIELD_QUESTIONS = {
     },
     "hi": {
         "occupation": "आपका मुख्य व्यवसाय क्या है (जैसे किसान, छात्र, कारीगर, स्वरोजगार, वेतनभोगी, बेरोजगार)?",
-        "state": "आप किस राज्य में रहते हैं (जैसे ओडिशा)?",
+        "state": "आप किस राज्य या केंद्र शासित प्रदेश में रहते हैं (जैसे उत्तर प्रदेश, महाराष्ट्र, ओडिशा)?",
         "age": "आपकी आयु (वर्षों में) क्या है?",
         "annual_income": "आपके परिवार की अनुमानित वार्षिक आय (रुपये में) कितनी है?",
         "gender": "आपका लिंग क्या है (पुरुष, महिला या अन्य)?",
@@ -55,7 +56,7 @@ FIELD_QUESTIONS = {
     },
     "or": {
         "occupation": "ଆପଣଙ୍କ ମୁଖ୍ୟ ବୃତ୍ତି କ’ଣ (ଯଥା: ଚାଷୀ, ଛାତ୍ର, କାରିଗର, ସ୍ୱରୋଜଗାର, ବେକାର)?",
-        "state": "ଆପଣ କେଉଁ ରାଜ୍ୟରେ ବାସ କରନ୍ତି (ଯଥା: ଓଡ଼ିଶା)?",
+        "state": "ଆପଣ କେଉଁ ରାଜ୍ୟ କିମ୍ବା କେନ୍ଦ୍ରଶାସିତ ଅଞ୍ଚଳରେ ବାସ କରନ୍ତି (ଯଥା: ଓଡ଼ିଶା)?",
         "age": "ଆପଣଙ୍କ ବୟସ କେତେ ବର୍ଷ?",
         "annual_income": "ଆପଣଙ୍କ ପରିବାରର ବାର୍ଷିକ ଆୟ (ଟଙ୍କାରେ) କେତେ?",
         "gender": "ଆପଣଙ୍କ ଲିଙ୍ଗ କ’ଣ (ପୁରୁଷ, ମହିଳା କିମ୍ବା ଅନ୍ୟ)?",
@@ -68,9 +69,184 @@ FIELD_QUESTIONS = {
         "residence_type": "ଆପଣ ସହରାଞ୍ଚଳ ନା ଗ୍ରାମାଞ୍ଚଳରେ ରୁହନ୍ତି?",
         "owns_pucca_house": "ଆପଣଙ୍କ ପରିବାରର ପୂର୍ବରୁ ପକ୍କା ଘର ଅଛି କି (ହଁ/ନା)?",
     },
+    "bn": {
+        "occupation": "আপনার প্রধান পেশা কী (যেমন: কৃষক, ছাত্র, কারিগর, স্বনির্ভর, বেকার)?",
+        "state": "আপনি কোন রাজ্য বা কেন্দ্রশাসিত অঞ্চলে বসবাস করেন?",
+        "age": "আপনার বয়স কত বছর?",
+        "annual_income": "আপনার পরিবারের আনুমানিক বার্ষিক আয় কত টাকা?",
+        "gender": "আপনার লিঙ্গ কী (পুরুষ, মহিলা বা অন্যান্য)?",
+        "social_category": "আপনার সামাজিক শ্রেণি কী (GENERAL, OBC, SC, ST, EWS)?",
+        "land_acres": "আপনার পরিবারের কত একর কৃষি জমি আছে?",
+        "residence_type": "আপনি কি শহুরে না গ্রামীণ এলাকায় থাকেন?",
+        "owns_pucca_house": "আপনার পরিবারের কি ইতিমধ্যেই পাকা বাড়ি আছে (হ্যাঁ/না)?",
+    },
+    "as": {
+        "occupation": "আপোনাৰ মূল বৃত্তি কি (যেনে: কৃষক, ছাত্ৰ, কাৰিকৰ, স্ব-নিয়োজিত)?",
+        "state": "আপুনি কোন ৰাজ্য বা কেন্দ্ৰীয় শাসিত অঞ্চলত বাস কৰে?",
+        "age": "আপোনাৰ বয়স কিমান বছৰ?",
+        "annual_income": "আপোনাৰ পৰিয়ালৰ বাৰ্ষিক আয় কিমান টকা?",
+        "gender": "আপোনাৰ লিংগ কি?",
+        "residence_type": "আপুনি নগৰীয়া নে গ্ৰাম্য অঞ্চলত থাকে?",
+        "owns_pucca_house": "আপোনাৰ পৰিয়ালৰ ইতিমধ্যে পকা ঘৰ আছে নেকি?",
+    },
+    "mr": {
+        "occupation": "तुमचा मुख्य व्यवसाय काय आहे (उदा. शेतकरी, विद्यार्थी, कारागीर, बेरोजगार)?",
+        "state": "तुम्ही कोणत्या राज्यात किंवा केंद्रशासित प्रदेशात राहता?",
+        "age": "तुमचे वय किती वर्षे आहे?",
+        "annual_income": "तुमच्या कुटुंबाचे वार्षिक उत्पन्न (रुपयांमध्ये) किती आहे?",
+        "gender": "तुमचे लिंग कोणते (पुरुष, महिला किंवा इतर)?",
+        "social_category": "तुमचा सामाजिक प्रवर्ग कोणता (GENERAL, OBC, SC, ST, EWS)?",
+        "residence_type": "तुम्ही शहरी की ग्रामीण भागात राहता?",
+        "owns_pucca_house": "तुमच्या कुटुंबाकडे आधीपासून पक्के घर आहे का?",
+    },
+    "gu": {
+        "occupation": "તમારો મુખ્ય વ્યવસાય શું છે (દા.ત., ખેડૂત, વિદ્યાર્થી, કારીગર, સ્વરોજગાર)?",
+        "state": "તમે કયા રાજ્ય અથવા કેન્દ્રશાસિત પ્રદેશમાં રહો છો?",
+        "age": "તમારી ઉંમર કેટલા વર્ષ છે?",
+        "annual_income": "તમારા પરિવારની અંદાજિત વાર્ષિક આવક કેટલી છે?",
+        "gender": "તમારું લિંગ શું છે (પુરુષ, સ્ત્રી કે અન્ય)?",
+        "residence_type": "શું તમે શહેરી કે ગ્રામીણ વિસ્તારમાં રહો છો?",
+        "owns_pucca_house": "શું તમારા પરિવાર પાસે પહેલેથી પાકું મકાન છે?",
+    },
+    "ta": {
+        "occupation": "உங்கள் முதன்மை தொழில் என்ன (எ.கா., விவசாயி, மாணவர், கைவினைஞர்)?",
+        "state": "நீங்கள் எந்த மாநிலம் அல்லது யூனியன் பிரதேசத்தில் வசிக்கிறீர்கள்?",
+        "age": "உங்கள் வயது என்ன?",
+        "annual_income": "உங்கள் குடும்பத்தின் ஆண்டு வருமானம் எவ்வளவு (ரூபாயில்)?",
+        "gender": "உங்கள் பாலினம் என்ன (ஆண், பெண், பிற)?",
+        "residence_type": "நீங்கள் நகர்ப்புறத்தில் அல்லது கிராமப்புறத்தில் வசிக்கிறீர்களா?",
+        "owns_pucca_house": "உங்கள் குடும்பத்திற்கு ஏற்கனவே கான்கிரீட் வீடு உள்ளதா?",
+    },
+    "te": {
+        "occupation": "మీ ప్రధాన వృత్తి ఏమిటి (ఉదా. రైతు, విద్యార్థి, చేతివృత్తిదారు)?",
+        "state": "మీరు ఏ రాష్ట్రం లేదా కేంద్రపాలిత ప్రాంతంలో నివసిస్తున్నారు?",
+        "age": "మీ వయస్సు ఎంత?",
+        "annual_income": "మీ కుటుంబ వార్షిక ఆదాయం ఎంత (రూపాయలలో)?",
+        "gender": "మీ లింగం ఏమిటి?",
+        "residence_type": "మీరు పట్టణ లేదా గ్రామీణ ప్రాంతంలో నివసిస్తున్నారా?",
+        "owns_pucca_house": "మీ కుటుంబానికి ఇప్పటికే పక్కా ఇల్లు ఉందా?",
+    },
+    "kn": {
+        "occupation": "ನಿಮ್ಮ ಪ್ರಮುಖ ವೃತ್ತಿ ಏನು (ಉದಾ. ರೈತ, ವಿದ್ಯಾರ್ಥಿ, ಕುಶಲಕರ್ಮಿ)?",
+        "state": "ನೀವು ಯಾವ ರಾಜ್ಯ ಅಥವಾ ಕೇಂದ್ರಾಡಳಿತ ಪ್ರದೇಶದಲ್ಲಿ ವಾಸಿಸುತ್ತಿದ್ದೀರಿ?",
+        "age": "ನಿಮ್ಮ ವಯಸ್ಸು ಎಷ್ಟು?",
+        "annual_income": "ನಿಮ್ಮ ಕುಟುಂಬದ ವಾರ್ಷಿಕ ಆದಾಯ ಎಷ್ಟು?",
+        "gender": "ನಿಮ್ಮ ಲಿಂಗ ಯಾವುದು?",
+        "residence_type": "ನೀವು ನಗರ ಅಥವಾ ಗ್ರಾಮೀಣ ಪ್ರದೇಶದಲ್ಲಿ ವಾಸಿಸುತ್ತಿದ್ದೀರಾ?",
+        "owns_pucca_house": "ನಿಮ್ಮ ಕುಟುಂಬಕ್ಕೆ ಈಗಾಗಲೇ ಪಕ್ಕಾ ಮನೆ ಇದೆಯೇ?",
+    },
+    "ml": {
+        "occupation": "നിങ്ങളുടെ പ്രധാന തൊഴിൽ എന്താണ് (ഉദാ. കർഷകൻ, വിദ്യാർത്ഥി, കരകൗശല തൊഴിലാളി)?",
+        "state": "നിങ്ങൾ ഏത് സംസ്ഥാനത്താണ് താമസിക്കുന്നത്?",
+        "age": "നിങ്ങളുടെ പ്രായം എത്രയാണ്?",
+        "annual_income": "നിങ്ങളുടെ കുടുംബത്തിന്റെ വാർഷಿಕ വരുമാനം എത്രയാണ്?",
+        "gender": "നിങ്ങളുടെ ലിംഗഭേദം എന്താണ്?",
+        "residence_type": "നിങ്ങൾ നഗരത്തിലാണോ ഗ്രാമത്തിലാണോ താമസിക്കുന്നത്?",
+        "owns_pucca_house": "നിങ്ങളുടെ കുടുംബത്തിന് സ്വന്തമായി പക്കാ വീടുണ്ടോ?",
+    },
+    "pa": {
+        "occupation": "ਤੁਹਾਡਾ ਮੁੱਖ ਕਿੱਤਾ ਕੀ ਹੈ (ਜਿਵੇਂ ਕਿਸਾਨ, ਵਿਦਿਆਰਥੀ, ਕਾਰੀਗਰ)?",
+        "state": "ਤੁਸੀਂ ਕਿਸ ਰਾਜ ਜਾਂ ਕੇਂਦਰ ਸ਼ਾਸਤ ਪ੍ਰਦੇਸ਼ ਵਿੱਚ ਰਹਿੰਦੇ ਹੋ?",
+        "age": "ਤੁਹਾਡੀ ਉਮਰ ਕਿੰਨੀ ਹੈ?",
+        "annual_income": "ਤੁਹਾਡੇ ਪਰਿਵਾਰ ਦੀ ਸਾਲਾਨਾ ਆਮਦਨ ਕਿੰਨੀ ਹੈ?",
+        "gender": "ਤੁਹਾਡਾ ਲਿੰਗ ਕੀ ਹੈ?",
+        "residence_type": "ਕੀ ਤੁਸੀਂ ਸ਼ਹਿਰੀ ਜਾਂ ਪੇਂਡੂ ਖੇਤਰ ਵਿੱਚ ਰਹਿੰਦੇ ਹੋ?",
+        "owns_pucca_house": "ਕੀ ਤੁਹਾਡੇ ਪਰਿਵਾਰ ਕੋਲ ਪਹਿਲਾਂ ਹੀ ਪੱਕਾ ਘਰ ਹੈ?",
+    },
+    "ur": {
+        "occupation": "آپ کا بنیادی پیشہ کیا ہے (مثلاً کسان، طالب علم، کاریگر)؟",
+        "state": "آپ کس ریاست یا مرکز کے زیر انتظام علاقے میں رہتے ہیں؟",
+        "age": "آپ کی عمر کتنی ہے؟",
+        "annual_income": "آپ کے خاندان کی سالانہ آمدنی کتنی ہے؟",
+        "gender": "آپ کی جنس کیا ہے؟",
+        "residence_type": "کیا آپ شہری یا دیہی علاقے میں رہتے ہیں؟",
+        "owns_pucca_house": "کیا آپ کے خاندان کے پاس پہلے سے پکا مکان ہے؟",
+    },
 }
 
-_DIGIT_TRANS = str.maketrans("०१२३४५६७८९୦୧୨୩୪୫୬୭୮୯", "01234567890123456789")
+_SUMMARY_TEMPLATES: dict[str, dict[str, str]] = {
+    "en": {
+        "header": "Based on our deterministic eligibility engine, you qualify for **{eligible} scheme(s)** ({need_info} need more info, {not_eligible} not eligible).",
+        "need_info_hint": "Potentially relevant schemes awaiting details: {names}.",
+        "next_q": "**Follow-up question** (unlocks {unlocked} more scheme(s)): {q}",
+    },
+    "hi": {
+        "header": "आपके प्रोफ़ाइल के आधार पर नियम इंजन ने **{eligible} पात्र योजना(एँ)** पाई हैं (अतिरिक्त जानकारी आवश्यक: {need_info}, अपात्र: {not_eligible})।",
+        "need_info_hint": "अतिरिक्त जानकारी मिलने पर इन योजनाओं की पुष्टि हो सकती है: {names}।",
+        "next_q": "**अगला प्रश्न** ({unlocked} और योजनाओं की जांच के लिए): {q}",
+    },
+    "or": {
+        "header": "ଆପଣଙ୍କ ପ୍ରୋଫାଇଲ୍ ଅନୁଯାୟୀ ନିୟମ ଇଞ୍ଜିନ୍ **{eligible}ଟି ଯୋଗ୍ୟ ଯୋଜନା** ଚିହ୍ନଟ କରିଛି (ଅଧିକ ସୂଚନା ଆବଶ୍ୟକ: {need_info}, ଅଯୋଗ୍ୟ: {not_eligible})।",
+        "need_info_hint": "ଅଧିକ ତଥ୍ୟ ଦେଲେ ଏହି ଯୋଜନାଗୁଡ଼ିକ ଯାଞ୍ଚ ହୋଇପାରିବ: {names}।",
+        "next_q": "**ପରବର୍ତ୍ତୀ ପ୍ରଶ୍ନ** (ଆଉ {unlocked}ଟି ଯୋଜନା ଯାଞ୍ଚ ପାଇଁ): {q}",
+    },
+    "bn": {
+        "header": "আমাদের নিয়ম ইঞ্জিন অনুযায়ী আপনি **{eligible}টি প্রকল্পের** জন্য যোগ্য ({need_info}টির জন্য আরও তথ্য প্রয়োজন, {not_eligible}টি অযোগ্য)।",
+        "need_info_hint": "আরও তথ্য দিলে যাচাইযোগ্য সম্ভাব্য প্রকল্প: {names}।",
+        "next_q": "**পরবর্তী প্রশ্ন** (আরও {unlocked}টি প্রকল্প যাচাই করতে): {q}",
+    },
+    "as": {
+        "header": "আমাৰ নিয়ম ইঞ্জিন অনুসৰি আপুনি **{eligible}টা আঁচনিৰ** বাবে যোগ্য ({need_info}টাৰ বাবে অধিক তথ্য প্ৰয়োজন, {not_eligible}টা অযোগ্য)।",
+        "need_info_hint": "অধিক তথ্য দিলে পৰীক্ষা কৰিব পৰা সম্ভাৱ্য আঁচনি: {names}।",
+        "next_q": "**পৰৱৰ্তী প্ৰশ্ন** (আৰু {unlocked}টা আঁচনিৰ বাবে): {q}",
+    },
+    "mr": {
+        "header": "आमच्या नियम इंजिननुसार तुम्ही **{eligible} योजनांसाठी** पात्र आहात ({need_info} साठी अधिक माहिती आवश्यक, {not_eligible} अपात्र).",
+        "need_info_hint": "अधिक तपशील दिल्यास तपासता येणाऱ्या संभाव्य योजना: {names}.",
+        "next_q": "**पुढील प्रश्न** (आणखी {unlocked} योजनांसाठी): {q}",
+    },
+    "gu": {
+        "header": "અમારા નિયમ એન્જિન મુજબ તમે **{eligible} યોજના(ઓ)** માટે પાત્ર છો ({need_info} માટે વધુ માહિતી જરૂરી, {not_eligible} અપાત્ર).",
+        "need_info_hint": "વધુ વિગતો આપવાથી ચકાસી શકાય તેવી સંભવિત યોજનાઓ: {names}.",
+        "next_q": "**આગળનો પ્રશ્ન** (વધુ {unlocked} યોજનાઓ માટે): {q}",
+    },
+    "ta": {
+        "header": "எங்கள் விதி இயந்திரத்தின் அடிப்படையில் நீங்கள் **{eligible} திட்டங்களுக்கு** தகுதியுடையவர் ({need_info} மேலும் தகவல் தேவை, {not_eligible} தகுதியற்றவை).",
+        "need_info_hint": "கூடுதல் விவரங்கள் மூலம் சரிபார்க்கக்கூடிய திட்டங்கள்: {names}.",
+        "next_q": "**அடுத்த கேள்வி** (மேலும் {unlocked} திட்டங்களுக்கு): {q}",
+    },
+    "te": {
+        "header": "మా నియమ ఇంజిన్ ప్రకారం మీరు **{eligible} పథకాలకు** అర్హులు ({need_info} మరింత సమాచారం అవసరం, {not_eligible} అనర్హులు).",
+        "need_info_hint": "అదనపు వివరాలతో తనిఖీ చేయగల సంభావ్య పథకాలు: {names}.",
+        "next_q": "**తదుపరి ప్రశ్న** (మరో {unlocked} పథకాల కోసం): {q}",
+    },
+    "kn": {
+        "header": "ನಮ್ಮ ನಿಯಮ ಎಂಜಿನ್ ಪ್ರಕಾರ ನೀವು **{eligible} ಯೋಜನೆಗಳಿಗೆ** ಅರ್ಹರಾಗಿದ್ದೀರಿ ({need_info} ಹೆಚ್ಚಿನ ಮಾಹಿತಿ ಅಗತ್ಯ, {not_eligible} ಅನರ್ಹ).",
+        "need_info_hint": "ಹೆಚ್ಚಿನ ವಿವರಗಳೊಂದಿಗೆ ಪರಿಶೀಲಿಸಬಹುದಾದ ಯೋಜನೆಗಳು: {names}.",
+        "next_q": "**ಮುಂದಿನ ಪ್ರಶ್ನೆ** (ಇನ್ನೂ {unlocked} ಯೋಜನೆಗಳಿಗೆ): {q}",
+    },
+    "ml": {
+        "header": "ഞങ്ങളുടെ നിയമ എഞ്ചിൻ പ്രകാരം നിങ്ങൾ **{eligible} പദ്ധതികൾക്ക്** അർഹനാണ് ({need_info} കൂടുതൽ വിവരങ്ങൾ ആവശ്യമാണ്, {not_eligible} അയോഗ്യം).",
+        "need_info_hint": "കൂടുതൽ വിവരങ്ങൾ നൽകിയാൽ പരിശോധിക്കാവുന്ന പദ്ധതികൾ: {names}.",
+        "next_q": "**അടുത്ത ചോദ്യം** (കൂടുതൽ {unlocked} പദ്ധതികൾക്കായി): {q}",
+    },
+    "pa": {
+        "header": "ਸਾਡੇ ਨਿਯਮ ਇੰਜਣ ਮੁਤਾਬਕ ਤੁਸੀਂ **{eligible} ਸਕੀਮਾਂ** ਲਈ ਯੋਗ ਹੋ ({need_info} ਲਈ ਹੋਰ ਜਾਣਕਾਰੀ ਲੋੜੀਂਦੀ ਹੈ, {not_eligible} ਅਯੋਗ).",
+        "need_info_hint": "ਹੋਰ ਵੇਰਵੇ ਦੇਣ ਤੇ ਜਾਂਚੀਆਂ ਜਾ ਸਕਣ ਵਾਲੀਆਂ ਸਕੀਮਾਂ: {names}.",
+        "next_q": "**ਅਗਲਾ ਸਵਾਲ** (ਹੋਰ {unlocked} ਸਕੀਮਾਂ ਲਈ): {q}",
+    },
+    "ur": {
+        "header": "ہمارے قاعدہ انجن کے مطابق آپ **{eligible} اسکیموں** کے اہل ہیں ({need_info} کے لیے مزید معلومات درکار ہیں، {not_eligible} نااہل ہیں)۔",
+        "need_info_hint": "مزید تفصیلات کے ساتھ قابلِ جانچ اسکیمیں: {names}۔",
+        "next_q": "**اگلا سوال** (مزید {unlocked} اسکیموں کے لیے): {q}",
+    },
+}
+
+_DIGIT_TRANS = str.maketrans(
+    "०१२३४५६७८९"
+    "୦୧୨୩୪୫୬୭୮୯"
+    "০১২৩৪৫৬৭৮৯"
+    "૦૧૨૩૪૫૬૭૮૯"
+    "੦੧੨੩੪੫੬੭੮੯"
+    "௦௧௨௩௪௫௬௭௮௯"
+    "౦౧౨౩౪౫౬౭౮౯"
+    "೦೧೨೩೪೫೬೭೮೯"
+    "൦൧൨൩൪൫൬൭൮൯"
+    "᱐᱑᱒᱓᱔᱕᱖᱗᱘᱙"
+    "٠١٢٣٤٥٦٧٨٩"
+    "۰۱۲۳۴۵۶۷۸۹",
+    "0123456789" * 12,
+)
 
 _ODISHA_DISTRICTS: dict[str, str] = {
     "khordha": "Khordha",
@@ -103,12 +279,144 @@ _ODISHA_DISTRICTS: dict[str, str] = {
     "କଳାହାଣ୍ଡି": "Kalahandi",
 }
 
+_INDIA_STATES_AND_ALIASES: dict[str, str] = {
+    # All 28 States + 8 UTs (English, regional native names & major cities)
+    "andhra pradesh": "Andhra Pradesh",
+    "vijayawada": "Andhra Pradesh",
+    "visakhapatnam": "Andhra Pradesh",
+    "amaravati": "Andhra Pradesh",
+    "ఆంధ్రప్రదేశ్": "Andhra Pradesh",
+    "arunachal pradesh": "Arunachal Pradesh",
+    "itanagar": "Arunachal Pradesh",
+    "assam": "Assam",
+    "guwahati": "Assam",
+    "অসম": "Assam",
+    "असम": "Assam",
+    "bihar": "Bihar",
+    "patna": "Bihar",
+    "बिहार": "Bihar",
+    "chhattisgarh": "Chhattisgarh",
+    "raipur": "Chhattisgarh",
+    "छत्तीसगढ़": "Chhattisgarh",
+    "goa": "Goa",
+    "panaji": "Goa",
+    "गोवा": "Goa",
+    "gujarat": "Gujarat",
+    "ahmedabad": "Gujarat",
+    "surat": "Gujarat",
+    "vadodara": "Gujarat",
+    "ગુજરાત": "Gujarat",
+    "गुजरात": "Gujarat",
+    "haryana": "Haryana",
+    "gurugram": "Haryana",
+    "faridabad": "Haryana",
+    "हरियाणा": "Haryana",
+    "himachal pradesh": "Himachal Pradesh",
+    "shimla": "Himachal Pradesh",
+    "हिमाचल प्रदेश": "Himachal Pradesh",
+    "jharkhand": "Jharkhand",
+    "ranchi": "Jharkhand",
+    "झारखंड": "Jharkhand",
+    "karnataka": "Karnataka",
+    "bengaluru": "Karnataka",
+    "bangalore": "Karnataka",
+    "mysuru": "Karnataka",
+    "ಕರ್ನಾಟಕ": "Karnataka",
+    "kerala": "Kerala",
+    "kochi": "Kerala",
+    "thiruvananthapuram": "Kerala",
+    "കേരളം": "Kerala",
+    "madhya pradesh": "Madhya Pradesh",
+    "bhopal": "Madhya Pradesh",
+    "indore": "Madhya Pradesh",
+    "मध्य प्रदेश": "Madhya Pradesh",
+    "maharashtra": "Maharashtra",
+    "mumbai": "Maharashtra",
+    "pune": "Maharashtra",
+    "nagpur": "Maharashtra",
+    "महाराष्ट्र": "Maharashtra",
+    "manipur": "Manipur",
+    "imphal": "Manipur",
+    "meghalaya": "Meghalaya",
+    "shillong": "Meghalaya",
+    "mizoram": "Mizoram",
+    "aizawl": "Mizoram",
+    "nagaland": "Nagaland",
+    "kohima": "Nagaland",
+    "odisha": "Odisha",
+    "orissa": "Odisha",
+    "ओडिशा": "Odisha",
+    "ଓଡ଼ିଶା": "Odisha",
+    "ଓଡିଶା": "Odisha",
+    "punjab": "Punjab",
+    "amritsar": "Punjab",
+    "ludhiana": "Punjab",
+    "ਪੰਜਾਬ": "Punjab",
+    "पंजाब": "Punjab",
+    "rajasthan": "Rajasthan",
+    "jaipur": "Rajasthan",
+    "udaipur": "Rajasthan",
+    "राजस्थान": "Rajasthan",
+    "sikkim": "Sikkim",
+    "gangtok": "Sikkim",
+    "tamil nadu": "Tamil Nadu",
+    "tamilnadu": "Tamil Nadu",
+    "chennai": "Tamil Nadu",
+    "madurai": "Tamil Nadu",
+    "coimbatore": "Tamil Nadu",
+    "தமிழ்நாடு": "Tamil Nadu",
+    "தமிழ்நாட்": "Tamil Nadu",
+    "telangana": "Telangana",
+    "hyderabad": "Telangana",
+    "warangal": "Telangana",
+    "తెలంగాణ": "Telangana",
+    "tripura": "Tripura",
+    "agartala": "Tripura",
+    "uttar pradesh": "Uttar Pradesh",
+    "lucknow": "Uttar Pradesh",
+    "varanasi": "Uttar Pradesh",
+    "kanpur": "Uttar Pradesh",
+    "उत्तर प्रदेश": "Uttar Pradesh",
+    "uttarakhand": "Uttarakhand",
+    "dehradun": "Uttarakhand",
+    "उत्तराखंड": "Uttarakhand",
+    "west bengal": "West Bengal",
+    "kolkata": "West Bengal",
+    "পশ্চিমবঙ্গ": "West Bengal",
+    "पश्चिम बंगाल": "West Bengal",
+    # 8 Union Territories
+    "andaman and nicobar islands": "Andaman and Nicobar Islands",
+    "andaman": "Andaman and Nicobar Islands",
+    "port blair": "Andaman and Nicobar Islands",
+    "chandigarh": "Chandigarh",
+    "चंडीगढ़": "Chandigarh",
+    "dadra and nagar haveli and daman and diu": "Dadra and Nagar Haveli and Daman and Diu",
+    "daman": "Dadra and Nagar Haveli and Daman and Diu",
+    "silvassa": "Dadra and Nagar Haveli and Daman and Diu",
+    "delhi": "Delhi",
+    "new delhi": "Delhi",
+    "nct of delhi": "Delhi",
+    "दिल्ली": "Delhi",
+    "jammu and kashmir": "Jammu and Kashmir",
+    "srinagar": "Jammu and Kashmir",
+    "jammu": "Jammu and Kashmir",
+    "जम्मू और कश्मीर": "Jammu and Kashmir",
+    "ladakh": "Ladakh",
+    "leh": "Ladakh",
+    "kargil": "Ladakh",
+    "lakshadweep": "Lakshadweep",
+    "kavaratti": "Lakshadweep",
+    "puducherry": "Puducherry",
+    "pondicherry": "Puducherry",
+    "புதுச்சேரி": "Puducherry",
+}
+
 _STRICT_UPPER_BOUND_RE = re.compile(
     r"(?:less\s+than|under|below|fewer\s+than|lower\s+than|<)\s*(?:rs\.?|inr|₹)?\s*(\d+(?:\.\d+)?)\s*(lakh|lakhs|lac|lacs|thousand|k)?",
     re.IGNORECASE,
 )
 _HI_OR_UPPER_RE = re.compile(
-    r"(\d+(?:\.\d+)?)\s*(लाख|ଲକ୍ଷ|हजार|हज़ार|ହଜାର)?\s*(?:से\s*कम|ରୁ\s*କମ୍|ରୁ\s*କମ)",
+    r"(\d+(?:\.\d+)?)\s*(लाख|ଲକ୍ଷ|লক্ষ|લાખ|ਲੱਖ|లక్ష|லட்சம்|लक्ष|हजार|हज़ार|ହଜାର)?\s*(?:से\s*कम|ରୁ\s*କମ୍|ରୁ\s*କମ|এর\s*কম|पेक्षा\s*कमी)",
     re.IGNORECASE,
 )
 
@@ -117,9 +425,9 @@ def _unit_multiplier(unit: str | None) -> int:
     if not unit:
         return 1
     u = unit.lower()
-    if u in ("lakh", "lakhs", "lac", "lacs", "लाख", "ଲକ୍ଷ"):
+    if u in ("lakh", "lakhs", "lac", "lacs", "लाख", "ଲକ୍ଷ", "লক্ষ", "લાખ", "ਲੱਖ", "లక్ష", "லட்சம்", "ലക്ഷം", "لاکھ"):
         return 100000
-    if u in ("thousand", "k", "हजार", "हज़ार", "ହଜାର"):
+    if u in ("thousand", "k", "हजार", "हज़ार", "ହଜାର", "হাজার"):
         return 1000
     return 1
 
@@ -141,13 +449,13 @@ def _extract_income(normalized_low: str) -> int | None:
         return max(0, int(round(num * mult)) - 1)
 
     unit_m = re.search(
-        r"(\d+(?:\.\d+)?)\s*(lakh|lakhs|lac|lacs|लाख|ଲକ୍ଷ|thousand|हजार|हज़ार|ହଜାର|k\b)",
+        r"(\d+(?:\.\d+)?)\s*(lakh|lakhs|lac|lacs|लाख|ଲକ୍ଷ|লক্ষ|લાખ|ਲੱਖ|లక్ష|லட்சம்|ലക്ഷം|لاکھ|thousand|हजार|हज़ार|ହଜାର|হাজার|k\b)",
         normalized_low,
     )
     if unit_m:
         return int(round(float(unit_m.group(1)) * _unit_multiplier(unit_m.group(2))))
 
-    inc_m = re.search(r"(?:income|earn|earning|salary|rs\.?|inr|₹|आय|ଆୟ)[^\d]{0,18}(\d{4,8})", normalized_low)
+    inc_m = re.search(r"(?:income|earn|earning|salary|rs\.?|inr|₹|आय|उत्पन्न|ଆୟ|আয়|ఆదాయం|வருமானம்|ಆದಾಯ|വരുമാനം|આવક|ਆਮਦਨ|آمدنی)[^\d]{0,18}(\d{4,8})", normalized_low)
     if inc_m:
         return int(inc_m.group(1))
     return None
@@ -155,45 +463,44 @@ def _extract_income(normalized_low: str) -> int | None:
 
 def heuristic_extract_profile(message: str) -> dict:
     """Deterministic multilingual fact extractor used as fallback and validator."""
-    # Normalize Devanagari/Odia numerals to ASCII digits and strip grouping commas
     normalized = message.translate(_DIGIT_TRANS).lower()
     low = re.sub(r"(?<=\d),(?=\d)", "", normalized)
     facts: dict = {}
 
-    # Occupation (also infer female for HI/OR feminine student/homemaker terms)
-    if any(k in low for k in ("farmer", "kisan", "किसान", "कृषक", "ଚାଷୀ", "କୃଷକ")):
+    # Occupation
+    if any(k in low for k in ("farmer", "kisan", "किसान", "कृषक", "ଚାଷୀ", "କୃଷକ", "কৃষক", "চাষি", "शेतकरी", "ખેડૂત", "விவசாயி", "రైతు", "ರೈತ", "കർഷകൻ", "ਕਿਸਾਨ", "کسان")):
         facts["occupation"] = "farmer"
-    elif any(k in low for k in ("छात्रा", "ଛାତ୍ରୀ")):
+    elif any(k in low for k in ("छात्रा", "ଛାତ୍ରୀ", "ছাত্রী")):
         facts["occupation"] = "student"
         facts["gender"] = "female"
-    elif any(k in low for k in ("student", "छात्र", "ଛାତ୍ର", "college", "scholarship", "b.tech", "btech")):
+    elif any(k in low for k in ("student", "छात्र", "ଛାତ୍ର", "ছাত্র", "विद्यार्थी", "વિદ્યાર્થી", "மாணவர்", "మాణవి", "విద్యార్థి", "ವಿದ್ಯಾರ್ಥಿ", "വിദ്യാർത്ഥി", "ਵਿਦਿਆਰਥੀ", "طالب علم", "college", "scholarship", "b.tech", "btech")):
         facts["occupation"] = "student"
     elif any(k in low for k in ("homemaker", "housewife", "गृहिणी", "ଗୃହିଣୀ")):
         facts["occupation"] = "homemaker"
         facts["gender"] = "female"
     elif any(k in low for k in ("retired", "pensioner", "सेवानिवृत्त", "ଅବସରପ୍ରାପ୍ତ")):
         facts["occupation"] = "retired"
-    elif any(k in low for k in ("artisan", "carpenter", "weaver", "blacksmith", "कारीगर", "କାରିଗର")):
+    elif any(k in low for k in ("artisan", "carpenter", "weaver", "blacksmith", "कारीगर", "କାରିଗର", "কারিগর", "கைவினைஞர்", "చేతివృత్తి")):
         facts["occupation"] = "artisan"
-    elif any(k in low for k in ("unemployed", "बेरोजगार", "ବେକାର")):
+    elif any(k in low for k in ("unemployed", "बेरोजगार", "ବେକାର", "বেকার", "बेरोज़गार")):
         facts["occupation"] = "unemployed"
-    elif any(k in low for k in ("self-employed", "self employed", "vendor", "business", "shop", "व्यवसाय", "ବ୍ୟବସାୟ", "ବ୍ୟବସାୟୀ")):
+    elif any(k in low for k in ("self-employed", "self employed", "vendor", "business", "shop", "व्यवसाय", "ବ୍ୟବସାୟ", "ବ୍ୟବସାୟୀ", "ব্যবসা")):
         facts["occupation"] = "self_employed"
     elif any(k in low for k in ("salaried", "job", "employee", "वेतनभोगी", "କର୍ମଚାରୀ")):
         facts["occupation"] = "salaried"
-    elif any(k in low for k in ("labourer", "laborer", "worker", "मजदूर", "ଶ୍ରମିକ")):
+    elif any(k in low for k in ("labourer", "laborer", "worker", "मजदूर", "ଶ୍ରମିକ", "শ্রমিক")):
         facts["occupation"] = "labourer"
 
     # Gender
-    if any(k in low for k in ("female", "woman", "women", "girl", "widow", "महिला", "औरत", "विधवा", "लड़की", "बालिका", "ମହିଳା", "ବିଧବା", "ଝିଅ", "ସ୍ତ୍ରୀ")):
+    if any(k in low for k in ("female", "woman", "women", "girl", "widow", "महिला", "औरत", "विधवा", "लड़की", "बालिका", "ମହିଳା", "ବିଧବା", "ଝିଅ", "ସ୍ତ୍ରୀ", "মহিলা", "নারী", "பெண்", "మహిళ", "ಮಹಿಳೆ", "സ്ത്രീ", "મહિલા", "ਔਰਤ", "عورت")):
         facts["gender"] = "female"
-    elif re.search(r"\b(male|man|boy)\b", low) or any(k in low for k in ("पुरुष", "लड़का", "ପୁରୁଷ", "ପୁଅ")):
+    elif re.search(r"\b(male|man|boy)\b", low) or any(k in low for k in ("पुरुष", "लड़का", "ପୁରୁଷ", "ପୁଅ", "পুরুষ", "ஆண்", "పురుషుడు")):
         facts["gender"] = "male"
     elif any(k in low for k in ("transgender", "non-binary")):
         facts["gender"] = "other"
 
     # Marital status
-    if any(k in low for k in ("widow", "widowed", "विधवा", "ବିଧବା")):
+    if any(k in low for k in ("widow", "widowed", "विधवा", "ବିଧବା", "বিধবা")):
         facts["marital_status"] = "widowed"
     elif any(k in low for k in ("divorced", "तलाकशुदा", "ଛାଡ଼ପତ୍ର")):
         facts["marital_status"] = "divorced"
@@ -202,19 +509,27 @@ def heuristic_extract_profile(message: str) -> dict:
     elif any(k in low for k in ("married", "विवाहित", "ବିବାହିତ")):
         facts["marital_status"] = "married"
 
-    # District & State
+    # Pan-India State/UT extraction (match ASCII by word boundary; Indic stems directly for inflections)
+    for alias, canonical_state in sorted(_INDIA_STATES_AND_ALIASES.items(), key=lambda kv: -len(kv[0])):
+        is_ascii = all(ord(c) < 128 for c in alias)
+        matched = bool(re.search(rf"(?<!\w){re.escape(alias)}(?!\w)", low)) if is_ascii else (alias in low)
+        if matched:
+            facts["state"] = canonical_state
+            break
+
+    # Odisha district aliases
     for alias, canonical_district in _ODISHA_DISTRICTS.items():
-        if re.search(rf"(?<!\w){re.escape(alias)}(?!\w)", low):
+        is_ascii = all(ord(c) < 128 for c in alias)
+        matched = bool(re.search(rf"(?<!\w){re.escape(alias)}(?!\w)", low)) if is_ascii else (alias in low)
+        if matched:
             facts["district"] = canonical_district
             facts["state"] = "Odisha"
             break
-    if any(k in low for k in ("odisha", "orissa", "ओडिशा", "ଓଡ଼ିଶା", "ଓଡିଶା")):
-        facts["state"] = "Odisha"
 
     # Residence type
-    if any(k in low for k in ("urban", "city", "town", "municipal", "शहरी", "ସହର")):
+    if any(k in low for k in ("urban", "city", "town", "municipal", "शहरी", "ସହର", "শহর", "நகர்ப்புற", "పట్టణ")):
         facts["residence_type"] = "urban"
-    elif any(k in low for k in ("rural", "village", "gram", "panchayat", "ग्रामीण", "पंचायत", "ଗ୍ରାମ", "ପଞ୍ଚାୟତ")):
+    elif any(k in low for k in ("rural", "village", "gram", "panchayat", "ग्रामीण", "पंचायत", "ଗ୍ରାମ", "ପଞ୍ଚାୟତ", "গ্রাম", "கிராமப்புற", "గ్రామీణ")):
         facts["residence_type"] = "rural"
 
     # Housing ownership
@@ -234,6 +549,7 @@ def heuristic_extract_profile(message: str) -> dict:
             "कच्चा घर",
             "ପକ୍କା ଘର ନାହିଁ",
             "କଚ୍ଚା ଘର",
+            "পাকা বাড়ি নেই",
         )
     ):
         facts["owns_pucca_house"] = False
@@ -249,7 +565,7 @@ def heuristic_extract_profile(message: str) -> dict:
     ):
         facts["owns_pucca_house"] = True
 
-    # Social category (check Indic category phrases before English abbreviations)
+    # Social category
     if any(k in low for k in ("अनुसूचित जनजाति", "ଅନୁସୂଚିତ ଜନଜାତି", "आदिवासी", "ଆଦିବାସୀ")):
         facts["social_category"] = "ST"
     elif any(k in low for k in ("अनुसूचित जाति", "ଅନୁସୂଚିତ ଜାତି")):
@@ -266,7 +582,7 @@ def heuristic_extract_profile(message: str) -> dict:
                 facts["social_category"] = cat
                 break
 
-    # Disability (check explicit negations BEFORE positive terms)
+    # Disability (explicit negations first)
     if any(
         k in low
         for k in (
@@ -284,15 +600,15 @@ def heuristic_extract_profile(message: str) -> dict:
         facts["disability"] = True
 
     # Land acres
-    land_m = re.search(r"(\d+(?:\.\d+)?)\s*(?:acres?|acre|एकड़|ଏକର)", low)
+    land_m = re.search(r"(\d+(?:\.\d+)?)\s*(?:acres?|acre|एकड़|एकर|ଏକର|একর|ఎకరాల|ఎకరం|ఎకర|ஏకర|ஏக்கர்|એકર|ಎಕರೆ|ഏക്കർ|ਏਕੜ|ایکڑ)", low)
     if land_m:
         facts["land_acres"] = float(land_m.group(1))
-    elif any(k in low for k in ("landless", "भूमिहीन", "ଭୂମିହୀନ")):
+    elif any(k in low for k in ("landless", "भूमिहीन", "ଭୂମିହୀନ", "ভূমিহীন")):
         facts["land_acres"] = 0.0
 
     # Age
     age_m = re.search(
-        r"(?:age(?:\s+is)?\s*[:=]?\s*|aged\s*|i am\s*|my age\s*[:=]?\s*|(?:मेरी\s*)?(?:उम्र|आयु)\s*[:=]?\s*|(?:ମୋ\s*)?ବୟସ\s*[:=]?\s*)(\d{1,3})\b|(\d{1,3})\s*(?:years?\s*old|yrs|साल|वर्ष|ବର୍ଷ)",
+        r"(?:age(?:\s+is)?\s*[:=]?\s*|aged\s*|i am\s*|my age\s*[:=]?\s*|(?:मेरी\s*)?(?:उम्र|आयु)\s*[:=]?\s*|वय\s*[:=]?\s*|(?:ମୋ\s*)?ବୟସ\s*[:=]?\s*|বয়স\s*[:=]?\s*|வயது\s*[:=]?\s*|వయస్సు\s*[:=]?\s*|ઉંમર\s*[:=]?\s*|ವಯಸ್ಸು\s*[:=]?\s*|പ്രായം\s*[:=]?\s*|ਉਮਰ\s*[:=]?\s*|عمر\s*[:=]?\s*)(\d{1,3})\b|(\d{1,3})\s*(?:years?\s*old|yrs|साल|वर्ष|वर्षे|ବର୍ଷ|বছর|ஆண்டு|సంవత్సరాలు)",
         low,
     )
     if age_m:
@@ -300,7 +616,7 @@ def heuristic_extract_profile(message: str) -> dict:
         if 1 <= val <= 120:
             facts["age"] = val
 
-    # Annual income (supports '< 5 lakhs' -> 499999, thousand/k, and Indic numerals)
+    # Annual income
     income = _extract_income(low)
     if income is not None:
         facts["annual_income"] = income
@@ -355,13 +671,21 @@ class MockProvider(LLMProvider):
         need_info = [e for e in eligibility if e.get("status") == "NEED_INFO"]
         not_eligible = [e for e in eligibility if e.get("status") == "NOT_ELIGIBLE"]
 
+        tpl = _SUMMARY_TEMPLATES.get(lang)
+        lang_meta = LANGUAGE_BY_CODE.get(lang)
+        if not tpl:
+            tpl = _SUMMARY_TEMPLATES["en"]
+
         lines: list[str] = []
-        if lang == "hi":
-            lines.append(f"आपके प्रोफ़ाइल के आधार पर नियम इंजन ने **{len(eligible)} पात्र योजना(एँ)** पाई हैं (अतिरिक्त जानकारी आवश्यक: {len(need_info)}, अपात्र: {len(not_eligible)})।")
-        elif lang == "or":
-            lines.append(f"ଆପଣଙ୍କ ପ୍ରୋଫାଇଲ୍ ଅନୁଯାୟୀ ନିୟମ ଇଞ୍ଜିନ୍ **{len(eligible)}ଟି ଯୋଗ୍ୟ ଯୋଜନା** ଚିହ୍ନଟ କରିଛି (ଅଧିକ ସୂଚନା ଆବଶ୍ୟକ: {len(need_info)}, ଅଯୋଗ୍ୟ: {len(not_eligible)})।")
-        else:
-            lines.append(f"Based on our deterministic eligibility engine, you qualify for **{len(eligible)} scheme(s)** ({len(need_info)} need more info, {len(not_eligible)} not eligible).")
+        if lang not in _SUMMARY_TEMPLATES and lang_meta and lang != "en":
+            lines.append(f"**{lang_meta['native_name']} ({lang_meta['english_name']}):**")
+        lines.append(
+            tpl["header"].format(
+                eligible=len(eligible),
+                need_info=len(need_info),
+                not_eligible=len(not_eligible),
+            )
+        )
 
         if eligible:
             lines.append("")
@@ -379,24 +703,15 @@ class MockProvider(LLMProvider):
                 for item in need_info[:3]
             ]
             lines.append("")
-            if lang == "hi":
-                lines.append(f"अतिरिक्त जानकारी मिलने पर इन योजनाओं की पुष्टि हो सकती है: {', '.join(f'**{n}**' for n in top_names)}।")
-            elif lang == "or":
-                lines.append(f"ଅଧିକ ତଥ୍ୟ ଦେଲେ ଏହି ଯୋଜନାଗୁଡ଼ିକ ଯାଞ୍ଚ ହୋଇପାରିବ: {', '.join(f'**{n}**' for n in top_names)}।")
-            else:
-                lines.append(f"Potentially relevant schemes awaiting details: {', '.join(f'**{n}**' for n in top_names)}.")
+            lines.append(tpl["need_info_hint"].format(names=", ".join(f"**{n}**" for n in top_names)))
 
         if next_question and next_question.get("field"):
             field = next_question["field"]
             unlocked = next_question.get("schemesUnlocked", 0)
-            q_text = FIELD_QUESTIONS.get(lang, FIELD_QUESTIONS["en"]).get(field, f"Please share your {field}.")
+            q_map = FIELD_QUESTIONS.get(lang) or FIELD_QUESTIONS["en"]
+            q_text = q_map.get(field) or FIELD_QUESTIONS["en"].get(field, f"Please share your {field}.")
             lines.append("")
-            if lang == "hi":
-                lines.append(f"**अगला प्रश्न** ({unlocked} और योजनाओं की जांच के लिए): {q_text}")
-            elif lang == "or":
-                lines.append(f"**ପରବର୍ତ୍ତୀ ପ୍ରଶ୍ନ** (ଆଉ {unlocked}ଟି ଯୋଜନା ଯାଞ୍ଚ ପାଇଁ): {q_text}")
-            else:
-                lines.append(f"**Follow-up question** (unlocks {unlocked} more scheme(s)): {q_text}")
+            lines.append(tpl["next_q"].format(unlocked=unlocked, q=q_text))
 
         return "\n".join(lines)
 
@@ -453,7 +768,8 @@ class HostedLLMProvider(LLMProvider):
         sys_prompt = (
             "Extract citizen profile facts from the message as strict JSON using ONLY keys from: "
             + ", ".join(sorted(ALLOWED_PROFILE_FIELDS))
-            + ". For strict upper-bound income like 'less than 5 lakhs' or 'below 500000', store 499999 (value - 1). "
+            + ". Normalize Indian State/UT names (e.g. Orissa -> Odisha, NCT of Delhi -> Delhi). "
+            "For strict upper-bound income like 'less than 5 lakhs' or 'below 500000', store 499999 (value - 1). "
             "Omit unknown keys. Return {} if none found."
         )
         raw = self._complete(sys_prompt, f"Existing: {json.dumps(existing_profile)}\nMessage: {message}", json_mode=True)
@@ -479,11 +795,12 @@ class HostedLLMProvider(LLMProvider):
         chunks: list[dict],
     ) -> str:
         eligible = [e for e in eligibility if e.get("status") == "ELIGIBLE"][:8]
+        lang_name = LANGUAGE_NAMES.get(lang, "English")
         sys_prompt = (
-            f"You are SahayAI. Respond in language code '{lang}' (en=English, hi=Hindi, or=Odia). "
+            f"You are SahayAI. Respond naturally in {lang_name} (code '{lang}') using its native script. "
             "NEVER override or invent eligibility—ONLY report the deterministic rule engine statuses provided. "
             "Do NOT output empty '(Docs: )' or a separate 'Grounded Official References' list because sources are shown separately in the UI. "
-            "If next_question is provided, ask it clearly at the end."
+            "If next_question is provided, ask it clearly at the end in the same language."
         )
         user_prompt = json.dumps(
             {

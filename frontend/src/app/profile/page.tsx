@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { EligibilityItem, ReminderItem, apiFetch, checklistPdfUrl } from "@/lib/api";
+import { INDIA_STATES_AND_UTS } from "@/lib/states";
 import { Bell, Trash2 } from "lucide-react";
 
 export default function ProfilePage() {
@@ -118,8 +119,7 @@ export default function ProfilePage() {
           { key: "age", label: "Age", type: "number", placeholder: "e.g. 34" },
           { key: "annual_income", label: "Annual Income (INR)", type: "number", placeholder: "e.g. 120000" },
           { key: "land_acres", label: "Land (Acres)", type: "number", placeholder: "e.g. 2" },
-          { key: "state", label: "State", type: "text", placeholder: "Odisha" },
-          { key: "district", label: "District", type: "text", placeholder: "Khordha" },
+          { key: "district", label: "District", type: "text", placeholder: "e.g. Khordha, Mumbai, Chennai" },
         ].map((f) => (
           <label key={f.key} className="block text-xs font-medium text-slate-700">
             {f.label}
@@ -133,6 +133,20 @@ export default function ProfilePage() {
             />
           </label>
         ))}
+
+        <label className="block text-xs font-medium text-slate-700">
+          State / Union Territory
+          <select
+            value={profile.state || ""}
+            onChange={(e) => setProfile({ ...profile, state: e.target.value })}
+            className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+          >
+            <option value="">-- Select State / UT --</option>
+            {INDIA_STATES_AND_UTS.map((st) => (
+              <option key={st} value={st}>{st}</option>
+            ))}
+          </select>
+        </label>
 
         <label className="block text-xs font-medium text-slate-700">
           Occupation

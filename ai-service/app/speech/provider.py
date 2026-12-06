@@ -4,12 +4,7 @@ from abc import ABC, abstractmethod
 import httpx
 
 from app.core.config import get_settings
-
-LANG_LOCALE_MAP = {
-    "en": "en-IN",
-    "hi": "hi-IN",
-    "or": "or-IN",
-}
+from app.core.languages import LANG_LOCALE_MAP
 
 
 class SpeechProvider(ABC):

@@ -12,7 +12,8 @@ import {
   apiFetch,
   checklistPdfUrl,
 } from "@/lib/api";
-import { FIELD_QUESTION_PROMPTS, QUICK_REPLY_CHIPS, UI_TEXT } from "@/lib/i18n";
+import { FIELD_QUESTION_PROMPTS, QUICK_REPLY_CHIPS, getUiText } from "@/lib/i18n";
+import { getLanguageMeta } from "@/lib/languages";
 import {
   Bell,
   CheckCircle2,
@@ -117,7 +118,8 @@ function formatProfilePill(key: string, rawVal: unknown): { label: string; value
 
 export default function ChatPage() {
   const { user, lang, ready } = useAuth();
-  const t = UI_TEXT[lang];
+  const t = getUiText(lang);
+  const langMeta = getLanguageMeta(lang);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const [conversationId, setConversationId] = useState<string | null>(null);
@@ -219,7 +221,7 @@ export default function ChatPage() {
       return;
     }
     const recognition = new SpeechRecognition();
-    recognition.lang = lang === "hi" ? "hi-IN" : lang === "or" ? "or-IN" : "en-IN";
+    recognition.lang = langMeta.bcp47;
     recognition.interimResults = false;
     setListening(true);
     recognition.onresult = (event: BrowserSpeechRecognitionEvent) => {
@@ -240,11 +242,12 @@ export default function ChatPage() {
     setVoiceNotice(null);
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text.replaceAll("*", ""));
-    const targetLocale = lang === "hi" ? "hi-IN" : lang === "or" ? "or-IN" : "en-IN";
+    const targetLocale = langMeta.bcp47;
     utter.lang = targetLocale;
     const voices = window.speechSynthesis.getVoices();
-    if (lang === "or" && voices.length > 0 && !voices.some((v) => v.lang.toLowerCase().startsWith("or"))) {
-      setVoiceNotice("Odia TTS voice is not installed in this browser; playing with default fallback voice.");
+    const langPrefix = lang.toLowerCase();
+    if (langPrefix !== "en" && voices.length > 0 && !voices.some((v) => v.lang.toLowerCase().startsWith(langPrefix))) {
+      setVoiceNotice(`${langMeta.englishName} (${targetLocale}) TTS voice is not installed in this browser; playing with default fallback voice.`);
     }
     window.speechSynthesis.speak(utter);
   };
@@ -281,7 +284,7 @@ export default function ChatPage() {
           <p className="mt-2 max-w-3xl text-sm text-slate-600">{t.heroSub}</p>
 
           <div className="mt-4 flex flex-wrap gap-2">
-            {[t.sample1, t.sample2, t.sample3].map((sample, idx) => (
+            {[t.sample1, t.sample2, t.sample3, t.sample4].map((sample, idx) => (
               <button
                 key={idx}
                 type="button"

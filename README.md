@@ -3,16 +3,16 @@
 [![CI](https://github.com/abhijeetshaarma/sahayai/actions/workflows/ci.yml/badge.svg)](https://github.com/abhijeetshaarma/sahayai/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**SahayAI** is a multilingual (English, Hindi, Odia) government scheme discovery assistant combining **Retrieval-Augmented Generation (RAG)** with a **deterministic Kleene three-valued rule-based eligibility engine**.
+**SahayAI** is a Pan-India, 22-language (English + all 22 Eighth Schedule Indian languages) government scheme discovery assistant combining **Retrieval-Augmented Generation (RAG)** with a **deterministic Kleene three-valued rule-based eligibility engine**.
 
 > **Core Principle:** The LLM extracts facts and explains official guidelines with citations—**the deterministic Java rule engine always decides eligibility**.
 
 ## Key Features
 
-- **Multilingual Chat (`en`, `hi`, `or`):** Automatic Unicode script detection (`U+0B00–U+0B7F` Odia, `U+0900–U+097F` Devanagari/Hindi, English fallback) + browser Web Speech API voice input/output option.
+- **Multilingual Chat (English + All 22 Eighth Schedule Languages):** Automatic Unicode script detection across Devanagari, Bengali–Assamese, Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada, Malayalam, Ol Chiki, Meitei Mayek, and Perso-Arabic blocks + searchable 22-language UI & Web Speech API BCP-47 voice support.
 - **Deterministic Kleene 3-Valued Rule Engine:** Built in Java 21 using the **Composite & Strategy patterns** (`RuleNode`, `ConditionNode`, `AllNode`, `AnyNode`, `NotNode`) supporting `TRUE` / `FALSE` / `UNKNOWN` $\rightarrow$ `ELIGIBLE` / `NOT_ELIGIBLE` / `NEED_INFO`, with an information-gain **Next-Question Selector**.
 - **Hybrid Multilingual RAG:** PyMuPDF + Tesseract OCR (`eng`, `hin`, `ori`) ingestion pipeline, 300–500 word overlapping chunks, `intfloat/multilingual-e5-small` (`passage:` / `query:` prefixes), and PostgreSQL `pgvector` (HNSW) + `tsvector` (GIN) Reciprocal Rank Fusion.
-- **36+ Curated Schemes:** Central and Odisha state schemes across farmers, students, women, senior citizens, health, housing, and small business.
+- **77 Curated Pan-India Schemes:** Central schemes plus State/UT schemes across all 28 Indian States and 8 Union Territories spanning farmers, students, women, senior citizens, health, housing, and small business.
 - **Security & Performance Hardening:** JWT access + refresh tokens, BCrypt, `@PreAuthorize` (`CITIZEN` / `ADMIN`), `@ControllerAdvice` unified errors, Redis versioned caching (`sahayai:catalog:version`) and `RateLimitFilter`, security response headers, PDF `%PDF-` upload validation, scheme/rule CRUD with validator, checklist PDF export, feedback tracking, and evaluation runner.
 - **Post-MVP Stretch Capabilities (`v1.0.0`):**
   - **Voice Input / Output:** Browser Web Speech API (`en-IN`, `hi-IN`, `or-IN` with graceful Odia fallback notice) plus pluggable `SpeechProvider` in `ai-service/app/speech/`.
