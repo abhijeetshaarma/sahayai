@@ -12,7 +12,7 @@ import {
   apiFetch,
   checklistPdfUrl,
 } from "@/lib/api";
-import { UI_TEXT } from "@/lib/i18n";
+import { FIELD_QUESTION_PROMPTS, QUICK_REPLY_CHIPS, UI_TEXT } from "@/lib/i18n";
 import {
   Bell,
   CheckCircle2,
@@ -65,46 +65,6 @@ const EDUCATION_LABELS: Record<string, string> = {
   graduate: "Graduate",
   postgraduate: "Postgraduate",
   iti_diploma: "ITI / Diploma",
-};
-
-const QUICK_REPLY_CHIPS: Record<string, { label: string; reply: string }[]> = {
-  state: [{ label: "Odisha", reply: "I live in Odisha." }],
-  residence_type: [
-    { label: "Urban", reply: "I live in an urban area." },
-    { label: "Rural", reply: "I live in a rural village." },
-  ],
-  owns_pucca_house: [
-    { label: "No Pucca House", reply: "I have no pucca house." },
-    { label: "Own Pucca House", reply: "I already have a pucca house." },
-  ],
-  social_category: ["GENERAL", "OBC", "SC", "ST", "EWS"].map((c) => ({
-    label: c,
-    reply: `My social category is ${c}.`,
-  })),
-  gender: [
-    { label: "Female", reply: "I am female." },
-    { label: "Male", reply: "I am male." },
-  ],
-  disability: [
-    { label: "No", reply: "No certified disability." },
-    { label: "Yes", reply: "Yes, I have a certified disability." },
-  ],
-};
-
-const FIELD_QUESTION_PROMPTS: Record<string, string> = {
-  occupation: "What is your primary occupation?",
-  state: "Which state do you live in?",
-  age: "What is your age?",
-  annual_income: "What is your annual household income?",
-  gender: "What is your gender?",
-  social_category: "What is your social category?",
-  land_acres: "How many acres of land does your family own?",
-  education_level: "What is your highest education level?",
-  residence_type: "Do you live in an urban or rural area?",
-  owns_pucca_house: "Does your family own a pucca house?",
-  marital_status: "What is your marital status?",
-  disability: "Do you have a certified disability?",
-  district: "Which district do you live in?",
 };
 
 function formatProfilePill(key: string, rawVal: unknown): { label: string; value: string } {
@@ -307,6 +267,8 @@ export default function ChatPage() {
     setConversationId(null);
     setActiveTabs({});
     setError(null);
+    setVoiceNotice(null);
+    setReminderStatus(null);
   };
 
   return (
@@ -340,7 +302,7 @@ export default function ChatPage() {
       ) : (
         <div className="flex items-center justify-between rounded-xl border border-emerald-200/70 bg-emerald-50/60 px-4 py-2 text-xs">
           <span className="font-semibold text-emerald-900">
-            Active Consultation · Deterministic Rule Engine + Multilingual RAG
+            {t.activeConsultation}
           </span>
           <button
             type="button"
@@ -348,7 +310,7 @@ export default function ChatPage() {
             className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
           >
             <MessageSquarePlus className="h-3.5 w-3.5" />
-            New Chat
+            {t.newChat}
           </button>
         </div>
       )}
@@ -375,7 +337,7 @@ export default function ChatPage() {
 
       {Object.keys(profileSnapshot).length > 0 && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-700 shadow-xs">
-          <span className="font-semibold text-slate-900">Citizen Profile:</span>
+          <span className="font-semibold text-slate-900">{t.citizenProfile}</span>
           {Object.entries(profileSnapshot).map(([k, v]) => {
             const pill = formatProfilePill(k, v);
             return (
@@ -524,7 +486,7 @@ export default function ChatPage() {
                                 </div>
                                 {currentTab === "NEED_INFO" && item.missingFields?.length > 0 && (
                                   <div className="mt-1 text-[11px] text-amber-800">
-                                    Missing: {item.missingFields.join(", ")}
+                                    {t.missingPrefix}: {item.missingFields.join(", ")}
                                   </div>
                                 )}
                                 {currentTab === "NOT_ELIGIBLE" && item.reasons?.length > 0 && (
@@ -546,7 +508,7 @@ export default function ChatPage() {
                                     className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
                                   >
                                     <MapPin className="h-3.5 w-3.5 text-emerald-600" />
-                                    Office
+                                    {t.officeBtn}
                                   </button>
                                   <button
                                     type="button"
@@ -559,7 +521,7 @@ export default function ChatPage() {
                                     className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 font-medium text-amber-700 ring-1 ring-amber-200 hover:bg-amber-50"
                                   >
                                     <Bell className="h-3.5 w-3.5" />
-                                    Remind
+                                    {t.remindBtn}
                                   </button>
                                   <a
                                     href={checklistPdfUrl(item.schemeId)}
@@ -568,7 +530,7 @@ export default function ChatPage() {
                                     className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 font-medium text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-50"
                                   >
                                     <FileDown className="h-3.5 w-3.5" />
-                                    PDF
+                                    {t.pdfBtn}
                                   </a>
                                 </div>
                               )}
@@ -593,17 +555,22 @@ export default function ChatPage() {
                         >
                           <Sparkles className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
                           <span>
-                            {FIELD_QUESTION_PROMPTS[turn.nextQuestion.field] ||
+                            {FIELD_QUESTION_PROMPTS[lang]?.[turn.nextQuestion.field] ||
+                              FIELD_QUESTION_PROMPTS.en[turn.nextQuestion.field] ||
                               `Share your ${turn.nextQuestion.field.replaceAll("_", " ")}`}{" "}
                             <span className="font-normal text-emerald-700">
-                              (unlocks {turn.nextQuestion.schemesUnlocked} scheme(s))
+                              (+{turn.nextQuestion.schemesUnlocked} {t.unlocksSchemes})
                             </span>
                           </span>
                         </button>
                       </div>
-                      {QUICK_REPLY_CHIPS[turn.nextQuestion.field] && (
+                      {(QUICK_REPLY_CHIPS[lang]?.[turn.nextQuestion.field] ||
+                        QUICK_REPLY_CHIPS.en[turn.nextQuestion.field]) && (
                         <div className="mt-2 flex flex-wrap gap-1.5">
-                          {QUICK_REPLY_CHIPS[turn.nextQuestion.field].map((chip) => (
+                          {(
+                            QUICK_REPLY_CHIPS[lang]?.[turn.nextQuestion.field] ||
+                            QUICK_REPLY_CHIPS.en[turn.nextQuestion.field]
+                          ).map((chip) => (
                             <button
                               key={chip.label}
                               type="button"
@@ -667,7 +634,7 @@ export default function ChatPage() {
                       className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
                     >
                       <Volume2 className="h-3.5 w-3.5" />
-                      Listen
+                      {t.listenBtn}
                     </button>
                   </div>
                 </div>

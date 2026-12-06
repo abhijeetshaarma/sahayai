@@ -70,14 +70,58 @@ FIELD_QUESTIONS = {
     },
 }
 
+_DIGIT_TRANS = str.maketrans("०१२३४५६७८९୦୧୨୩୪୫୬୭୮୯", "01234567890123456789")
+
+_ODISHA_DISTRICTS: dict[str, str] = {
+    "khordha": "Khordha",
+    "bhubaneswar": "Khordha",
+    "ଖୋର୍ଦ୍ଧା": "Khordha",
+    "ଭୁବନେଶ୍ୱର": "Khordha",
+    "भुवनेश्वर": "Khordha",
+    "cuttack": "Cuttack",
+    "କଟକ": "Cuttack",
+    "कटक": "Cuttack",
+    "puri": "Puri",
+    "ପୁରୀ": "Puri",
+    "पुरी": "Puri",
+    "ganjam": "Ganjam",
+    "berhampur": "Ganjam",
+    "ଗଞ୍ଜାମ": "Ganjam",
+    "sundargarh": "Sundargarh",
+    "rourkela": "Sundargarh",
+    "ସୁନ୍ଦରଗଡ଼": "Sundargarh",
+    "sambalpur": "Sambalpur",
+    "ସମ୍ବଲପୁର": "Sambalpur",
+    "balasore": "Balasore",
+    "baleswar": "Balasore",
+    "ବାଲେଶ୍ୱର": "Balasore",
+    "mayurbhanj": "Mayurbhanj",
+    "ମୟୂରଭଞ୍ଜ": "Mayurbhanj",
+    "koraput": "Koraput",
+    "କୋରାପୁଟ": "Koraput",
+    "kalahandi": "Kalahandi",
+    "କଳାହାଣ୍ଡି": "Kalahandi",
+}
+
 _STRICT_UPPER_BOUND_RE = re.compile(
-    r"(?:less\s+than|under|below|fewer\s+than|lower\s+than|<)\s*(?:rs\.?|inr|₹)?\s*(\d+(?:\.\d+)?)\s*(lakh|lakhs|lac|lacs)?",
+    r"(?:less\s+than|under|below|fewer\s+than|lower\s+than|<)\s*(?:rs\.?|inr|₹)?\s*(\d+(?:\.\d+)?)\s*(lakh|lakhs|lac|lacs|thousand|k)?",
     re.IGNORECASE,
 )
 _HI_OR_UPPER_RE = re.compile(
-    r"(\d+(?:\.\d+)?)\s*(लाख|ଲକ୍ଷ)?\s*(?:से\s*कम|ରୁ\s*କମ୍)",
+    r"(\d+(?:\.\d+)?)\s*(लाख|ଲକ୍ଷ|हजार|हज़ार|ହଜାର)?\s*(?:से\s*कम|ରୁ\s*କମ୍|ରୁ\s*କମ)",
     re.IGNORECASE,
 )
+
+
+def _unit_multiplier(unit: str | None) -> int:
+    if not unit:
+        return 1
+    u = unit.lower()
+    if u in ("lakh", "lakhs", "lac", "lacs", "लाख", "ଲକ୍ଷ"):
+        return 100000
+    if u in ("thousand", "k", "हजार", "हज़ार", "ହଜାର"):
+        return 1000
+    return 1
 
 
 def _extract_income(normalized_low: str) -> int | None:
@@ -85,23 +129,23 @@ def _extract_income(normalized_low: str) -> int | None:
     m_strict = _STRICT_UPPER_BOUND_RE.search(normalized_low)
     if m_strict:
         num = float(m_strict.group(1))
-        if m_strict.group(2):
-            val = int(round(num * 100000))
-        elif num < 200 and any(u in normalized_low for u in ("lakh", "lac")):
-            val = int(round(num * 100000))
-        else:
-            val = int(round(num))
-        return max(0, val - 1)
+        mult = _unit_multiplier(m_strict.group(2))
+        if mult == 1 and num < 200 and any(u in normalized_low for u in ("lakh", "lac")):
+            mult = 100000
+        return max(0, int(round(num * mult)) - 1)
 
     m_indic = _HI_OR_UPPER_RE.search(normalized_low)
     if m_indic:
         num = float(m_indic.group(1))
-        val = int(round(num * 100000)) if m_indic.group(2) else int(round(num))
-        return max(0, val - 1)
+        mult = _unit_multiplier(m_indic.group(2))
+        return max(0, int(round(num * mult)) - 1)
 
-    lakh_m = re.search(r"(\d+(?:\.\d+)?)\s*(?:lakh|lakhs|lac|lacs|लाख|ଲକ୍ଷ)", normalized_low)
-    if lakh_m:
-        return int(round(float(lakh_m.group(1)) * 100000))
+    unit_m = re.search(
+        r"(\d+(?:\.\d+)?)\s*(lakh|lakhs|lac|lacs|लाख|ଲକ୍ଷ|thousand|हजार|हज़ार|ହଜାର|k\b)",
+        normalized_low,
+    )
+    if unit_m:
+        return int(round(float(unit_m.group(1)) * _unit_multiplier(unit_m.group(2))))
 
     inc_m = re.search(r"(?:income|earn|earning|salary|rs\.?|inr|₹|आय|ଆୟ)[^\d]{0,18}(\d{4,8})", normalized_low)
     if inc_m:
@@ -111,64 +155,132 @@ def _extract_income(normalized_low: str) -> int | None:
 
 def heuristic_extract_profile(message: str) -> dict:
     """Deterministic multilingual fact extractor used as fallback and validator."""
-    # Remove Indian/Western number commas like 5,00,000 -> 500000 before regex parsing
-    low = re.sub(r"(?<=\d),(?=\d)", "", message.lower())
+    # Normalize Devanagari/Odia numerals to ASCII digits and strip grouping commas
+    normalized = message.translate(_DIGIT_TRANS).lower()
+    low = re.sub(r"(?<=\d),(?=\d)", "", normalized)
     facts: dict = {}
 
-    # Occupation
-    if any(k in low for k in ("farmer", "kisan", "किसान", "ଚାଷୀ", "कृषक")):
+    # Occupation (also infer female for HI/OR feminine student/homemaker terms)
+    if any(k in low for k in ("farmer", "kisan", "किसान", "कृषक", "ଚାଷୀ", "କୃଷକ")):
         facts["occupation"] = "farmer"
-    elif any(k in low for k in ("student", "छात्र", "छात्रा", "ଛାତ୍ର", "ଛାତ୍ରୀ", "college", "scholarship", "b.tech", "btech")):
+    elif any(k in low for k in ("छात्रा", "ଛାତ୍ରୀ")):
         facts["occupation"] = "student"
+        facts["gender"] = "female"
+    elif any(k in low for k in ("student", "छात्र", "ଛାତ୍ର", "college", "scholarship", "b.tech", "btech")):
+        facts["occupation"] = "student"
+    elif any(k in low for k in ("homemaker", "housewife", "गृहिणी", "ଗୃହିଣୀ")):
+        facts["occupation"] = "homemaker"
+        facts["gender"] = "female"
+    elif any(k in low for k in ("retired", "pensioner", "सेवानिवृत्त", "ଅବସରପ୍ରାପ୍ତ")):
+        facts["occupation"] = "retired"
     elif any(k in low for k in ("artisan", "carpenter", "weaver", "blacksmith", "कारीगर", "କାରିଗର")):
         facts["occupation"] = "artisan"
     elif any(k in low for k in ("unemployed", "बेरोजगार", "ବେକାର")):
         facts["occupation"] = "unemployed"
-    elif any(k in low for k in ("self-employed", "self employed", "vendor", "business", "shop", "व्यवसाय", "ବ୍ୟବସାୟ")):
+    elif any(k in low for k in ("self-employed", "self employed", "vendor", "business", "shop", "व्यवसाय", "ବ୍ୟବସାୟ", "ବ୍ୟବସାୟୀ")):
         facts["occupation"] = "self_employed"
-    elif any(k in low for k in ("salaried", "job", "employee", "वेतनभोगी")):
+    elif any(k in low for k in ("salaried", "job", "employee", "वेतनभोगी", "କର୍ମଚାରୀ")):
         facts["occupation"] = "salaried"
     elif any(k in low for k in ("labourer", "laborer", "worker", "मजदूर", "ଶ୍ରମିକ")):
         facts["occupation"] = "labourer"
 
     # Gender
-    if any(k in low for k in ("female", "woman", "women", "girl", "widow", "महिला", "औरत", "विधवा", "ମହିଳା", "ବିଧବା")):
+    if any(k in low for k in ("female", "woman", "women", "girl", "widow", "महिला", "औरत", "विधवा", "लड़की", "बालिका", "ମହିଳା", "ବିଧବା", "ଝିଅ", "ସ୍ତ୍ରୀ")):
         facts["gender"] = "female"
-    elif re.search(r"\b(male|man|boy)\b", low) or "पुरुष" in low or "ପୁରୁଷ" in low:
+    elif re.search(r"\b(male|man|boy)\b", low) or any(k in low for k in ("पुरुष", "लड़का", "ପୁରୁଷ", "ପୁଅ")):
         facts["gender"] = "male"
+    elif any(k in low for k in ("transgender", "non-binary")):
+        facts["gender"] = "other"
 
     # Marital status
     if any(k in low for k in ("widow", "widowed", "विधवा", "ବିଧବା")):
         facts["marital_status"] = "widowed"
+    elif any(k in low for k in ("divorced", "तलाकशुदा", "ଛାଡ଼ପତ୍ର")):
+        facts["marital_status"] = "divorced"
+    elif any(k in low for k in ("unmarried", "single", "अविवाहित", "ଅବିବାହିତ")):
+        facts["marital_status"] = "single"
     elif any(k in low for k in ("married", "विवाहित", "ବିବାହିତ")):
         facts["marital_status"] = "married"
-    elif any(k in low for k in ("unmarried", "single", "अविवाहित")):
-        facts["marital_status"] = "single"
 
-    # State
-    if any(k in low for k in ("odisha", "orissa", "ओडिशा", "ଓଡ଼ିଶା", "ଓଡିଶା", "bhubaneswar", "cuttack", "puri")):
+    # District & State
+    for alias, canonical_district in _ODISHA_DISTRICTS.items():
+        if re.search(rf"(?<!\w){re.escape(alias)}(?!\w)", low):
+            facts["district"] = canonical_district
+            facts["state"] = "Odisha"
+            break
+    if any(k in low for k in ("odisha", "orissa", "ओडिशा", "ଓଡ଼ିଶା", "ଓଡିଶା")):
         facts["state"] = "Odisha"
 
     # Residence type
     if any(k in low for k in ("urban", "city", "town", "municipal", "शहरी", "ସହର")):
         facts["residence_type"] = "urban"
-    elif any(k in low for k in ("rural", "village", "gram", "ग्रामीण", "ଗ୍ରାମ")):
+    elif any(k in low for k in ("rural", "village", "gram", "panchayat", "ग्रामीण", "पंचायत", "ଗ୍ରାମ", "ପଞ୍ଚାୟତ")):
         facts["residence_type"] = "rural"
 
     # Housing ownership
-    if any(k in low for k in ("no pucca house", "don't own a house", "do not own a house", "homeless", "kutcha house", "houseless")):
+    if any(
+        k in low
+        for k in (
+            "no pucca house",
+            "don't own a house",
+            "don't own a pucca house",
+            "do not own a house",
+            "homeless",
+            "kutcha house",
+            "kuccha house",
+            "पक्का मकान नहीं",
+            "पक्का घर नहीं",
+            "कच्चा मकान",
+            "कच्चा घर",
+            "ପକ୍କା ଘର ନାହିଁ",
+            "କଚ୍ଚା ଘର",
+        )
+    ):
         facts["owns_pucca_house"] = False
-    elif any(k in low for k in ("own a pucca house", "already have a pucca house")):
+    elif any(
+        k in low
+        for k in (
+            "own a pucca house",
+            "already have a pucca house",
+            "पक्का मकान है",
+            "पक्का घर है",
+            "ପକ୍କା ଘର ଅଛି",
+        )
+    ):
         facts["owns_pucca_house"] = True
 
-    # Social category
-    for cat in ("SC", "ST", "OBC", "EWS", "GENERAL"):
-        if re.search(rf"\b{cat.lower()}\b", low):
-            facts["social_category"] = cat
-            break
+    # Social category (check Indic category phrases before English abbreviations)
+    if any(k in low for k in ("अनुसूचित जनजाति", "ଅନୁସୂଚିତ ଜନଜାତି", "आदिवासी", "ଆଦିବାସୀ")):
+        facts["social_category"] = "ST"
+    elif any(k in low for k in ("अनुसूचित जाति", "ଅନୁସୂଚିତ ଜାତି")):
+        facts["social_category"] = "SC"
+    elif any(k in low for k in ("अन्य पिछड़ा वर्ग", "पिछड़ा वर्ग", "ପଛୁଆ ବର୍ଗ")):
+        facts["social_category"] = "OBC"
+    elif any(k in low for k in ("आर्थिक रूप से कमजोर", "ଆର୍ଥିକ ଦୁର୍ବଳ")):
+        facts["social_category"] = "EWS"
+    elif any(k in low for k in ("सामान्य वर्ग", "ସାଧାରଣ ବର୍ଗ")):
+        facts["social_category"] = "GENERAL"
+    else:
+        for cat in ("SC", "ST", "OBC", "EWS", "GENERAL"):
+            if re.search(rf"\b{cat.lower()}\b", low):
+                facts["social_category"] = cat
+                break
 
-    # Disability
-    if any(k in low for k in ("disabled", "disability", "divyang", "handicapped", "दिव्यांग", "ଦିବ୍ୟାଙ୍ଗ")):
+    # Disability (check explicit negations BEFORE positive terms)
+    if any(
+        k in low
+        for k in (
+            "no disability",
+            "no certified disability",
+            "not disabled",
+            "without disability",
+            "दिव्यांग नहीं",
+            "विकलांग नहीं",
+            "ଦିବ୍ୟାଙ୍ଗ ନୁହେଁ",
+        )
+    ):
+        facts["disability"] = False
+    elif any(k in low for k in ("disabled", "disability", "divyang", "handicapped", "दिव्यांग", "विकलांग", "ଦିବ୍ୟାଙ୍ଗ")):
         facts["disability"] = True
 
     # Land acres
@@ -179,26 +291,31 @@ def heuristic_extract_profile(message: str) -> dict:
         facts["land_acres"] = 0.0
 
     # Age
-    age_m = re.search(r"(?:age(?:\s+is)?\s*|aged\s*|i am\s*|my age\s*[:=]?\s*)(\d{1,3})\b|(\d{1,3})\s*(?:years?\s*old|yrs|साल|वर्ष|ବର୍ଷ)", low)
+    age_m = re.search(
+        r"(?:age(?:\s+is)?\s*[:=]?\s*|aged\s*|i am\s*|my age\s*[:=]?\s*|(?:मेरी\s*)?(?:उम्र|आयु)\s*[:=]?\s*|(?:ମୋ\s*)?ବୟସ\s*[:=]?\s*)(\d{1,3})\b|(\d{1,3})\s*(?:years?\s*old|yrs|साल|वर्ष|ବର୍ଷ)",
+        low,
+    )
     if age_m:
         val = int(age_m.group(1) or age_m.group(2))
         if 1 <= val <= 120:
             facts["age"] = val
 
-    # Annual income (supports '< 5 lakhs' -> 499999)
+    # Annual income (supports '< 5 lakhs' -> 499999, thousand/k, and Indic numerals)
     income = _extract_income(low)
     if income is not None:
         facts["annual_income"] = income
 
     # Education
-    if any(k in low for k in ("postgraduate", "masters", "m.tech", "mtech", "msc", "ma ")):
+    if any(k in low for k in ("postgraduate", "masters", "m.tech", "mtech", "msc", "ma ", "स्नातकोत्तर", "ସ୍ନାତକୋତ୍ତର")):
         facts["education_level"] = "postgraduate"
-    elif any(k in low for k in ("graduate", "b.tech", "btech", "b.e ", "bachelor", "bsc", "ba ", "college", "degree")):
+    elif any(k in low for k in ("graduate", "b.tech", "btech", "b.e ", "bachelor", "bsc", "ba ", "college", "degree", "स्नातक", "ସ୍ନାତକ")):
         facts["education_level"] = "graduate"
-    elif any(k in low for k in ("diploma", "iti")):
+    elif any(k in low for k in ("diploma", "iti", "डिप्लोमा", "ଡିପ୍ଲୋମା")):
         facts["education_level"] = "iti_diploma"
-    elif any(k in low for k in ("12th", "+2", "higher secondary")):
+    elif any(k in low for k in ("12th", "+2", "higher secondary", "12वीं", "ବାରହवीं", "ଯୁକ୍ତ 2", "ଯୁକ୍ତ ଦୁଇ")):
         facts["education_level"] = "higher_secondary"
+    elif any(k in low for k in ("10th", "matric", "secondary", "10वीं", "ମ୍ୟାଟ୍ରିକ୍")):
+        facts["education_level"] = "secondary"
 
     return {k: v for k, v in facts.items() if k in ALLOWED_PROFILE_FIELDS}
 
@@ -256,6 +373,18 @@ class MockProvider(LLMProvider):
                     lines.append(f"- **{name}**: {benefit} (Docs: {', '.join(docs_list)})")
                 else:
                     lines.append(f"- **{name}**: {benefit}")
+        elif need_info:
+            top_names = [
+                (item.get("name") or {}).get(lang) or (item.get("name") or {}).get("en") or item.get("slug")
+                for item in need_info[:3]
+            ]
+            lines.append("")
+            if lang == "hi":
+                lines.append(f"अतिरिक्त जानकारी मिलने पर इन योजनाओं की पुष्टि हो सकती है: {', '.join(f'**{n}**' for n in top_names)}।")
+            elif lang == "or":
+                lines.append(f"ଅଧିକ ତଥ୍ୟ ଦେଲେ ଏହି ଯୋଜନାଗୁଡ଼ିକ ଯାଞ୍ଚ ହୋଇପାରିବ: {', '.join(f'**{n}**' for n in top_names)}।")
+            else:
+                lines.append(f"Potentially relevant schemes awaiting details: {', '.join(f'**{n}**' for n in top_names)}.")
 
         if next_question and next_question.get("field"):
             field = next_question["field"]

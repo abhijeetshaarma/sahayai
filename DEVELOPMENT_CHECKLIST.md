@@ -30,3 +30,8 @@
 - [x] Harden `.env.example`, `infra/docker-compose.prod.yml`, `infra/deploy.sh`, and `docs/deployment.md`, and validate with `docker compose config -q`
 - [x] Execute fresh evaluation harness run (`ai-service/scripts/run_eval.py`) -> persisted in `eval_runs` (`15/15`: `1.0` recall, `1.0` eligibility, `1.0` language accuracy)
 - [x] Re-run full automated suites (`mvn verify`, `ruff`, `pytest`, `npm run lint && npm run build`) and live E2E regression sweep (`:3000`, `:8080`, `:8000`)
+
+## Multilingual Accuracy, Real Data Audit & Final Polish (`fix/multilingual-ux-and-final-polish`)
+- [x] Fix Devanagari/Odia numeral normalization (`०-९`, `୦-୯`), Indic social categories (`SC`/`ST`/`OBC`/`EWS`/`GENERAL`), Odisha districts (`Cuttack`, `Khordha`, `Puri`, etc.), `thousand`/`हजार`/`ହଜାର` income parsing, disability negation ordering (`No certified disability.` -> `false`), and contextual bare follow-up resolution (`orchestrator.py`)
+- [x] Localize chat UI controls, follow-up prompts, and quick-reply chips (`en`/`hi`/`or`) so multi-turn quick replies stay in the citizen's language
+- [x] Expand `test_chat_orchestrator.py` (`17/17` pytest passed), re-run `mvn verify` (`66` unit + `1` IT), `npm run lint && npm run build`, `run_eval.py` (`15/15`), and live EN/HI/OR multi-turn E2E checks
