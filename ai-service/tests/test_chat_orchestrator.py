@@ -78,3 +78,55 @@ def test_chat_orchestrator_filters_not_eligible_citations_and_preserves_utf8(mon
     assert "pmegp" not in source_slugs
     assert source_slugs[0] == "pm-vidyalaxmi"
     assert "Grounded Official References" not in resp["answer"]
+
+
+def test_indic_numerals_social_category_districts_and_negations():
+    # Built-in Hindi sample prompt
+    hi_facts = heuristic_extract_profile("मैं अनुसूचित जाति का छात्र हूँ, आय 1.5 लाख रुपये है।")
+    assert hi_facts["occupation"] == "student"
+    assert hi_facts["social_category"] == "SC"
+    assert hi_facts["annual_income"] == 150000
+
+    # Built-in Odia sample prompt with Odia digits (୩୦, ୧.୫)
+    or_facts = heuristic_extract_profile("ମୁଁ ଓଡ଼ିଶାର ଜଣେ ମହିଳା, ମୋ ବୟସ ୩୦ ବର୍ଷ, ବାର୍ଷିକ ଆୟ ୧.୫ ଲକ୍ଷ।")
+    assert or_facts["state"] == "Odisha"
+    assert or_facts["gender"] == "female"
+    assert or_facts["age"] == 30
+    assert or_facts["annual_income"] == 150000
+
+    # Critical negation & Odisha district extraction
+    neg_facts = heuristic_extract_profile("I live in Cuttack, I have no pucca house, and No certified disability.")
+    assert neg_facts["district"] == "Cuttack"
+    assert neg_facts["state"] == "Odisha"
+    assert neg_facts["owns_pucca_house"] is False
+    assert neg_facts["disability"] is False
+
+    # Hindi strict upper bound in thousand
+    hi_inc = heuristic_extract_profile("सालाना आय 80 हजार से कम")
+    assert hi_inc["annual_income"] == 79999
+
+
+def test_contextual_followup_resolves_bare_multilingual_answers(monkeypatch):
+    monkeypatch.setattr(
+        orchestrator,
+        "evaluate_via_core_service",
+        lambda profile: {"results": [], "nextQuestion": None},
+    )
+    monkeypatch.setattr(orchestrator, "hybrid_search", lambda q, limit=12: [])
+
+    history = [
+        {"role": "USER", "content": "ମୁଁ କଟକରୁ ଚାଷୀ"},
+        {
+            "role": "ASSISTANT",
+            "content": "ଆପଣଙ୍କ ପରିବାରର ପୂର୍ବରୁ ପକ୍କା ଘର ଅଛି କି (ହଁ/ନା)?",
+        },
+    ]
+    resp = orchestrator.process_chat_message(
+        message="ନା",
+        preferred_lang="or",
+        stored_profile={"occupation": "farmer", "district": "Cuttack", "state": "Odisha"},
+        history=history,
+    )
+    assert resp["lang"] == "or"
+    assert resp["extracted_profile"]["owns_pucca_house"] is False
+    assert resp["merged_profile"]["district"] == "Cuttack"

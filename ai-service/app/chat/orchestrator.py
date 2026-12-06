@@ -1,9 +1,56 @@
+import re
+
 import httpx
 
 from app.chat.language import detect_language
 from app.core.config import get_settings
-from app.llm.provider import get_llm_provider
+from app.llm.provider import _DIGIT_TRANS, FIELD_QUESTIONS, get_llm_provider
 from app.retrieval.hybrid import hybrid_search
+
+_YES_TOKENS = {"yes", "y", "yeah", "yep", "true", "हाँ", "हा", "हां", "ହଁ"}
+_NO_TOKENS = {"no", "n", "nope", "false", "नहीं", "ना", "ନା", "ନାହିଁ"}
+
+
+def _infer_last_asked_field(history: list[dict] | None) -> str | None:
+    if not history:
+        return None
+    for turn in reversed(history):
+        if (turn.get("role") or "").upper() != "ASSISTANT":
+            continue
+        content = turn.get("content") or ""
+        for lang_questions in FIELD_QUESTIONS.values():
+            for field, prompt in lang_questions.items():
+                if prompt in content:
+                    return field
+        return None
+    return None
+
+
+def _extract_contextual_followup(message: str, history: list[dict] | None) -> dict:
+    """Resolve short direct answers (e.g. 'Yes', 'No', '35') using the previous assistant question."""
+    asked_field = _infer_last_asked_field(history)
+    if not asked_field:
+        return {}
+
+    cleaned = message.translate(_DIGIT_TRANS).strip().lower().rstrip(".!?।")
+    cleaned_nocomma = re.sub(r"(?<=\d),(?=\d)", "", cleaned)
+
+    if asked_field in ("disability", "owns_pucca_house"):
+        if cleaned in _YES_TOKENS:
+            return {asked_field: True}
+        if cleaned in _NO_TOKENS:
+            return {asked_field: False}
+    elif asked_field == "age" and re.fullmatch(r"\d{1,3}", cleaned_nocomma):
+        age = int(cleaned_nocomma)
+        if 1 <= age <= 120:
+            return {"age": age}
+    elif asked_field == "land_acres" and re.fullmatch(r"\d+(?:\.\d+)?", cleaned_nocomma):
+        acres = float(cleaned_nocomma)
+        if 0 <= acres <= 1000:
+            return {"land_acres": acres}
+    elif asked_field == "annual_income" and re.fullmatch(r"\d{3,8}", cleaned_nocomma):
+        return {"annual_income": int(cleaned_nocomma)}
+    return {}
 
 
 def evaluate_via_core_service(profile: dict) -> dict:
@@ -38,7 +85,10 @@ def _filter_relevant_chunks(
         slug = ch.get("slug")
         src = ch.get("source_file") or ""
         # Skip duplicate scanned sample file if canonical PDF is present
-        if "scanned-sample" in src and any(c.get("slug") == slug and "scanned-sample" not in (c.get("source_file") or "") for c in raw_chunks):
+        if "scanned-sample" in src and any(
+            c.get("slug") == slug and "scanned-sample" not in (c.get("source_file") or "")
+            for c in raw_chunks
+        ):
             continue
         key = f"{src}:{ch.get('page')}"
         if key in seen_files:
@@ -72,6 +122,9 @@ def process_chat_message(
     llm = get_llm_provider()
     existing = dict(stored_profile or {})
     extracted = llm.extract_profile(message, existing)
+    contextual = _extract_contextual_followup(message, history)
+    for k, v in contextual.items():
+        extracted.setdefault(k, v)
     merged_profile = {**existing, **extracted}
 
     # Step 5: Deterministic rule engine evaluation in core-service
