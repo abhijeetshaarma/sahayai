@@ -16,7 +16,8 @@ import java.time.Duration;
 @Component
 public class RateLimitFilter extends OncePerRequestFilter {
 
-    private static final int MAX_REQUESTS_PER_MINUTE = 120;
+    private static final int CHAT_LIMIT_PER_MINUTE = 120;
+    private static final int AUTH_LIMIT_PER_MINUTE = 30;
 
     private final StringRedisTemplate redisTemplate;
 
@@ -27,7 +28,13 @@ public class RateLimitFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String uri = request.getRequestURI();
-        return uri == null || !uri.startsWith("/api/chat");
+        if (uri == null) {
+            return true;
+        }
+        return !uri.startsWith("/api/chat")
+                && !uri.startsWith("/api/schemes/evaluate")
+                && !uri.equals("/api/auth/login")
+                && !uri.equals("/api/auth/register");
     }
 
     @Override
@@ -36,22 +43,45 @@ public class RateLimitFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain filterChain
     ) throws ServletException, IOException {
-        String clientIp = request.getRemoteAddr();
-        String key = "rl:chat:" + clientIp;
+        String uri = request.getRequestURI();
+        boolean isAuth = uri != null && (uri.equals("/api/auth/login") || uri.equals("/api/auth/register"));
+        String bucket = isAuth ? "auth" : (uri != null && uri.startsWith("/api/schemes/evaluate") ? "eval" : "chat");
+        int limit = isAuth ? AUTH_LIMIT_PER_MINUTE : CHAT_LIMIT_PER_MINUTE;
+
+        String clientIp = extractClientIp(request);
+        String key = "rl:" + bucket + ":" + clientIp;
         try {
             Long count = redisTemplate.opsForValue().increment(key);
             if (count != null && count == 1L) {
                 redisTemplate.expire(key, Duration.ofMinutes(1));
             }
-            if (count != null && count > MAX_REQUESTS_PER_MINUTE) {
-                response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
-                response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-                response.getWriter().write("{\"code\":\"RATE_LIMITED\",\"message\":\"Too many chat requests\"}");
-                return;
+            if (count != null) {
+                long remaining = Math.max(0L, limit - count);
+                response.setHeader("X-RateLimit-Limit", String.valueOf(limit));
+                response.setHeader("X-RateLimit-Remaining", String.valueOf(remaining));
+                if (count > limit) {
+                    response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
+                    response.setHeader("Retry-After", "60");
+                    response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                    response.getWriter().write("{\"code\":\"RATE_LIMITED\",\"message\":\"Too many requests. Please retry after 60 seconds.\"}");
+                    return;
+                }
             }
         } catch (Exception ignored) {
             // Do not block requests if Redis is temporarily unavailable in test environments
         }
         filterChain.doFilter(request, response);
+    }
+
+    static String extractClientIp(HttpServletRequest request) {
+        String forwarded = request.getHeader("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) {
+            return forwarded.split(",")[0].trim();
+        }
+        String realIp = request.getHeader("X-Real-IP");
+        if (realIp != null && !realIp.isBlank()) {
+            return realIp.trim();
+        }
+        return request.getRemoteAddr();
     }
 }

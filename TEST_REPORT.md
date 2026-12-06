@@ -49,3 +49,12 @@
 - **Frontend (`npm run lint && npm run build`):** Zero ESLint warnings/errors; compiled 10 static routes cleanly.
 - **Evaluation Harness (`ai-service/scripts/run_eval.py`):** Run `26e4a51a-d7e8-47fd-9010-cdef7519ea7c` persisted in `eval_runs` (`15/15`: `1.0` top-5 retrieval recall, `1.0` eligibility accuracy, `1.0` language detection accuracy).
 - **Live Multilingual Multi-Turn E2E (`:3000`, `:8080`, `:8000`):** Verified `/api/health`, `/health`, `/speech/capabilities`, all 5 frontend routes (`/`, `/schemes`, `/offices`, `/profile`, `/admin`), EN multi-turn (`Cuttack` -> `Odisha`, `< 5 lakhs` -> `499999.0`, `No certified disability.` -> `disability: false`), HI sample (`SC`, `student`, `150000.0`, `lang=hi`), OR sample + multi-turn (`age: 30`, `Odisha`, `female`, `150000.0`, `"ମୋର ପକ୍କା ଘର ନାହିଁ।"` -> `owns_pucca_house: false`, `lang=or`), PDF export (`1159` bytes), feedback, reminders, and Meta/Twilio webhook.
+
+## 8. Performance, Caching & Security Hardening Verification (2026-12-06)
+- **Core Service (`mvn verify`):** `68` unit tests (`VersionedCacheServiceTest` +2) + `1` Testcontainers `CoreServiceIntegrationIT` (with security header & PDF magic-header `400` assertions) -> **BUILD SUCCESS**.
+- **AI Service (`ruff check .` & `pytest -v`):** **All checks passed!**; **19 passed in 11.14s** (added `test_security.py`: `401` internal API key check, `.pdf` ingest rejection, `413` oversized upload check, `nosniff` + `charset=utf-8`).
+- **Frontend (`npm run lint && npm run build`):** Zero ESLint warnings/errors; production build succeeded across 10 static routes.
+- **Secret Hygiene:** `git ls-files .env` empty; secret pattern `git grep` clean.
+- **Live Redis Cache, Rate Limit & Security Verification (`:3000`, `:8080`, `:8000`):**
+  - Security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`), internal endpoint `401` without API key, citizen RBAC `403` on `/api/admin/eval-runs`, spoofed `.pdf` upload `400`, and `X-RateLimit-Limit` (`30` auth / `120` chat & eval).
+  - Redis cache latency & keys (`sahayai-redis`): chat `cold=9293ms` -> `warm=410ms`, evaluate `warm=16ms`; verified `sahayai:catalog:version`, `sahayai:schemes:v2:*`, `sahayai:eval:v2:*`, and `sahayai:chat:v2:{en|hi|or}:*` keys in Redis.

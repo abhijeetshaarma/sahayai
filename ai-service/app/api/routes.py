@@ -1,3 +1,4 @@
+import hmac
 from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Header, HTTPException, UploadFile
@@ -12,11 +13,13 @@ from app.retrieval.hybrid import hybrid_search
 from app.speech.provider import get_speech_provider
 
 router = APIRouter()
+MAX_AUDIO_BYTES = 15 * 1024 * 1024
 
 
 def verify_internal_key(x_internal_api_key: str | None = Header(default=None)) -> None:
     expected = get_settings().internal_api_key
-    if not expected or x_internal_api_key != expected:
+    provided = x_internal_api_key or ""
+    if not expected or not hmac.compare_digest(provided.encode("utf-8"), expected.encode("utf-8")):
         raise HTTPException(status_code=401, detail="Invalid internal API key")
 
 
@@ -77,6 +80,8 @@ async def speech_transcribe(
     lang: str = Form("en"),
 ) -> dict:
     audio_bytes = await file.read()
+    if len(audio_bytes) > MAX_AUDIO_BYTES:
+        raise HTTPException(status_code=413, detail="Audio file exceeds 15MB limit")
     return get_speech_provider().transcribe(audio_bytes, lang=lang)
 
 
@@ -88,6 +93,8 @@ def speech_synthesize(req: SpeechSynthesizeRequest) -> dict:
 @router.post("/ingest", dependencies=[Depends(verify_internal_key)])
 def ingest_endpoint(req: IngestRequest, background_tasks: BackgroundTasks) -> dict:
     path = Path(req.file_path)
+    if path.suffix.lower() != ".pdf":
+        raise HTTPException(status_code=400, detail="Only PDF files are supported for ingestion")
     if not path.exists():
         raise HTTPException(status_code=404, detail=f"File not found: {req.file_path}")
     background_tasks.add_task(ingest_pdf, str(path), req.scheme_id)
@@ -116,7 +123,8 @@ def reindex_all(background_tasks: BackgroundTasks) -> dict:
 
 @router.post("/retrieve")
 def retrieve_endpoint(req: RetrieveRequest) -> dict:
-    chunks = hybrid_search(req.query, limit=req.limit)
+    safe_limit = max(1, min(req.limit, 20))
+    chunks = hybrid_search(req.query, limit=safe_limit)
     return {
         "results": [
             {

@@ -2,6 +2,7 @@ package com.sahayai.core.chat;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sahayai.core.cache.VersionedCacheService;
 import com.sahayai.core.config.AppProperties;
 import com.sahayai.core.config.InternalApiKeyFilter;
 import com.sahayai.core.profile.ProfileService;
@@ -9,6 +10,7 @@ import com.sahayai.core.rules.EvaluationResult;
 import com.sahayai.core.rules.NextQuestionSelector;
 import com.sahayai.core.rules.RuleEngineService;
 import jakarta.validation.constraints.NotBlank;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.http.converter.StringHttpMessageConverter;
@@ -31,6 +33,7 @@ public class ChatService {
     private final NextQuestionSelector nextQuestionSelector;
     private final AppProperties properties;
     private final ObjectMapper objectMapper;
+    private final VersionedCacheService cacheService;
     private final RestTemplate restTemplate;
 
     public ChatService(
@@ -42,6 +45,20 @@ public class ChatService {
             AppProperties properties,
             ObjectMapper objectMapper
     ) {
+        this(conversationRepository, messageRepository, profileService, ruleEngineService, nextQuestionSelector, properties, objectMapper, null);
+    }
+
+    @Autowired
+    public ChatService(
+            ConversationRepository conversationRepository,
+            MessageRepository messageRepository,
+            ProfileService profileService,
+            RuleEngineService ruleEngineService,
+            NextQuestionSelector nextQuestionSelector,
+            AppProperties properties,
+            ObjectMapper objectMapper,
+            VersionedCacheService cacheService
+    ) {
         this.conversationRepository = conversationRepository;
         this.messageRepository = messageRepository;
         this.profileService = profileService;
@@ -49,6 +66,7 @@ public class ChatService {
         this.nextQuestionSelector = nextQuestionSelector;
         this.properties = properties;
         this.objectMapper = objectMapper;
+        this.cacheService = cacheService;
         this.restTemplate = new RestTemplate();
         this.restTemplate.getMessageConverters().add(0, new StringHttpMessageConverter(StandardCharsets.UTF_8));
     }
@@ -83,14 +101,35 @@ public class ChatService {
                 .skip(Math.max(0, history.size() - 8))
                 .map(m -> Map.of("role", m.getRole(), "content", m.getContent()))
                 .toList();
+        String lastAssistantContent = history.stream()
+                .filter(m -> "ASSISTANT".equalsIgnoreCase(m.getRole()))
+                .reduce((first, second) -> second)
+                .map(Message::getContent)
+                .orElse("");
 
-        Map<String, Object> aiPayload = new LinkedHashMap<>();
-        aiPayload.put("message", req.message());
-        aiPayload.put("preferred_lang", req.lang() != null ? req.lang() : conv.getLang());
-        aiPayload.put("profile", storedProfile);
-        aiPayload.put("history", recentHistory);
+        String effectivePreferredLang = req.lang() != null ? req.lang() : conv.getLang();
+        String chatCacheKey = cacheService != null
+                ? cacheService.chatCacheKey(effectivePreferredLang, req.message(), storedProfile, lastAssistantContent)
+                : null;
 
-        Map<String, Object> aiResponse = callAiService(aiPayload, storedProfile);
+        Map<String, Object> aiResponse = null;
+        boolean cacheHit = false;
+        if (chatCacheKey != null) {
+            Optional<Map<String, Object>> cached = cacheService.get(chatCacheKey, new TypeReference<>() {});
+            if (cached.isPresent()) {
+                aiResponse = cached.get();
+                cacheHit = true;
+            }
+        }
+
+        if (aiResponse == null) {
+            Map<String, Object> aiPayload = new LinkedHashMap<>();
+            aiPayload.put("message", req.message());
+            aiPayload.put("preferred_lang", effectivePreferredLang);
+            aiPayload.put("profile", storedProfile);
+            aiPayload.put("history", recentHistory);
+            aiResponse = callAiService(aiPayload, storedProfile, chatCacheKey, cacheHit);
+        }
 
         Map<String, Object> extracted = (Map<String, Object>) aiResponse.getOrDefault("extracted_profile", Map.of());
         Map<String, Object> mergedProfile = profileService.mergeProfile(userId, extracted);
@@ -143,7 +182,12 @@ public class ChatService {
         return messageRepository.findByConversationIdOrderByCreatedAtAsc(conversationId);
     }
 
-    private Map<String, Object> callAiService(Map<String, Object> payload, Map<String, Object> fallbackProfile) {
+    private Map<String, Object> callAiService(
+            Map<String, Object> payload,
+            Map<String, Object> fallbackProfile,
+            String cacheKey,
+            boolean alreadyCached
+    ) {
         try {
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(new MediaType(MediaType.APPLICATION_JSON, StandardCharsets.UTF_8));
@@ -156,6 +200,9 @@ public class ChatService {
                     new ParameterizedTypeReference<>() {}
             );
             if (response.getBody() != null) {
+                if (!alreadyCached && cacheService != null && cacheKey != null) {
+                    cacheService.putChat(cacheKey, response.getBody());
+                }
                 return response.getBody();
             }
         } catch (RestClientException ignored) {

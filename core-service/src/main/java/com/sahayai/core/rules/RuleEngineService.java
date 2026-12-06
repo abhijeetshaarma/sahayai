@@ -1,9 +1,12 @@
 package com.sahayai.core.rules;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.sahayai.core.cache.VersionedCacheService;
 import com.sahayai.core.scheme.Scheme;
 import com.sahayai.core.scheme.SchemeRepository;
 import com.sahayai.core.scheme.SchemeRule;
 import com.sahayai.core.scheme.SchemeRuleRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,15 +18,27 @@ public class RuleEngineService {
     private final SchemeRepository schemeRepository;
     private final SchemeRuleRepository schemeRuleRepository;
     private final RuleParser ruleParser;
+    private final VersionedCacheService cacheService;
 
     public RuleEngineService(
             SchemeRepository schemeRepository,
             SchemeRuleRepository schemeRuleRepository,
             RuleParser ruleParser
     ) {
+        this(schemeRepository, schemeRuleRepository, ruleParser, null);
+    }
+
+    @Autowired
+    public RuleEngineService(
+            SchemeRepository schemeRepository,
+            SchemeRuleRepository schemeRuleRepository,
+            RuleParser ruleParser,
+            VersionedCacheService cacheService
+    ) {
         this.schemeRepository = schemeRepository;
         this.schemeRuleRepository = schemeRuleRepository;
         this.ruleParser = ruleParser;
+        this.cacheService = cacheService;
     }
 
     public NodeEvaluation evaluateRuleMap(Map<String, Object> ruleMap, Map<String, Object> profile) {
@@ -33,13 +48,21 @@ public class RuleEngineService {
 
     @Transactional(readOnly = true)
     public List<EvaluationResult> evaluateAllActiveSchemes(Map<String, Object> profile) {
+        Map<String, Object> safeProfile = profile != null ? profile : Map.of();
+        String cacheKey = cacheService != null ? cacheService.evalCacheKey(safeProfile) : null;
+        if (cacheKey != null) {
+            Optional<List<EvaluationResult>> cached = cacheService.get(cacheKey, new TypeReference<>() {});
+            if (cached.isPresent()) {
+                return cached.get();
+            }
+        }
+
         List<Scheme> activeSchemes = schemeRepository.findByActiveTrueOrderBySlugAsc();
         Map<UUID, SchemeRule> rulesByScheme = new HashMap<>();
         for (SchemeRule sr : schemeRuleRepository.findAll()) {
             rulesByScheme.put(sr.getSchemeId(), sr);
         }
 
-        Map<String, Object> safeProfile = profile != null ? profile : Map.of();
         List<EvaluationResult> results = new ArrayList<>(activeSchemes.size());
 
         for (Scheme scheme : activeSchemes) {
@@ -68,6 +91,9 @@ public class RuleEngineService {
             ));
         }
 
+        if (cacheKey != null) {
+            cacheService.putEval(cacheKey, results);
+        }
         return results;
     }
 }

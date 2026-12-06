@@ -35,3 +35,9 @@
 - [x] Fix Devanagari/Odia numeral normalization (`०-९`, `୦-୯`), Indic social categories (`SC`/`ST`/`OBC`/`EWS`/`GENERAL`), Odisha districts (`Cuttack`, `Khordha`, `Puri`, etc.), `thousand`/`हजार`/`ହଜାର` income parsing, disability negation ordering (`No certified disability.` -> `false`), and contextual bare follow-up resolution (`orchestrator.py`)
 - [x] Localize chat UI controls, follow-up prompts, and quick-reply chips (`en`/`hi`/`or`) so multi-turn quick replies stay in the citizen's language
 - [x] Expand `test_chat_orchestrator.py` (`17/17` pytest passed), re-run `mvn verify` (`66` unit + `1` IT), `npm run lint && npm run build`, `run_eval.py` (`15/15`), and live EN/HI/OR multi-turn E2E checks
+
+## Performance, Caching & Security Hardening (`perf/security-hardening-and-polish`)
+- [x] Implement `VersionedCacheService` in `core-service` (`sahayai:catalog:version` invalidation on scheme/rule/PDF mutations, caching `/api/schemes`, `RuleEngineService`, and `ChatService` keyed by `version + lang + canonicalProfile + context`)
+- [x] Harden `RateLimitFilter` (`/api/auth/login` & `/api/auth/register` 30 req/min, `/api/chat` & `/api/schemes/evaluate` 120 req/min, `X-Forwarded-For`, `X-RateLimit-*` & `Retry-After` headers), `GlobalExceptionHandler` (safe 500 error messaging), `SecurityConfig` (`nosniff`, `DENY`, `strict-origin-when-cross-origin`), and `AdminController` (`%PDF-` magic header + 25MB + path-traversal guards)
+- [x] Harden `ai-service` (`hmac.compare_digest` internal key check, `CORSMiddleware`, 15MB speech payload limit, `.pdf` ingest suffix guard, `nosniff`, safe 500 JSON handler)
+- [x] Verify `mvn verify` (`68` unit + `1` IT), `ruff` + `pytest` (`19/19`), `npm run lint && npm run build`, secret hygiene scan, and live Redis/RBAC/rate-limit/E2E verification

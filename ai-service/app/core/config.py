@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     speech_api_url: str = ""
     raw_pdfs_dir: str = "../data/raw_pdfs"
     eval_questions_path: str = "../data/eval_questions.json"
+    cors_allowed_origins: str = "http://localhost:3000,http://127.0.0.1:3000,http://localhost:8080"
 
     model_config = SettingsConfigDict(env_file="../.env", extra="ignore")
 
