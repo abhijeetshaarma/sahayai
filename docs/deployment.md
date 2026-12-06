@@ -1,17 +1,21 @@
 # SahayAI Deployment & Operations Guide
 
-## Option A: Full Docker Compose (Local or Single-VM Production)
-1. Copy `.env.example` to `.env` and set strong secrets (`POSTGRES_PASSWORD`, `JWT_SECRET`, `INTERNAL_API_KEY`, `ADMIN_BOOTSTRAP_PASSWORD`, `LLM_PROVIDER`, `LLM_API_KEY`, `SMTP_HOST`/`SMTP_USER`/`SMTP_PASS` if enabling live email reminders, `WHATSAPP_VERIFY_TOKEN`, `SPEECH_PROVIDER`, `DOMAIN`, `NEXT_PUBLIC_API_URL`).
-2. Start the production stack with Caddy TLS reverse proxy:
+## Option A: Full Docker Compose (Single-VM Production with Caddy TLS)
+1. Copy `.env.example` to `.env` and replace all placeholder secrets:
+   - Required: `POSTGRES_PASSWORD`, `JWT_SECRET` ($\ge 32$ chars), `INTERNAL_API_KEY`, `ADMIN_BOOTSTRAP_PASSWORD`, `DOMAIN`, `NEXT_PUBLIC_API_URL`, `CORS_ALLOWED_ORIGINS`.
+   - Optional integrations: `LLM_PROVIDER` (`mock` | `gemini` | `groq` | `openai`), `LLM_API_KEY`, `SMTP_HOST`/`SMTP_USER`/`SMTP_PASS`, `WHATSAPP_VERIFY_TOKEN`, `SPEECH_PROVIDER`.
+   - Tip: When deploying behind Caddy on `https://$DOMAIN`, set `NEXT_PUBLIC_API_URL=https://$DOMAIN` and `CORS_ALLOWED_ORIGINS=https://$DOMAIN` so frontend and `/api/*` share the same HTTPS origin.
+2. Validate and start the production stack:
    ```bash
    ./infra/deploy.sh
    ```
    Caddy serves:
-   - `https://$DOMAIN/api/*`, `/swagger-ui*` -> `core-service:8080`
-   - `https://$DOMAIN/*` -> `frontend:3000`
-3. Ingest all scheme PDFs:
+   - `https://$DOMAIN/api/*`, `/swagger-ui*`, `/v3/api-docs*` $\rightarrow$ `core-service:8080`
+   - `https://$DOMAIN/*` $\rightarrow$ `frontend:3000`
+3. Ingest all scheme PDFs and run the evaluation harness:
    ```bash
-   docker compose -f infra/docker-compose.prod.yml exec ai-service python scripts/ingest_all.py
+   docker compose -f infra/docker-compose.prod.yml exec -T ai-service python scripts/ingest_all.py
+   docker compose -f infra/docker-compose.prod.yml exec -T ai-service python scripts/run_eval.py
    ```
 
 ## Option B: Split Cloud Hosting (Free / Low-Cost Tier)

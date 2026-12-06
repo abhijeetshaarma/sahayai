@@ -25,3 +25,8 @@
 - [x] Fix strict upper-bound income extraction (`< 5 lakhs` -> `499999`) + humanize profile pills (`Income: < ₹5,00,000`)
 - [x] Add `V3__update_housing_rules.sql` (`residence_type` + `owns_pucca_house` -> `NEED_INFO` for unconfirmed PMAY-U/PMAY-G) + collapsible hero, interactive tabs, and clickable quick-reply card
 - [x] Re-run `mvn verify` (66 unit + 1 IT), `ruff` + `pytest` (15/15), `npm run lint && npm run build`, and live E2E verification
+
+## Post-Fix Regression Sweep, Eval & Deployment Prep (`chore/regression-eval-and-deploy-prep`)
+- [x] Harden `.env.example`, `infra/docker-compose.prod.yml`, `infra/deploy.sh`, and `docs/deployment.md`, and validate with `docker compose config -q`
+- [x] Execute fresh evaluation harness run (`ai-service/scripts/run_eval.py`) -> persisted in `eval_runs` (`15/15`: `1.0` recall, `1.0` eligibility, `1.0` language accuracy)
+- [x] Re-run full automated suites (`mvn verify`, `ruff`, `pytest`, `npm run lint && npm run build`) and live E2E regression sweep (`:3000`, `:8080`, `:8000`)

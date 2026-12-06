@@ -34,3 +34,11 @@
   - Answer omitted `(Docs: )` and `Grounded Official References`; `sources` filtered to `['pm-vidyalaxmi', 'ayushman-bharat-pmjay', 'pmay-urban']` (zero `NOT_ELIGIBLE` schemes)
 - `POST /api/chat` (Hindi & Odia) & `POST /retrieve`: zero `????` mojibake
 - `POST /api/admin/eval/run`: `{"total_questions": 15, "retrieval_top5_recall": 1.0, "eligibility_accuracy": 1.0, "language_detection_accuracy": 1.0}`
+
+## 6. Post-Fix Regression Sweep, Fresh Evaluation & Compose Validation (2026-12-06)
+- **Compose Config Validation:** `docker compose --env-file .env.example config -q` and `docker compose -f infra/docker-compose.prod.yml --env-file .env.example config -q` -> **exited 0**.
+- **Core Service:** `mvn verify` -> **BUILD SUCCESS** (`66` unit tests + `1` Testcontainers `CoreServiceIntegrationIT` passed).
+- **AI Service:** `ruff check .` -> **All checks passed!**; `pytest -v` (with `PSYCOPG_IMPL=python` and `C:\Program Files\PostgreSQL\18\bin` on Windows `PATH`) -> **15 passed in 25.55s**.
+- **Frontend:** `npm run lint` -> **No ESLint warnings or errors**; `npm run build` -> **Compiled successfully** (10 static routes).
+- **Fresh Evaluation Harness (`ai-service/scripts/run_eval.py`):** Persisted run `13532787-efaf-419b-bcfa-c8e27e00e610` in `eval_runs` (`total_questions: 15`, `retrieval_top5_recall: 1.0`, `eligibility_accuracy: 1.0`, `language_detection_accuracy: 1.0`).
+- **Live E2E Sweep (`:3000`, `:8080`, `:8000`):** Verified `/api/health`, `/health`, `/speech/capabilities`, `/`, `/schemes`, `/offices`, `/profile`, citizen registration, `36` seeded schemes, `15` Odisha offices, EN `< 5 lakhs` -> `499999.0` + `pmay-urban=NEED_INFO` + filtered citations + zero `(Docs: )`, HI/OR UTF-8 chat replies (zero `????`), checklist PDF download (`1159` bytes), feedback, reminder create/cancel, Meta/Twilio webhook GET+POST, and `GET /api/admin/eval-runs` (`5` recorded runs).
