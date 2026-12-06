@@ -1,8 +1,8 @@
 # SahayAI — Project Status
 
-**Last Updated:** 2026-12-04  
+**Last Updated:** 2026-12-06  
 **Repository:** `https://github.com/abhijeetshaarma/sahayai` (`abhijeetshaarma01@gmail.com`)  
-**Current Phase:** UX, UTF-8 & Eligibility Polish Complete — All Local Services Running
+**Current Phase:** Post-Fix Regression Sweep, Evaluation Harness & Production Deployment Prep Complete — All Local Services Running
 
 ## Running Localhost Services
 - **Frontend (Next.js 15 + PWA):** `http://localhost:3000` (`/`, `/schemes`, `/offices`, `/profile`, `/login`, `/register`, `/admin`)
@@ -10,6 +10,10 @@
 - **AI Service (FastAPI):** `http://localhost:8000` (`OpenAPI`: `http://localhost:8000/docs`)
 - **PostgreSQL 16 + pgvector:** `localhost:5433` (`sahayai-db`: `V1__init.sql` + `V2__offices_and_reminders.sql` + `V3__update_housing_rules.sql`, 36 schemes, 36 rules, 37 UTF-8 chunks, 15 Odisha offices)
 - **Redis 7:** `localhost:6380` (`sahayai-redis`)
+
+## Post-Fix Regression, Evaluation & Production Prep (`chore/regression-eval-and-deploy-prep`)
+1. **Production Deployment Hardening:** Completed environment wiring across `.env.example` (`CORS_ALLOWED_ORIGINS`, `DOMAIN`), `infra/docker-compose.prod.yml` (`core-service` Redis/admin/CORS/reminder env vars, `ai-service` `EMBEDDING_MODEL`/`SPEECH_*`, Redis `depends_on`, Python `urllib.request` healthcheck), `infra/deploy.sh` (`.env` guard, `compose config -q` validation, `/api/health` readiness loop, first-deploy ingestion hint), and `docs/deployment.md`; validated both `docker-compose.yml` and `infra/docker-compose.prod.yml` with `docker compose config -q`.
+2. **Regression Sweep & Fresh Eval Run:** Re-verified `core-service` (`mvn verify`: `66` unit + `1` Testcontainers IT), `ai-service` (`ruff check .` + `pytest -v` `15/15`), `frontend` (`npm run lint && npm run build`), ran `ai-service/scripts/run_eval.py` (`eval_runs` id `13532787-efaf-419b-bcfa-c8e27e00e610`: `15/15` across top-5 retrieval, eligibility accuracy, and language detection), and passed full live E2E verification across `:3000`, `:8080`, and `:8000`.
 
 ## Bugfix & UX Polish Summary (`fix/ux-utf8-eligibility-polish`)
 1. **Markdown Rendering:** Assistant responses render cleanly via `react-markdown` + `remark-gfm` (zero raw `**` symbols).
