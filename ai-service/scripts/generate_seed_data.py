@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 import fitz  # PyMuPDF
+from pan_india_catalog import PAN_INDIA_SCHEMES
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT / "data"
@@ -1128,8 +1129,20 @@ def build_scheme_pdf(scheme: dict, out_path: Path) -> None:
         f"{scheme['benefits']['en']}\n"
         f"Hindi Benefit Summary: {scheme['benefits']['hi']}\n"
         f"Odia Benefit Summary: {scheme['benefits']['or']}\n"
+        + "".join(f"{k.upper()} Name: {v}\n" for k, v in scheme["name"].items() if k not in ("en", "hi", "or", "ur", "ks", "sd"))
+        + "".join(f"{k.upper()} Benefit Summary: {v}\n" for k, v in scheme["benefits"].items() if k not in ("en", "hi", "or", "ur", "ks", "sd"))
     )
-    p1.insert_textbox(fitz.Rect(45, 45, 550, 790), text_p1, fontsize=10.5, fontname=font_name)
+    arabic_lines = (
+        "".join(f"{k.upper()} Name: {v}\n" for k, v in scheme["name"].items() if k in ("ur", "ks", "sd"))
+        + "".join(f"{k.upper()} Benefit Summary: {v}\n" for k, v in scheme["benefits"].items() if k in ("ur", "ks", "sd"))
+    )
+    p1.insert_textbox(fitz.Rect(45, 45, 550, 660 if arabic_lines else 790), text_p1, fontsize=10.5, fontname=font_name)
+    if arabic_lines:
+        tahoma = Path("C:/Windows/Fonts/tahoma.ttf")
+        arabic_font = "arabic" if tahoma.exists() else font_name
+        if tahoma.exists():
+            p1.insert_font(fontname="arabic", fontfile=str(tahoma))
+        p1.insert_textbox(fitz.Rect(45, 665, 550, 790), arabic_lines, fontsize=10.5, fontname=arabic_font)
 
     # Page 2: Eligibility Criteria & Required Documents
     p2 = doc.new_page(width=595, height=842)
@@ -1149,7 +1162,8 @@ def build_scheme_pdf(scheme: dict, out_path: Path) -> None:
         f"at their nearest Jan Seva Kendra / Mo Seba Kendra or official portal before submission.\n"
     )
     p2.insert_textbox(fitz.Rect(45, 45, 550, 790), text_p2, fontsize=10.5, fontname=font_name)
-    doc.save(out_path)
+    doc.subset_fonts()
+    doc.save(out_path, garbage=3, deflate=True)
     doc.close()
 
 
@@ -1184,7 +1198,8 @@ def main() -> None:
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
 
     # 1. Write schemes_seed.json (without internal 'details' field)
-    seed_payload = [{k: v for k, v in s.items() if k != "details"} for s in SCHEMES]
+    all_schemes = SCHEMES + PAN_INDIA_SCHEMES
+    seed_payload = [{k: v for k, v in s.items() if k != "details"} for s in all_schemes]
     (DATA_DIR / "schemes_seed.json").write_text(
         json.dumps(seed_payload, indent=2, ensure_ascii=False), encoding="utf-8"
     )
@@ -1193,19 +1208,19 @@ def main() -> None:
     lines = [
         "# Official Scheme Data Sources",
         "",
-        f"SahayAI curates **{len(SCHEMES)} real Central and Odisha State government welfare schemes** across farmers, students, women, senior citizens, health, housing, and small business.",
+        f"SahayAI curates **{len(all_schemes)} real Central, State, and Union Territory welfare schemes** across all 28 Indian States and 8 Union Territories.",
         "",
         "| # | Slug | Scheme Name | Category | Level | State | Official Source URL |",
         "|---|---|---|---|---|---|---|",
     ]
-    for i, s in enumerate(SCHEMES, start=1):
+    for i, s in enumerate(all_schemes, start=1):
         lines.append(
             f"| {i} | `{s['slug']}` | {s['name']['en']} | {s['category']} | {s['level']} | {s['state'] or 'All India'} | {s['source_url']} |"
         )
     (DOCS_DIR / "data-sources.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     # 3. Generate PDFs
-    for s in SCHEMES:
+    for s in all_schemes:
         build_scheme_pdf(s, RAW_PDFS_DIR / f"{s['slug']}.pdf")
     build_scanned_ocr_sample(RAW_PDFS_DIR / "pm-kisan-scanned-sample.pdf")
 
@@ -1345,12 +1360,102 @@ def main() -> None:
             "expected_page": 1,
             "profile": {"disability": True, "annual_income": 200000},
             "expected_status": "ELIGIBLE"
+        },
+        {
+            "id": "q16",
+            "query": "What monthly assistance does Majhi Ladki Bahin Yojana provide to women in Maharashtra?",
+            "lang": "en",
+            "expected_slug": "ladki-bahin-maharashtra",
+            "expected_page": 1,
+            "profile": {"state": "Maharashtra", "gender": "female", "age": 32, "annual_income": 180000},
+            "expected_status": "ELIGIBLE"
+        },
+        {
+            "id": "q17",
+            "query": "தமிழ்நாட்டில் கலைஞர் மகளிர் உரிமைத் தொகை திட்டத்தில் மாதம் எவ்வளவு கிடைக்கும்?",
+            "lang": "ta",
+            "expected_slug": "kalaignar-magalir-urimai-tn",
+            "expected_page": 1,
+            "profile": {"state": "Tamil Nadu", "gender": "female", "age": 35, "annual_income": 150000},
+            "expected_status": "ELIGIBLE"
+        },
+        {
+            "id": "q18",
+            "query": "తెలంగాణలో రైతు భరోసా పథకం కింద ఎకరాకు ఎంత సాయం లభిస్తుంది?",
+            "lang": "te",
+            "expected_slug": "rythu-bharosa-telangana",
+            "expected_page": 1,
+            "profile": {"state": "Telangana", "occupation": "farmer", "land_acres": 2},
+            "expected_status": "ELIGIBLE"
+        },
+        {
+            "id": "q19",
+            "query": "পশ্চিমবঙ্গের লক্ষ্মীর ভাণ্ডার প্রকল্পে মহিলারা মাসে কত টাকা ভাতা পান?",
+            "lang": "bn",
+            "expected_slug": "lakshmir-bhandar-wb",
+            "expected_page": 1,
+            "profile": {"state": "West Bengal", "gender": "female", "age": 38},
+            "expected_status": "ELIGIBLE"
+        },
+        {
+            "id": "q20",
+            "query": "महाराष्ट्रातील शेतकऱ्यांसाठी नमो शेतकरी महासन्मान निधी योजनेचे फायदे काय आहेत?",
+            "lang": "mr",
+            "expected_slug": "mjp-shetkari-maharashtra",
+            "expected_page": 1,
+            "profile": {"state": "Maharashtra", "occupation": "farmer", "land_acres": 2},
+            "expected_status": "ELIGIBLE"
+        },
+        {
+            "id": "q21",
+            "query": "ગુજરાતમાં નમો લક્ષ્મી યોજના હેઠળ વિદ્યાર્થિનીઓને કેટલી સહાય મળે છે?",
+            "lang": "gu",
+            "expected_slug": "namo-lakshmi-gujarat",
+            "expected_page": 1,
+            "profile": {"state": "Gujarat", "occupation": "student", "gender": "female", "annual_income": 250000},
+            "expected_status": "ELIGIBLE"
+        },
+        {
+            "id": "q22",
+            "query": "ಕರ್ನಾಟಕದ ಗೃಹ ಲಕ್ಷ್ಮಿ ಯೋಜನೆಯಡಿ ಮಹಿಳೆಯರಿಗೆ ತಿಂಗಳಿಗೆ ಎಷ್ಟು ನೆರವು ಸಿಗುತ್ತದೆ?",
+            "lang": "kn",
+            "expected_slug": "gruha-lakshmi-karnataka",
+            "expected_page": 1,
+            "profile": {"state": "Karnataka", "gender": "female", "annual_income": 200000},
+            "expected_status": "ELIGIBLE"
+        },
+        {
+            "id": "q23",
+            "query": "കേരളത്തിലെ കാരുണ്യ ആരോഗ്യ സുരക്ഷാ പദ്ധതിയിൽ എത്ര ലക്ഷം രൂപയുടെ ചികിത്സ ലഭിക്കും?",
+            "lang": "ml",
+            "expected_slug": "karunya-arogya-kerala",
+            "expected_page": 1,
+            "profile": {"state": "Kerala", "annual_income": 200000},
+            "expected_status": "ELIGIBLE"
+        },
+        {
+            "id": "q24",
+            "query": "ਪੰਜਾਬ ਦੀ ਆਸ਼ੀਰਵਾਦ ਸ਼ਗੁਨ ਸਕੀਮ ਤਹਿਤ ਕਿੰਨੀ ਸਹਾਇਤਾ ਮਿਲਦੀ ਹੈ?",
+            "lang": "pa",
+            "expected_slug": "ashirwad-shagun-punjab",
+            "expected_page": 1,
+            "profile": {"state": "Punjab", "gender": "female", "age": 22, "annual_income": 90000},
+            "expected_status": "ELIGIBLE"
+        },
+        {
+            "id": "q25",
+            "query": "What rooftop solar subsidy does PM Surya Ghar Muft Bijli Yojana offer across India?",
+            "lang": "en",
+            "expected_slug": "pm-surya-ghar",
+            "expected_page": 1,
+            "profile": {"age": 34, "annual_income": 600000},
+            "expected_status": "ELIGIBLE"
         }
     ]
     (DATA_DIR / "eval_questions.json").write_text(
         json.dumps(eval_questions, indent=2, ensure_ascii=False), encoding="utf-8"
     )
-    print(f"Generated {len(SCHEMES)} schemes, {len(SCHEMES) + 1} PDFs, and {len(eval_questions)} eval questions.")
+    print(f"Generated {len(all_schemes)} schemes, {len(all_schemes) + 1} PDFs, and {len(eval_questions)} eval questions.")
 
 
 if __name__ == "__main__":

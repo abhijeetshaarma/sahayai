@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { SchemeItem, apiFetch, checklistPdfUrl } from "@/lib/api";
+import { INDIA_STATES_AND_UTS } from "@/lib/states";
 import { NearestOfficeDrawer } from "@/components/NearestOfficeDrawer";
 import { Bell, ExternalLink, FileDown, MapPin } from "lucide-react";
 
@@ -119,8 +120,12 @@ export default function SchemesPage() {
             }}
             className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium"
           >
-            <option value="">All States</option>
-            <option value="Odisha">Odisha</option>
+            <option value="">All States & UTs</option>
+            {INDIA_STATES_AND_UTS.map((st) => (
+              <option key={st} value={st}>
+                {st}
+              </option>
+            ))}
           </select>
         </div>
       </div>

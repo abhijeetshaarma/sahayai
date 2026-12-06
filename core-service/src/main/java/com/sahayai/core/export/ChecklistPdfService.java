@@ -51,13 +51,13 @@ public class ChecklistPdfService {
             doc.add(title);
 
             for (Scheme s : schemes) {
-                String enName = s.getName().getOrDefault("en", s.getSlug());
+                String enName = firstNonEmpty(s.getName(), s.getSlug());
                 Paragraph h = new Paragraph(enName + " (" + s.getLevel() + (s.getState() != null ? " - " + s.getState() : "") + ")", headingFont);
                 h.setSpacingBefore(8);
                 h.setSpacingAfter(4);
                 doc.add(h);
 
-                String benefitEn = s.getBenefits().getOrDefault("en", "");
+                String benefitEn = firstNonEmpty(s.getBenefits(), "");
                 if (!benefitEn.isBlank()) {
                     doc.add(new Paragraph("Benefits: " + benefitEn, bodyFont));
                 }
@@ -85,5 +85,19 @@ public class ChecklistPdfService {
         } catch (Exception ex) {
             throw new IllegalStateException("Failed to generate checklist PDF", ex);
         }
+    }
+
+    private static String firstNonEmpty(java.util.Map<String, String> map, String fallback) {
+        if (map == null || map.isEmpty()) {
+            return fallback;
+        }
+        String en = map.get("en");
+        if (en != null && !en.isBlank()) {
+            return en;
+        }
+        return map.values().stream()
+                .filter(v -> v != null && !v.isBlank())
+                .findFirst()
+                .orElse(fallback);
     }
 }

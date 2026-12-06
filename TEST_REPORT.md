@@ -64,3 +64,11 @@
 - **AI Service (`ruff check .` & `pytest -v`):** **All checks passed!**; **19 passed in 11.47s**.
 - **Frontend (`npm run lint && npm run build`):** Zero ESLint warnings/errors; production build succeeded across 10 static routes.
 - **Live Stack & E2E Verification (`:3000`, `:8080`, `:8000`):** Verified security headers (`nosniff`, `DENY`), internal `401`, citizen `403`, rate-limit headers (`X-RateLimit-Limit`), spoofed `.pdf` `400`, Redis cache (`chat cold=8318ms` -> `warm=596ms`, `eval warm=17ms`), EN/HI/OR multi-turn extraction & UTF-8 integrity, `36` schemes, `15` offices, PDF export (`1159` bytes), feedback, reminders, and webhooks.
+
+## 10. Pan-India (77 Schemes / 36 States+UTs) & 22 Scheduled Languages Verification (2026-12-06)
+- **Core Service (`mvn verify`):** `70` unit tests (`LanguageAndStateRegistryTest` +2) + `1` Testcontainers `CoreServiceIntegrationIT` (`77` schemes, `23` languages, `36` States+UTs, Maharashtra/Odisha state isolation, Tamil registration) -> **BUILD SUCCESS** (`01:03 min`).
+- **AI Service (`ruff check .` & `pytest -v`):** **All checks passed!**; **22 passed in 11.11s** (all Indian Unicode blocks, shared Devanagari/Bengali/Arabic fallbacks, Marathi lexical check, Pan-India state & Marathi/Telugu/Indic extraction).
+- **Frontend (`npm run lint && npm run build`):** Zero ESLint warnings/errors; compiled all 10 static routes cleanly with searchable 22-language selector and 36-jurisdiction State/UT filters.
+- **Full Pan-India Ingestion (`scripts/ingest_all.py`):** Ingested all **78 subsetted PDFs** (`9.4 MB` total via `doc.subset_fonts()`, `77` Central/State/UT schemes + OCR sample) into `pgvector` (`document_chunks = 78`, zero errors).
+- **25-Question Evaluation Harness (`run_eval.py`):** Run `0de79ca1-9275-430b-b410-57576c0e5a17` persisted in `eval_runs` with **25/25 (`1.0` top-5 retrieval recall, `1.0` eligibility accuracy, `1.0` language detection accuracy across `en`, `hi`, `or`, `ta`, `te`, `bn`, `mr`, `gu`, `kn`, `ml`, `pa`)**.
+- **Live Pan-India E2E Sweep (`:3000`, `:8080`, `:8000`):** Verified `77` schemes, `78` chunks, `35` Pan-India offices, `23` languages, `36` States+UTs, all 6 SSR routes (`200`), live journeys in Tamil (`Tamil Nadu`), Marathi (`Maharashtra`), Bengali (`West Bengal`), Telugu (`Telangana`), Hindi, Odia, and English, plus PDF download, feedback, reminders, and webhooks.

@@ -130,3 +130,28 @@ def test_contextual_followup_resolves_bare_multilingual_answers(monkeypatch):
     assert resp["lang"] == "or"
     assert resp["extracted_profile"]["owns_pucca_house"] is False
     assert resp["merged_profile"]["district"] == "Cuttack"
+
+
+def test_pan_india_state_extraction_and_regional_mock_answers():
+    assert heuristic_extract_profile("I am a woman from Mumbai")["state"] == "Maharashtra"
+    assert heuristic_extract_profile("தமிழ்நாட்டில் பெண்")["state"] == "Tamil Nadu"
+    assert heuristic_extract_profile("ಕರ್ನಾಟಕದ ರೈತ")["state"] == "Karnataka"
+    assert heuristic_extract_profile("પાંચ એકર જમીન ગુજરાત")["state"] == "Gujarat"
+    assert heuristic_extract_profile("New Delhi senior citizen")["state"] == "Delhi"
+    assert heuristic_extract_profile("Leh farmer Ladakh")["state"] == "Ladakh"
+    mr_facts = heuristic_extract_profile("महाराष्ट्रातील महिला, वय 32, वार्षिक उत्पन्न 1.8 लाख")
+    assert mr_facts["state"] == "Maharashtra" and mr_facts["age"] == 32 and mr_facts["annual_income"] == 180000
+    te_facts = heuristic_extract_profile("తెలంగాణలో రైతు, 2 ఎకరాల భూమి")
+    assert te_facts["state"] == "Telangana" and te_facts["occupation"] == "farmer" and te_facts["land_acres"] == 2.0
+
+    provider = MockProvider()
+    for code in ("ta", "te", "bn", "mr", "gu", "kn", "ml", "pa", "ur", "sat"):
+        out = provider.generate_answer(
+            message="scheme check",
+            lang=code,
+            profile={"state": "Maharashtra"},
+            eligibility=[],
+            next_question={"field": "occupation", "schemesUnlocked": 4},
+            chunks=[],
+        )
+        assert out and "????" not in out

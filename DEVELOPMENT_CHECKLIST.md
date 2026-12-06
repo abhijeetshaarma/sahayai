@@ -45,3 +45,11 @@
 ## Final End-to-End Audit & Docs Sync (`chore/final-audit-and-docs-sync`)
 - [x] Sync `docs/architecture.md`, `docs/setup.md`, `docs/api.md`, `docs/troubleshooting.md`, and `README.md` with 13 profile fields, `V1`–`V3` Flyway migrations, Redis versioned caching, security hardening, and Windows `libpq.dll` guidance
 - [x] Complete final clean runs of `mvn verify` (`68` unit + `1` IT), `ruff` + `pytest` (`19/19`), `npm run lint && npm run build`, and live E2E smoke check across `:3000`, `:8080`, and `:8000` (left running)
+
+## Pan-India Schemes (All 28 States + 8 UTs) & All 22 Eighth Schedule Languages (`feat/pan-india-22-languages`)
+- [x] Add Flyway `V4__22_languages_and_pan_india.sql` (`supported_languages` table with `en` + all 22 Eighth Schedule languages, plus Pan-India state/office indexes)
+- [x] Build canonical registries (`LanguageRegistry`, `IndiaStateRegistry`, `ReferenceDataController` `/api/languages` & `/api/states` in `core-service`; `app/core/languages.py` & `/languages` in `ai-service`), state normalization (`Orissa` -> `Odisha`, `NCT of Delhi` -> `Delhi`), and 23-language validation (`AuthDtos`, `ChatService`, `SpeechProvider`)
+- [x] Expand `language.py` Unicode block detection across all Indian scripts (Devanagari + Marathi lexical disambiguation, Bengali/Assamese, Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada, Malayalam, Ol Chiki, Meitei Mayek, Perso-Arabic) and `provider.py` multi-script numeral normalization, 28 States + 8 UTs extraction, and localized answers/questions
+- [x] Expand seed data to **77 curated Central, State & UT schemes** (covering all 28 States + 8 UTs), **78 ingested PDFs** (`0` errors, Urdu/Tahoma font rendering + `\x00` strip), **35 Pan-India offices**, and **25 evaluation questions**
+- [x] Upgrade `frontend` (`Navbar` searchable 22-language selector, `register` 23-language dropdown, `/schemes` & `/offices` & `/profile` 28-State + 8-UT filters, regional BCP-47 Web Speech API fallback)
+- [x] Verify `mvn verify` (`70` unit + `1` IT), `ruff` + `pytest` (`22/22`), `npm run lint && npm run build`, `run_eval.py` (`25/25`: `1.0` across all metrics), and live E2E checks across EN/HI/OR/TA/MR/BN/TE

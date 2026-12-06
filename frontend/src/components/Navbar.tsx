@@ -1,15 +1,32 @@
 "use client";
 
+import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { LANG_LABELS, Lang, UI_TEXT } from "@/lib/i18n";
-import { Globe, LogOut, ShieldCheck } from "lucide-react";
+import { getUiText } from "@/lib/i18n";
+import { ALL_LANGUAGES, getLanguageMeta } from "@/lib/languages";
+import { ChevronDown, Globe, LogOut, ShieldCheck } from "lucide-react";
 
 export function Navbar() {
   const { user, lang, setLang, logout } = useAuth();
   const pathname = usePathname();
-  const t = UI_TEXT[lang];
+  const t = getUiText(lang);
+  const activeLangMeta = getLanguageMeta(lang);
+
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const [langQuery, setLangQuery] = useState("");
+
+  const filteredLanguages = ALL_LANGUAGES.filter((item) => {
+    const q = langQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      item.englishName.toLowerCase().includes(q) ||
+      item.nativeName.toLowerCase().includes(q) ||
+      item.code.toLowerCase().includes(q) ||
+      item.script.toLowerCase().includes(q)
+    );
+  });
 
   const navLinks = [
     { href: "/", label: t.navChat },
@@ -62,24 +79,91 @@ export function Navbar() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1">
-            <Globe className="h-3.5 w-3.5 text-slate-500" />
-            {(["en", "hi", "or"] as Lang[]).map((code) => (
-              <button
-                key={code}
-                type="button"
-                onClick={() => setLang(code)}
-                className={`rounded px-2 py-0.5 text-xs font-medium transition ${
-                  lang === code
-                    ? "bg-emerald-600 text-white"
-                    : "text-slate-600 hover:bg-slate-200"
-                }`}
-              >
-                {LANG_LABELS[code]}
-              </button>
-            ))}
+        <div className="relative flex items-center gap-2">
+          <div className="hidden items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-1.5 py-1 md:flex">
+            {(["en", "hi", "or"] as const).map((code) => {
+              const m = getLanguageMeta(code);
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setLang(code)}
+                  className={`rounded px-2 py-0.5 text-xs font-medium transition ${
+                    lang === code
+                      ? "bg-emerald-600 text-white"
+                      : "text-slate-600 hover:bg-slate-200"
+                  }`}
+                >
+                  {m.nativeName}
+                </button>
+              );
+            })}
           </div>
+
+          <button
+            type="button"
+            onClick={() => setLangMenuOpen((o) => !o)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            title="Select from English + all 22 Eighth Schedule Indian languages"
+          >
+            <Globe className="h-3.5 w-3.5 text-emerald-600" />
+            <span>{activeLangMeta.nativeName}</span>
+            <span className="hidden text-[10px] text-slate-400 sm:inline">(22+)</span>
+            <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+          </button>
+
+          {langMenuOpen && (
+            <div className="absolute right-0 top-11 z-50 w-72 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
+              <div className="mb-2 flex items-center justify-between text-[11px] font-semibold text-slate-500">
+                <span>English + 22 Scheduled Languages</span>
+                <button
+                  type="button"
+                  onClick={() => setLangMenuOpen(false)}
+                  className="text-slate-400 hover:text-slate-700"
+                >
+                  ✕
+                </button>
+              </div>
+              <input
+                type="text"
+                value={langQuery}
+                onChange={(e) => setLangQuery(e.target.value)}
+                placeholder="Search language or script..."
+                className="mb-2 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500"
+              />
+              <div className="max-h-64 space-y-1 overflow-y-auto pr-1">
+                {filteredLanguages.map((item) => (
+                  <button
+                    key={item.code}
+                    type="button"
+                    onClick={() => {
+                      setLang(item.code);
+                      setLangMenuOpen(false);
+                      setLangQuery("");
+                    }}
+                    className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition ${
+                      lang === item.code
+                        ? "bg-emerald-50 font-semibold text-emerald-800"
+                        : "text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    <span>
+                      {item.nativeName}{" "}
+                      <span className="text-slate-500">({item.englishName})</span>
+                    </span>
+                    <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">
+                      {item.code}
+                    </span>
+                  </button>
+                ))}
+                {filteredLanguages.length === 0 && (
+                  <div className="py-3 text-center text-xs text-slate-400">
+                    No matching language
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
 
           {user ? (
             <button

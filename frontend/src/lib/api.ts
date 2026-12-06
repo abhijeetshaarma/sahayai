@@ -4,7 +4,7 @@ export interface UserSummary {
   id: string;
   email: string;
   role: "CITIZEN" | "ADMIN";
-  preferredLang: "en" | "hi" | "or";
+  preferredLang: string;
 }
 
 export interface AuthResponse {

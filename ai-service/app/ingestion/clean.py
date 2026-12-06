@@ -13,7 +13,7 @@ def clean_pages(raw_pages: list[tuple[int, str]]) -> list[tuple[int, str]]:
     split_pages: list[tuple[int, list[str]]] = []
 
     for page_num, text in raw_pages:
-        normalized = unicodedata.normalize("NFC", text)
+        normalized = unicodedata.normalize("NFC", text.replace("\x00", ""))
         # Replace PDF font non-breaking spaces / Unicode hyphens with clean ASCII equivalents
         normalized = normalized.replace("\u00a0", " ").replace("\u2010", "-").replace("\u2011", "-")
         lines = [ln.strip() for ln in normalized.splitlines() if ln.strip()]

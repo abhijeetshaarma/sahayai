@@ -193,5 +193,137 @@
       "annual_income": 200000
     },
     "expected_status": "ELIGIBLE"
+  },
+  {
+    "id": "q16",
+    "query": "What monthly assistance does Majhi Ladki Bahin Yojana provide to women in Maharashtra?",
+    "lang": "en",
+    "expected_slug": "ladki-bahin-maharashtra",
+    "expected_page": 1,
+    "profile": {
+      "state": "Maharashtra",
+      "gender": "female",
+      "age": 32,
+      "annual_income": 180000
+    },
+    "expected_status": "ELIGIBLE"
+  },
+  {
+    "id": "q17",
+    "query": "தமிழ்நாட்டில் கலைஞர் மகளிர் உரிமைத் தொகை திட்டத்தில் மாதம் எவ்வளவு கிடைக்கும்?",
+    "lang": "ta",
+    "expected_slug": "kalaignar-magalir-urimai-tn",
+    "expected_page": 1,
+    "profile": {
+      "state": "Tamil Nadu",
+      "gender": "female",
+      "age": 35,
+      "annual_income": 150000
+    },
+    "expected_status": "ELIGIBLE"
+  },
+  {
+    "id": "q18",
+    "query": "తెలంగాణలో రైతు భరోసా పథకం కింద ఎకరాకు ఎంత సాయం లభిస్తుంది?",
+    "lang": "te",
+    "expected_slug": "rythu-bharosa-telangana",
+    "expected_page": 1,
+    "profile": {
+      "state": "Telangana",
+      "occupation": "farmer",
+      "land_acres": 2
+    },
+    "expected_status": "ELIGIBLE"
+  },
+  {
+    "id": "q19",
+    "query": "পশ্চিমবঙ্গের লক্ষ্মীর ভাণ্ডার প্রকল্পে মহিলারা মাসে কত টাকা ভাতা পান?",
+    "lang": "bn",
+    "expected_slug": "lakshmir-bhandar-wb",
+    "expected_page": 1,
+    "profile": {
+      "state": "West Bengal",
+      "gender": "female",
+      "age": 38
+    },
+    "expected_status": "ELIGIBLE"
+  },
+  {
+    "id": "q20",
+    "query": "महाराष्ट्रातील शेतकऱ्यांसाठी नमो शेतकरी महासन्मान निधी योजनेचे फायदे काय आहेत?",
+    "lang": "mr",
+    "expected_slug": "mjp-shetkari-maharashtra",
+    "expected_page": 1,
+    "profile": {
+      "state": "Maharashtra",
+      "occupation": "farmer",
+      "land_acres": 2
+    },
+    "expected_status": "ELIGIBLE"
+  },
+  {
+    "id": "q21",
+    "query": "ગુજરાતમાં નમો લક્ષ્મી યોજના હેઠળ વિદ્યાર્થિનીઓને કેટલી સહાય મળે છે?",
+    "lang": "gu",
+    "expected_slug": "namo-lakshmi-gujarat",
+    "expected_page": 1,
+    "profile": {
+      "state": "Gujarat",
+      "occupation": "student",
+      "gender": "female",
+      "annual_income": 250000
+    },
+    "expected_status": "ELIGIBLE"
+  },
+  {
+    "id": "q22",
+    "query": "ಕರ್ನಾಟಕದ ಗೃಹ ಲಕ್ಷ್ಮಿ ಯೋಜನೆಯಡಿ ಮಹಿಳೆಯರಿಗೆ ತಿಂಗಳಿಗೆ ಎಷ್ಟು ನೆರವು ಸಿಗುತ್ತದೆ?",
+    "lang": "kn",
+    "expected_slug": "gruha-lakshmi-karnataka",
+    "expected_page": 1,
+    "profile": {
+      "state": "Karnataka",
+      "gender": "female",
+      "annual_income": 200000
+    },
+    "expected_status": "ELIGIBLE"
+  },
+  {
+    "id": "q23",
+    "query": "കേരളത്തിലെ കാരുണ്യ ആരോഗ്യ സുരക്ഷാ പദ്ധതിയിൽ എത്ര ലക്ഷം രൂപയുടെ ചികിത്സ ലഭിക്കും?",
+    "lang": "ml",
+    "expected_slug": "karunya-arogya-kerala",
+    "expected_page": 1,
+    "profile": {
+      "state": "Kerala",
+      "annual_income": 200000
+    },
+    "expected_status": "ELIGIBLE"
+  },
+  {
+    "id": "q24",
+    "query": "ਪੰਜਾਬ ਦੀ ਆਸ਼ੀਰਵਾਦ ਸ਼ਗੁਨ ਸਕੀਮ ਤਹਿਤ ਕਿੰਨੀ ਸਹਾਇਤਾ ਮਿਲਦੀ ਹੈ?",
+    "lang": "pa",
+    "expected_slug": "ashirwad-shagun-punjab",
+    "expected_page": 1,
+    "profile": {
+      "state": "Punjab",
+      "gender": "female",
+      "age": 22,
+      "annual_income": 90000
+    },
+    "expected_status": "ELIGIBLE"
+  },
+  {
+    "id": "q25",
+    "query": "What rooftop solar subsidy does PM Surya Ghar Muft Bijli Yojana offer across India?",
+    "lang": "en",
+    "expected_slug": "pm-surya-ghar",
+    "expected_page": 1,
+    "profile": {
+      "age": 34,
+      "annual_income": 600000
+    },
+    "expected_status": "ELIGIBLE"
   }
 ]

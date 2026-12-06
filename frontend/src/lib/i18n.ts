@@ -1,15 +1,15 @@
-export type Lang = "en" | "hi" | "or";
+export type Lang = string;
 
-export const LANG_LABELS: Record<Lang, string> = {
+export const LANG_LABELS: Record<string, string> = {
   en: "English",
   hi: "हिन्दी",
   or: "ଓଡ଼ିଆ",
 };
 
-export const UI_TEXT: Record<Lang, Record<string, string>> = {
+export const UI_TEXT: Record<string, Record<string, string>> = {
   en: {
     brand: "SahayAI",
-    tagline: "Multilingual Government Scheme Finder",
+    tagline: "Pan-India 22-Language Scheme Finder",
     navChat: "Assistant",
     navSchemes: "Schemes",
     navOffices: "Offices",
@@ -17,9 +17,9 @@ export const UI_TEXT: Record<Lang, Record<string, string>> = {
     navAdmin: "Admin",
     navLogin: "Sign In",
     navLogout: "Sign Out",
-    heroTitle: "Discover Government Schemes You Qualify For",
-    heroSub: "Type or speak in English, Hindi, or Odia. Eligibility is verified deterministically—never guessed by AI.",
-    chatPlaceholder: "Ask in English, Hindi, or Odia (e.g., I am a farmer in Odisha with 2 acres...)",
+    heroTitle: "Discover Central, State & UT Welfare Schemes Across India",
+    heroSub: "Type or speak in English or any of India's 22 Eighth Schedule languages. Eligibility is verified deterministically—never guessed by AI.",
+    chatPlaceholder: "Ask in any Indian language (e.g., I am a farmer in Maharashtra / ଓଡ଼ିଶା / தமிழ்நாடு...)",
     send: "Send",
     voiceStart: "Speak",
     voiceStop: "Listening...",
@@ -31,7 +31,7 @@ export const UI_TEXT: Record<Lang, Record<string, string>> = {
     helpfulNo: "Not Helpful",
     citations: "Official Sources",
     signInPrompt: "Sign in to chat and save your profile eligibility",
-    activeConsultation: "Active Consultation · Deterministic Rule Engine + Multilingual RAG",
+    activeConsultation: "Active Consultation · Deterministic Rule Engine + Pan-India RAG",
     newChat: "New Chat",
     citizenProfile: "Citizen Profile:",
     missingPrefix: "Missing",
@@ -40,13 +40,14 @@ export const UI_TEXT: Record<Lang, Record<string, string>> = {
     remindBtn: "Remind",
     pdfBtn: "PDF",
     listenBtn: "Listen",
-    sample1: "I am a farmer in Odisha with 2 acres and Rs 1.2 lakh income.",
+    sample1: "I am a woman aged 32 in Maharashtra with Rs 1.8 lakh income.",
     sample2: "मैं अनुसूचित जाति का छात्र हूँ, आय 1.5 लाख रुपये है।",
     sample3: "ମୁଁ ଓଡ଼ିଶାର ଜଣେ ମହିଳା, ମୋ ବୟସ ୩୦ ବର୍ଷ, ବାର୍ଷିକ ଆୟ ୧.୫ ଲକ୍ଷ।",
+    sample4: "தமிழ்நாட்டில் கலைஞர் மகளிர் உரிமைத் தொகை திட்டத்தில் மாதம் எவ்வளவு கிடைக்கும்?",
   },
   hi: {
     brand: "सहायAI",
-    tagline: "बहुभाषी सरकारी योजना सहायक",
+    tagline: "अखिल भारतीय 22-भाषा योजना सहायक",
     navChat: "सहायक",
     navSchemes: "योजनाएं",
     navOffices: "कार्यालय",
@@ -54,9 +55,9 @@ export const UI_TEXT: Record<Lang, Record<string, string>> = {
     navAdmin: "एडमिन",
     navLogin: "लॉग इन",
     navLogout: "लॉग आउट",
-    heroTitle: "अपने लिए पात्र सरकारी योजनाएं खोजें",
-    heroSub: "अंग्रेजी, हिंदी या उड़िया में पूछें। पात्रता की जांच सटीक नियम इंजन द्वारा की जाती है।",
-    chatPlaceholder: "हिंदी, अंग्रेजी या उड़िया में पूछें (जैसे: मैं 2 एकड़ जमीन वाला किसान हूँ...)",
+    heroTitle: "भारत भर की केंद्र, राज्य व केंद्र शासित प्रदेश योजनाएं खोजें",
+    heroSub: "अंग्रेजी या भारत की सभी 22 अनुसूचित भाषाओं में पूछें। पात्रता की जांच सटीक नियम इंजन द्वारा की जाती है।",
+    chatPlaceholder: "हिंदी या किसी भी भारतीय भाषा में पूछें (जैसे: मैं उत्तर प्रदेश / ओडिशा का किसान हूँ...)",
     send: "भेजें",
     voiceStart: "बोलें",
     voiceStop: "सुन रहा है...",
@@ -77,13 +78,14 @@ export const UI_TEXT: Record<Lang, Record<string, string>> = {
     remindBtn: "रिमाइंडर",
     pdfBtn: "PDF",
     listenBtn: "सुनें",
-    sample1: "I am a farmer in Odisha with 2 acres and Rs 1.2 lakh income.",
+    sample1: "I am a woman aged 32 in Maharashtra with Rs 1.8 lakh income.",
     sample2: "मैं अनुसूचित जाति का छात्र हूँ, आय 1.5 लाख रुपये है।",
     sample3: "ମୁଁ ଓଡ଼ିଶାର ଜଣେ ମହିଳା, ମୋ ବୟସ ୩୦ ବର୍ଷ, ବାର୍ଷିକ ଆୟ ୧.୫ ଲକ୍ଷ।",
+    sample4: "தமிழ்நாட்டில் கலைஞர் மகளிர் உரிமைத் தொகை திட்டத்தில் மாதம் எவ்வளவு கிடைக்கும்?",
   },
   or: {
     brand: "ସହାୟAI",
-    tagline: "ବହୁଭାଷୀ ସରକାରୀ ଯୋଜନା ସହାୟକ",
+    tagline: "ସର୍ବଭାରତୀୟ ୨୨-ଭାଷୀ ଯୋଜନା ସହାୟକ",
     navChat: "ସହାୟକ",
     navSchemes: "ଯୋଜନା",
     navOffices: "କାର୍ଯ୍ୟାଳୟ",
@@ -91,9 +93,9 @@ export const UI_TEXT: Record<Lang, Record<string, string>> = {
     navAdmin: "ଆଡମିନ୍",
     navLogin: "ଲଗଇନ୍",
     navLogout: "ଲଗଆଉଟ୍",
-    heroTitle: "ଆପଣଙ୍କ ପାଇଁ ଯୋଗ୍ୟ ସରକାରୀ ଯୋଜନା ଖୋଜନ୍ତୁ",
-    heroSub: "ଇଂରାଜୀ, ହିନ୍ଦୀ କିମ୍ବା ଓଡ଼ିଆରେ ପଚାରନ୍ତୁ। ଯୋଗ୍ୟତା ସଠିକ୍ ନିୟମ ଇଞ୍ଜିନ୍ ଦ୍ୱାରା ନିର୍ଣ୍ଣୟ ହୁଏ।",
-    chatPlaceholder: "ଓଡ଼ିଆ, ହିନ୍ଦୀ କିମ୍ବା ଇଂରାଜୀରେ ଲେଖନ୍ତୁ...",
+    heroTitle: "ଭାରତର ସମସ୍ତ କେନ୍ଦ୍ର ଓ ରାଜ୍ୟ ସରକାରୀ ଯୋଜନା ଖୋଜନ୍ତୁ",
+    heroSub: "ଇଂରାଜୀ କିମ୍ବା ଭାରତର ୨୨ଟି ସ୍ୱୀକୃତ ଭାଷାରେ ପଚାରନ୍ତୁ। ଯୋଗ୍ୟତା ସଠିକ୍ ନିୟମ ଇଞ୍ଜିନ୍ ଦ୍ୱାରା ନିର୍ଣ୍ଣୟ ହୁଏ।",
+    chatPlaceholder: "ଓଡ଼ିଆ କିମ୍ବା ଅନ୍ୟ ଭାରତୀୟ ଭାଷାରେ ଲେଖନ୍ତୁ...",
     send: "ପଠାନ୍ତୁ",
     voiceStart: "କହନ୍ତୁ",
     voiceStop: "ଶୁଣୁଛି...",
@@ -114,16 +116,21 @@ export const UI_TEXT: Record<Lang, Record<string, string>> = {
     remindBtn: "ସ୍ମାରକ",
     pdfBtn: "PDF",
     listenBtn: "ଶୁଣନ୍ତୁ",
-    sample1: "I am a farmer in Odisha with 2 acres and Rs 1.2 lakh income.",
+    sample1: "I am a woman aged 32 in Maharashtra with Rs 1.8 lakh income.",
     sample2: "मैं अनुसूचित जाति का छात्र हूँ, आय 1.5 लाख रुपये है।",
     sample3: "ମୁଁ ଓଡ଼ିଶାର ଜଣେ ମହିଳା, ମୋ ବୟସ ୩୦ ବର୍ଷ, ବାର୍ଷିକ ଆୟ ୧.୫ ଲକ୍ଷ।",
+    sample4: "தமிழ்நாட்டில் கலைஞர் மகளிர் உரிமைத் தொகை திட்டத்தில் மாதம் எவ்வளவு கிடைக்கும்?",
   },
 };
 
-export const FIELD_QUESTION_PROMPTS: Record<Lang, Record<string, string>> = {
+export function getUiText(lang: string): Record<string, string> {
+  return UI_TEXT[lang] || UI_TEXT.en;
+}
+
+export const FIELD_QUESTION_PROMPTS: Record<string, Record<string, string>> = {
   en: {
     occupation: "What is your primary occupation?",
-    state: "Which state do you live in?",
+    state: "Which Indian state or union territory do you live in?",
     age: "What is your age?",
     annual_income: "What is your annual household income?",
     gender: "What is your gender?",
@@ -138,7 +145,7 @@ export const FIELD_QUESTION_PROMPTS: Record<Lang, Record<string, string>> = {
   },
   hi: {
     occupation: "आपका मुख्य व्यवसाय क्या है?",
-    state: "आप किस राज्य में रहते हैं?",
+    state: "आप किस राज्य या केंद्र शासित प्रदेश में रहते हैं?",
     age: "आपकी आयु कितनी है?",
     annual_income: "आपके परिवार की वार्षिक आय कितनी है?",
     gender: "आपका लिंग क्या है?",
@@ -153,7 +160,7 @@ export const FIELD_QUESTION_PROMPTS: Record<Lang, Record<string, string>> = {
   },
   or: {
     occupation: "ଆପଣଙ୍କ ମୁଖ୍ୟ ବୃତ୍ତି କ’ଣ?",
-    state: "ଆପଣ କେଉଁ ରାଜ୍ୟରେ ରୁହନ୍ତି?",
+    state: "ଆପଣ କେଉଁ ରାଜ୍ୟ କିମ୍ବା କେନ୍ଦ୍ରଶାସିତ ଅଞ୍ଚଳରେ ରୁହନ୍ତି?",
     age: "ଆପଣଙ୍କ ବୟସ କେତେ?",
     annual_income: "ଆପଣଙ୍କ ପରିବାରର ବାର୍ଷିକ ଆୟ କେତେ?",
     gender: "ଆପଣଙ୍କ ଲିଙ୍ଗ କ’ଣ?",
@@ -169,11 +176,16 @@ export const FIELD_QUESTION_PROMPTS: Record<Lang, Record<string, string>> = {
 };
 
 export const QUICK_REPLY_CHIPS: Record<
-  Lang,
+  string,
   Record<string, { label: string; reply: string }[]>
 > = {
   en: {
-    state: [{ label: "Odisha", reply: "I live in Odisha." }],
+    state: [
+      { label: "Odisha", reply: "I live in Odisha." },
+      { label: "Maharashtra", reply: "I live in Maharashtra." },
+      { label: "Tamil Nadu", reply: "I live in Tamil Nadu." },
+      { label: "Uttar Pradesh", reply: "I live in Uttar Pradesh." },
+    ],
     residence_type: [
       { label: "Urban", reply: "I live in an urban area." },
       { label: "Rural", reply: "I live in a rural village." },
@@ -196,7 +208,11 @@ export const QUICK_REPLY_CHIPS: Record<
     ],
   },
   hi: {
-    state: [{ label: "ओडिशा (Odisha)", reply: "मैं ओडिशा में रहता/रहती हूँ।" }],
+    state: [
+      { label: "उत्तर प्रदेश", reply: "मैं उत्तर प्रदेश में रहता/रहती हूँ।" },
+      { label: "महाराष्ट्र", reply: "मैं महाराष्ट्र में रहता/रहती हूँ।" },
+      { label: "ओडिशा", reply: "मैं ओडिशा में रहता/रहती हूँ।" },
+    ],
     residence_type: [
       { label: "शहरी (Urban)", reply: "मैं शहरी क्षेत्र में रहता/रहती हूँ।" },
       { label: "ग्रामीण (Rural)", reply: "मैं ग्रामीण क्षेत्र में रहता/रहती हूँ।" },
@@ -219,7 +235,10 @@ export const QUICK_REPLY_CHIPS: Record<
     ],
   },
   or: {
-    state: [{ label: "ଓଡ଼ିଶା (Odisha)", reply: "ମୁଁ ଓଡ଼ିଶାରେ ରୁହେ।" }],
+    state: [
+      { label: "ଓଡ଼ିଶା (Odisha)", reply: "ମୁଁ ଓଡ଼ିଶାରେ ରୁହେ।" },
+      { label: "ମହାରାଷ୍ଟ୍ର", reply: "I live in Maharashtra." },
+    ],
     residence_type: [
       { label: "ସହରାଞ୍ଚଳ (Urban)", reply: "ମୁଁ ସହରାଞ୍ଚଳରେ ରୁହେ।" },
       { label: "ଗ୍ରାମାଞ୍ଚଳ (Rural)", reply: "ମୁଁ ଗ୍ରାମାଞ୍ଚଳରେ ରୁହେ।" },

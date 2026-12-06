@@ -3,6 +3,7 @@ package com.sahayai.core.auth;
 import com.sahayai.core.auth.AuthDtos.*;
 import com.sahayai.core.config.AppProperties;
 import com.sahayai.core.profile.Profile;
+import com.sahayai.core.registry.LanguageRegistry;
 import com.sahayai.core.profile.ProfileRepository;
 import com.sahayai.core.user.Role;
 import com.sahayai.core.user.User;
@@ -66,7 +67,7 @@ public class AuthService {
         if (userRepository.existsByEmailIgnoreCase(email)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already registered");
         }
-        String lang = (req.preferredLang() == null || req.preferredLang().isBlank()) ? "en" : req.preferredLang();
+        String lang = LanguageRegistry.normalizeOrDefault(req.preferredLang());
         User user = userRepository.save(User.builder()
                 .email(email)
                 .passwordHash(passwordEncoder.encode(req.password()))

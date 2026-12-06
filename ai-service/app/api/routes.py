@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from app.chat.orchestrator import process_chat_message
 from app.core.config import get_settings
 from app.core.db import get_connection
+from app.core.languages import LANGUAGES
 from app.eval.runner import run_evaluation
 from app.ingestion.pipeline import ingest_pdf
 from app.retrieval.hybrid import hybrid_search
@@ -67,6 +68,11 @@ def health() -> dict:
         "llm_provider": settings.llm_provider,
         "speech_provider": settings.speech_provider,
     }
+
+
+@router.get("/languages")
+def list_languages() -> list[dict]:
+    return LANGUAGES
 
 
 @router.get("/speech/capabilities")

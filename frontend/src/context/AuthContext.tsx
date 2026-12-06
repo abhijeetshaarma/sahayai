@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { AuthResponse, UserSummary, clearAuthSession, saveAuthSession } from "@/lib/api";
 import { Lang } from "@/lib/i18n";
+import { LANGUAGE_CODE_SET } from "@/lib/languages";
 
 interface AuthContextValue {
   user: UserSummary | null;
@@ -34,7 +35,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(JSON.parse(rawUser));
       }
       const savedLang = localStorage.getItem("sahayai_lang") as Lang | null;
-      if (savedLang && ["en", "hi", "or"].includes(savedLang)) {
+      if (savedLang && LANGUAGE_CODE_SET.has(savedLang)) {
         setLangState(savedLang);
       }
     } catch {

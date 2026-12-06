@@ -4,6 +4,7 @@ import React, { Suspense, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { OfficeItem, apiFetch } from "@/lib/api";
+import { INDIA_STATES_AND_UTS } from "@/lib/states";
 import { Clock, LocateFixed, MapPin, Navigation, Phone } from "lucide-react";
 
 const OfficeMap = dynamic(() => import("@/components/OfficeMap"), {
@@ -18,6 +19,7 @@ const OfficeMap = dynamic(() => import("@/components/OfficeMap"), {
 function OfficesExplorerInner() {
   const searchParams = useSearchParams();
   const [offices, setOffices] = useState<OfficeItem[]>([]);
+  const [stateFilter, setStateFilter] = useState("");
   const [district, setDistrict] = useState("");
   const [officeType, setOfficeType] = useState("");
   const [category, setCategory] = useState(searchParams.get("category") || "");
@@ -30,6 +32,7 @@ function OfficesExplorerInner() {
       setLoading(true);
       try {
         const params = new URLSearchParams();
+        if (stateFilter) params.set("state", stateFilter);
         if (district) params.set("district", district);
         if (officeType) params.set("office_type", officeType);
         if (category) params.set("category", category);
@@ -50,7 +53,7 @@ function OfficesExplorerInner() {
       }
     };
     void load();
-  }, [district, officeType, category, userLocation]);
+  }, [stateFilter, district, officeType, category, userLocation]);
 
   const detectLocation = () => {
     setLocError(null);
@@ -97,6 +100,17 @@ function OfficesExplorerInner() {
       )}
 
       <div className="flex flex-wrap gap-2">
+        <select
+          value={stateFilter}
+          onChange={(e) => setStateFilter(e.target.value)}
+          className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium"
+        >
+          <option value="">All States & UTs</option>
+          {INDIA_STATES_AND_UTS.map((st) => (
+            <option key={st} value={st}>{st}</option>
+          ))}
+        </select>
+
         <select
           value={district}
           onChange={(e) => setDistrict(e.target.value)}

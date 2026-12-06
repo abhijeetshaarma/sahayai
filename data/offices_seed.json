@@ -9,7 +9,15 @@
     "longitude": 85.8445,
     "phone": "+91-674-2541001",
     "hours": "09:30 AM - 06:30 PM (Mon-Sat)",
-    "scheme_categories": ["farmer", "student", "women", "senior_citizen", "health", "housing", "business"]
+    "scheme_categories": [
+      "farmer",
+      "student",
+      "women",
+      "senior_citizen",
+      "health",
+      "housing",
+      "business"
+    ]
   },
   {
     "name": "Khordha District Collectorate & Citizen Facilitation Centre",
@@ -21,7 +29,13 @@
     "longitude": 85.6224,
     "phone": "+91-6755-220001",
     "hours": "10:00 AM - 05:00 PM (Mon-Sat)",
-    "scheme_categories": ["women", "senior_citizen", "housing", "health", "student"]
+    "scheme_categories": [
+      "women",
+      "senior_citizen",
+      "housing",
+      "health",
+      "student"
+    ]
   },
   {
     "name": "Krushi Bhavan / District Agriculture Office, Bhubaneswar",
@@ -33,7 +47,10 @@
     "longitude": 85.8305,
     "phone": "+91-674-2395532",
     "hours": "10:00 AM - 05:30 PM (Mon-Sat)",
-    "scheme_categories": ["farmer", "business"]
+    "scheme_categories": [
+      "farmer",
+      "business"
+    ]
   },
   {
     "name": "Cuttack Sadar Block Office & Mo Seba Kendra",
@@ -45,7 +62,12 @@
     "longitude": 85.9082,
     "phone": "+91-671-2441209",
     "hours": "10:00 AM - 05:00 PM (Mon-Sat)",
-    "scheme_categories": ["farmer", "women", "senior_citizen", "housing"]
+    "scheme_categories": [
+      "farmer",
+      "women",
+      "senior_citizen",
+      "housing"
+    ]
   },
   {
     "name": "CSC - Badambadi Citizen e-Seva Centre",
@@ -57,7 +79,13 @@
     "longitude": 85.8879,
     "phone": "+91-671-2324411",
     "hours": "09:00 AM - 07:00 PM (Mon-Sat)",
-    "scheme_categories": ["student", "women", "health", "business", "farmer"]
+    "scheme_categories": [
+      "student",
+      "women",
+      "health",
+      "business",
+      "farmer"
+    ]
   },
   {
     "name": "Puri District Collectorate & Social Welfare Desk",
@@ -69,7 +97,12 @@
     "longitude": 85.8315,
     "phone": "+91-6752-222033",
     "hours": "10:00 AM - 05:00 PM (Mon-Sat)",
-    "scheme_categories": ["women", "senior_citizen", "health", "housing"]
+    "scheme_categories": [
+      "women",
+      "senior_citizen",
+      "health",
+      "housing"
+    ]
   },
   {
     "name": "Puri District Agriculture & Farmers Facilitation Office",
@@ -81,7 +114,9 @@
     "longitude": 85.8252,
     "phone": "+91-6752-223190",
     "hours": "10:00 AM - 05:00 PM (Mon-Sat)",
-    "scheme_categories": ["farmer"]
+    "scheme_categories": [
+      "farmer"
+    ]
   },
   {
     "name": "CSC - Berhampur Town Hall Road Jan Seva Kendra",
@@ -93,7 +128,14 @@
     "longitude": 84.7941,
     "phone": "+91-680-2220455",
     "hours": "09:30 AM - 06:30 PM (Mon-Sat)",
-    "scheme_categories": ["farmer", "student", "women", "senior_citizen", "health", "business"]
+    "scheme_categories": [
+      "farmer",
+      "student",
+      "women",
+      "senior_citizen",
+      "health",
+      "business"
+    ]
   },
   {
     "name": "Ganjam District Collectorate, Chhatrapur",
@@ -105,7 +147,12 @@
     "longitude": 84.9854,
     "phone": "+91-6811-263700",
     "hours": "10:00 AM - 05:00 PM (Mon-Sat)",
-    "scheme_categories": ["women", "senior_citizen", "housing", "health"]
+    "scheme_categories": [
+      "women",
+      "senior_citizen",
+      "housing",
+      "health"
+    ]
   },
   {
     "name": "Sambalpur Sadar Block & CSC Facilitation Desk",
@@ -117,7 +164,13 @@
     "longitude": 83.9812,
     "phone": "+91-663-2401122",
     "hours": "10:00 AM - 05:00 PM (Mon-Sat)",
-    "scheme_categories": ["farmer", "student", "women", "housing", "business"]
+    "scheme_categories": [
+      "farmer",
+      "student",
+      "women",
+      "housing",
+      "business"
+    ]
   },
   {
     "name": "Sundargarh / Rourkela Panposh CSC & MSME Helpdesk",
@@ -129,7 +182,12 @@
     "longitude": 84.8536,
     "phone": "+91-661-2500877",
     "hours": "09:30 AM - 06:30 PM (Mon-Sat)",
-    "scheme_categories": ["student", "women", "health", "business"]
+    "scheme_categories": [
+      "student",
+      "women",
+      "health",
+      "business"
+    ]
   },
   {
     "name": "Mayurbhanj District Collectorate & Tribal Welfare Cell",
@@ -141,7 +199,13 @@
     "longitude": 86.7466,
     "phone": "+91-6792-252601",
     "hours": "10:00 AM - 05:00 PM (Mon-Sat)",
-    "scheme_categories": ["student", "farmer", "women", "senior_citizen", "housing"]
+    "scheme_categories": [
+      "student",
+      "farmer",
+      "women",
+      "senior_citizen",
+      "housing"
+    ]
   },
   {
     "name": "Balasore District Agriculture & CSC Seva Kendra",
@@ -153,7 +217,12 @@
     "longitude": 86.9135,
     "phone": "+91-6782-262044",
     "hours": "10:00 AM - 05:00 PM (Mon-Sat)",
-    "scheme_categories": ["farmer", "housing", "health", "business"]
+    "scheme_categories": [
+      "farmer",
+      "housing",
+      "health",
+      "business"
+    ]
   },
   {
     "name": "Koraput Block Development Office & Citizen Kendra",
@@ -165,7 +234,14 @@
     "longitude": 82.7123,
     "phone": "+91-6852-250311",
     "hours": "10:00 AM - 05:00 PM (Mon-Sat)",
-    "scheme_categories": ["farmer", "student", "women", "senior_citizen", "health", "housing"]
+    "scheme_categories": [
+      "farmer",
+      "student",
+      "women",
+      "senior_citizen",
+      "health",
+      "housing"
+    ]
   },
   {
     "name": "Kalahandi Bhawanipatna District Collectorate & CSC",
@@ -177,6 +253,359 @@
     "longitude": 83.1645,
     "phone": "+91-6670-230201",
     "hours": "10:00 AM - 05:00 PM (Mon-Sat)",
-    "scheme_categories": ["farmer", "women", "senior_citizen", "housing", "health"]
+    "scheme_categories": [
+      "farmer",
+      "women",
+      "senior_citizen",
+      "housing",
+      "health"
+    ]
+  },
+  {
+    "name": "Aaple Sarkar Seva Kendra / CSC - Dadar West",
+    "office_type": "CSC",
+    "state": "Maharashtra",
+    "district": "Mumbai",
+    "address": "Gokhale Road, Dadar West, Mumbai, Maharashtra 400028",
+    "latitude": 19.0178,
+    "longitude": 72.8478,
+    "phone": "+91-22-24301100",
+    "hours": "09:30 AM - 06:30 PM (Mon-Sat)",
+    "scheme_categories": [
+      "women",
+      "farmer",
+      "student",
+      "housing",
+      "business"
+    ]
+  },
+  {
+    "name": "Pune District Collectorate Citizen Facilitation Centre",
+    "office_type": "DISTRICT_COLLECTORATE",
+    "state": "Maharashtra",
+    "district": "Pune",
+    "address": "Station Road, Camp, Pune, Maharashtra 411001",
+    "latitude": 18.5204,
+    "longitude": 73.8567,
+    "phone": "+91-20-26122111",
+    "hours": "10:00 AM - 05:30 PM (Mon-Sat)",
+    "scheme_categories": [
+      "farmer",
+      "women",
+      "health",
+      "housing",
+      "senior_citizen"
+    ]
+  },
+  {
+    "name": "Tamil Nadu e-Sevai / TNeGA Centre - T. Nagar",
+    "office_type": "CSC",
+    "state": "Tamil Nadu",
+    "district": "Chennai",
+    "address": "North Usman Road, T. Nagar, Chennai, Tamil Nadu 600017",
+    "latitude": 13.0418,
+    "longitude": 80.2341,
+    "phone": "+91-44-28151200",
+    "hours": "09:30 AM - 06:00 PM (Mon-Sat)",
+    "scheme_categories": [
+      "women",
+      "student",
+      "senior_citizen",
+      "health",
+      "business"
+    ]
+  },
+  {
+    "name": "KarnatakaOne / GramaOne Facilitation Centre - Shivajinagar",
+    "office_type": "CSC",
+    "state": "Karnataka",
+    "district": "Bengaluru Urban",
+    "address": "Infantry Road, Shivajinagar, Bengaluru, Karnataka 560001",
+    "latitude": 12.9716,
+    "longitude": 77.5946,
+    "phone": "+91-80-22261100",
+    "hours": "09:00 AM - 07:00 PM (Mon-Sat)",
+    "scheme_categories": [
+      "women",
+      "student",
+      "business",
+      "housing",
+      "health"
+    ]
+  },
+  {
+    "name": "MeeSeva Citizen Facilitation Centre - Khairatabad",
+    "office_type": "CSC",
+    "state": "Telangana",
+    "district": "Hyderabad",
+    "address": "Khairatabad Circle, Hyderabad, Telangana 500004",
+    "latitude": 17.4126,
+    "longitude": 78.461,
+    "phone": "+91-40-23310100",
+    "hours": "09:30 AM - 06:30 PM (Mon-Sat)",
+    "scheme_categories": [
+      "farmer",
+      "women",
+      "student",
+      "health"
+    ]
+  },
+  {
+    "name": "Bangla Sahayata Kendra (BSK) - Salt Lake",
+    "office_type": "CSC",
+    "state": "West Bengal",
+    "district": "North 24 Parganas",
+    "address": "Sector I, Salt Lake, Kolkata, West Bengal 700064",
+    "latitude": 22.5867,
+    "longitude": 88.4173,
+    "phone": "+91-33-23371100",
+    "hours": "10:00 AM - 05:30 PM (Mon-Sat)",
+    "scheme_categories": [
+      "women",
+      "student",
+      "health",
+      "senior_citizen"
+    ]
+  },
+  {
+    "name": "Digital Gujarat e-Gram / CSC Kendra - Navrangpura",
+    "office_type": "CSC",
+    "state": "Gujarat",
+    "district": "Ahmedabad",
+    "address": "CG Road, Navrangpura, Ahmedabad, Gujarat 380009",
+    "latitude": 23.0365,
+    "longitude": 72.5611,
+    "phone": "+91-79-26401100",
+    "hours": "09:30 AM - 06:00 PM (Mon-Sat)",
+    "scheme_categories": [
+      "student",
+      "farmer",
+      "women",
+      "business",
+      "housing"
+    ]
+  },
+  {
+    "name": "Akshaya e-Centre & District Helpdesk - Statue",
+    "office_type": "CSC",
+    "state": "Kerala",
+    "district": "Thiruvananthapuram",
+    "address": "MG Road, Statue Junction, Thiruvananthapuram, Kerala 695001",
+    "latitude": 8.4974,
+    "longitude": 76.9479,
+    "phone": "+91-471-2331100",
+    "hours": "09:30 AM - 06:00 PM (Mon-Sat)",
+    "scheme_categories": [
+      "health",
+      "senior_citizen",
+      "women",
+      "housing"
+    ]
+  },
+  {
+    "name": "Sewa Kendra Citizen Facilitation Centre - Sector 17",
+    "office_type": "CSC",
+    "state": "Punjab",
+    "district": "Mohali / Chandigarh",
+    "address": "Sector 17 Plaza, Chandigarh 160017",
+    "latitude": 30.7398,
+    "longitude": 76.7827,
+    "phone": "+91-172-2701100",
+    "hours": "09:30 AM - 05:30 PM (Mon-Sat)",
+    "scheme_categories": [
+      "women",
+      "senior_citizen",
+      "farmer",
+      "student"
+    ]
+  },
+  {
+    "name": "UP Jan Seva Kendra (CSC) - Hazratganj",
+    "office_type": "CSC",
+    "state": "Uttar Pradesh",
+    "district": "Lucknow",
+    "address": "Mahatma Gandhi Marg, Hazratganj, Lucknow, Uttar Pradesh 226001",
+    "latitude": 26.8467,
+    "longitude": 80.9462,
+    "phone": "+91-522-2281100",
+    "hours": "09:30 AM - 06:30 PM (Mon-Sat)",
+    "scheme_categories": [
+      "women",
+      "farmer",
+      "student",
+      "housing",
+      "business"
+    ]
+  },
+  {
+    "name": "e-Mitra Kendra & Collectorate Helpdesk - Bani Park",
+    "office_type": "CSC",
+    "state": "Rajasthan",
+    "district": "Jaipur",
+    "address": "Collectorate Circle, Bani Park, Jaipur, Rajasthan 302016",
+    "latitude": 26.9239,
+    "longitude": 75.7989,
+    "phone": "+91-141-2201100",
+    "hours": "09:30 AM - 06:00 PM (Mon-Sat)",
+    "scheme_categories": [
+      "farmer",
+      "women",
+      "health",
+      "senior_citizen"
+    ]
+  },
+  {
+    "name": "Vasudha Kendra / Block Facilitation Centre - Boring Road",
+    "office_type": "CSC",
+    "state": "Bihar",
+    "district": "Patna",
+    "address": "Boring Road Crossing, Patna, Bihar 800001",
+    "latitude": 25.615,
+    "longitude": 85.118,
+    "phone": "+91-612-2541100",
+    "hours": "09:30 AM - 06:00 PM (Mon-Sat)",
+    "scheme_categories": [
+      "student",
+      "farmer",
+      "women",
+      "housing"
+    ]
+  },
+  {
+    "name": "MP Online / CM Helpline Facilitation Centre - Arera Hills",
+    "office_type": "DISTRICT_COLLECTORATE",
+    "state": "Madhya Pradesh",
+    "district": "Bhopal",
+    "address": "Arera Hills, Bhopal, Madhya Pradesh 462011",
+    "latitude": 23.2375,
+    "longitude": 77.4244,
+    "phone": "+91-755-2551100",
+    "hours": "10:00 AM - 05:30 PM (Mon-Sat)",
+    "scheme_categories": [
+      "women",
+      "farmer",
+      "health",
+      "housing"
+    ]
+  },
+  {
+    "name": "Arunodoi & CSC Facilitation Centre - Dispur",
+    "office_type": "CSC",
+    "state": "Assam",
+    "district": "Kamrup Metro",
+    "address": "GS Road, Dispur, Guwahati, Assam 781006",
+    "latitude": 26.1433,
+    "longitude": 91.7898,
+    "phone": "+91-361-2261100",
+    "hours": "09:30 AM - 05:30 PM (Mon-Sat)",
+    "scheme_categories": [
+      "women",
+      "farmer",
+      "health",
+      "student"
+    ]
+  },
+  {
+    "name": "Delhi e-District Citizen Kendra - Connaught Place",
+    "office_type": "DISTRICT_COLLECTORATE",
+    "state": "Delhi",
+    "district": "New Delhi",
+    "address": "11 Sansad Marg, Connaught Place, New Delhi, Delhi 110001",
+    "latitude": 28.6258,
+    "longitude": 77.2137,
+    "phone": "+91-11-23361100",
+    "hours": "09:30 AM - 05:30 PM (Mon-Fri)",
+    "scheme_categories": [
+      "women",
+      "senior_citizen",
+      "student",
+      "housing",
+      "business"
+    ]
+  },
+  {
+    "name": "Andhra Pradesh Sachivalayam / Ward Secretariat - Benz Circle",
+    "office_type": "CSC",
+    "state": "Andhra Pradesh",
+    "district": "NTR (Vijayawada)",
+    "address": "MG Road, Benz Circle, Vijayawada, Andhra Pradesh 520010",
+    "latitude": 16.4971,
+    "longitude": 80.654,
+    "phone": "+91-866-2471100",
+    "hours": "09:30 AM - 06:00 PM (Mon-Sat)",
+    "scheme_categories": [
+      "farmer",
+      "women",
+      "student",
+      "health"
+    ]
+  },
+  {
+    "name": "Jharkhand Pragya Kendra (CSC) - Main Road",
+    "office_type": "CSC",
+    "state": "Jharkhand",
+    "district": "Ranchi",
+    "address": "Albert Ekka Chowk, Main Road, Ranchi, Jharkhand 834001",
+    "latitude": 23.37,
+    "longitude": 85.325,
+    "phone": "+91-651-2201100",
+    "hours": "09:30 AM - 06:00 PM (Mon-Sat)",
+    "scheme_categories": [
+      "women",
+      "farmer",
+      "housing",
+      "student"
+    ]
+  },
+  {
+    "name": "Chhattisgarh Lok Seva Kendra - Civil Lines",
+    "office_type": "CSC",
+    "state": "Chhattisgarh",
+    "district": "Raipur",
+    "address": "Collectorate Campus, Civil Lines, Raipur, Chhattisgarh 492001",
+    "latitude": 21.2389,
+    "longitude": 81.644,
+    "phone": "+91-771-2421100",
+    "hours": "10:00 AM - 05:30 PM (Mon-Sat)",
+    "scheme_categories": [
+      "women",
+      "farmer",
+      "health",
+      "housing"
+    ]
+  },
+  {
+    "name": "J&K Khidmat Centre (CSC) - Lal Chowk",
+    "office_type": "CSC",
+    "state": "Jammu and Kashmir",
+    "district": "Srinagar",
+    "address": "Residency Road, Lal Chowk, Srinagar, Jammu and Kashmir 190001",
+    "latitude": 34.0736,
+    "longitude": 74.8087,
+    "phone": "+91-194-2451100",
+    "hours": "09:30 AM - 05:30 PM (Mon-Sat)",
+    "scheme_categories": [
+      "women",
+      "farmer",
+      "student",
+      "health"
+    ]
+  },
+  {
+    "name": "Puducherry Common Service Centre - White Town",
+    "office_type": "CSC",
+    "state": "Puducherry",
+    "district": "Puducherry",
+    "address": "Rue Dumas, White Town, Puducherry 605001",
+    "latitude": 11.931,
+    "longitude": 79.835,
+    "phone": "+91-413-2331100",
+    "hours": "09:30 AM - 05:30 PM (Mon-Sat)",
+    "scheme_categories": [
+      "student",
+      "women",
+      "senior_citizen",
+      "health"
+    ]
   }
 ]

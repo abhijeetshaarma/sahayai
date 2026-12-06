@@ -1,5 +1,7 @@
 package com.sahayai.core.profile;
 
+import com.sahayai.core.registry.IndiaStateRegistry;
+
 import java.util.*;
 
 public final class ProfileFieldRegistry {
@@ -73,7 +75,7 @@ public final class ProfileFieldRegistry {
                 }
                 normalized.put(key, lower);
             } else {
-                String text = val.toString().trim();
+                String text = "state".equals(key) ? IndiaStateRegistry.normalizeState(val.toString()) : val.toString().trim();
                 if (!text.isEmpty()) {
                     normalized.put(key, text);
                 }
