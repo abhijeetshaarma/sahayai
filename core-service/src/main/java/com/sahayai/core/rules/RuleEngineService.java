@@ -92,7 +92,8 @@ public class RuleEngineService {
                     ev.value().toEligibilityStatus(),
                     ev.missingFields(),
                     ev.failedReasons(),
-                    trace
+                    trace,
+                    scheme.getDeadline()
             ));
         }
 

@@ -1,11 +1,13 @@
 package com.sahayai.core.export;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -20,14 +22,45 @@ public class ExportController {
     }
 
     @GetMapping("/checklist/{schemeId}")
-    public ResponseEntity<byte[]> downloadSchemeChecklist(@PathVariable UUID schemeId) {
-        byte[] pdf = checklistPdfService.generateChecklistForScheme(schemeId);
+    public ResponseEntity<byte[]> downloadSchemeChecklist(
+            @PathVariable UUID schemeId,
+            @RequestParam(required = false) List<String> checkedDocs
+    ) {
+        byte[] pdf = checklistPdfService.generateChecklistForScheme(schemeId, checkedDocs);
         return pdfResponse(pdf, "sahayai-checklist-" + schemeId + ".pdf");
     }
 
     @PostMapping("/checklist")
-    public ResponseEntity<byte[]> downloadMultiChecklist(@RequestBody List<UUID> schemeIds) {
-        byte[] pdf = checklistPdfService.generateChecklistForSchemes(schemeIds);
+    public ResponseEntity<byte[]> downloadMultiChecklist(@RequestBody JsonNode body) {
+        List<UUID> schemeIds = new ArrayList<>();
+        List<String> checkedDocs = new ArrayList<>();
+
+        if (body != null && body.isArray()) {
+            for (JsonNode n : body) {
+                if (n.isTextual()) {
+                    schemeIds.add(UUID.fromString(n.asText()));
+                }
+            }
+        } else if (body != null && body.isObject()) {
+            JsonNode idsNode = body.get("schemeIds");
+            if (idsNode != null && idsNode.isArray()) {
+                for (JsonNode n : idsNode) {
+                    if (n.isTextual()) {
+                        schemeIds.add(UUID.fromString(n.asText()));
+                    }
+                }
+            }
+            JsonNode docsNode = body.get("checkedDocuments");
+            if (docsNode != null && docsNode.isArray()) {
+                for (JsonNode n : docsNode) {
+                    if (n.isTextual()) {
+                        checkedDocs.add(n.asText());
+                    }
+                }
+            }
+        }
+
+        byte[] pdf = checklistPdfService.generateChecklistForSchemes(schemeIds, checkedDocs);
         return pdfResponse(pdf, "sahayai-document-checklist.pdf");
     }
 

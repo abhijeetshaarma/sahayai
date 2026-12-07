@@ -9,6 +9,7 @@ import {
   apiFetch,
   checklistPdfUrl,
 } from "@/lib/api";
+import { DocumentReadinessWidget } from "@/components/DocumentReadinessWidget";
 import {
   AlertTriangle,
   BookOpenCheck,
@@ -26,6 +27,8 @@ interface RuleProofDrawerProps {
   lang: string;
   chatSources?: ChatSource[];
   benefitBreakdown?: SchemeBenefitBreakdown | null;
+  checkedDocs?: string[];
+  onToggleDoc?: (docLabel: string, currentlyChecked: boolean) => void;
   onClose: () => void;
 }
 
@@ -34,6 +37,8 @@ export function RuleProofDrawer({
   lang,
   chatSources = [],
   benefitBreakdown,
+  checkedDocs = [],
+  onToggleDoc,
   onClose,
 }: RuleProofDrawerProps) {
   const [citations, setCitations] = useState<SchemeCitationItem[]>([]);
@@ -91,6 +96,7 @@ export function RuleProofDrawer({
               {scheme.level}
               {scheme.state ? ` · ${scheme.state}` : " · All India"} · Category:{" "}
               <span className="font-medium capitalize">{scheme.category.replaceAll("_", " ")}</span>
+              {scheme.deadline ? ` · Due ${scheme.deadline}` : ""}
             </p>
           </div>
           <button
@@ -178,6 +184,33 @@ export function RuleProofDrawer({
             )}
           </div>
 
+          {scheme.documentsRequired && scheme.documentsRequired.length > 0 && (
+            <div className="space-y-2">
+              <div className="text-xs font-bold uppercase tracking-wide text-slate-700">
+                Interactive Document Readiness Checklist
+              </div>
+              {onToggleDoc ? (
+                <DocumentReadinessWidget
+                  schemeId={scheme.schemeId}
+                  requiredDocs={scheme.documentsRequired}
+                  checkedDocs={checkedDocs}
+                  onToggleDoc={onToggleDoc}
+                  defaultExpanded
+                />
+              ) : (
+                <div className="rounded-xl border border-slate-200 bg-white p-3 text-xs">
+                  <div className="flex flex-wrap gap-1.5">
+                    {scheme.documentsRequired.map((doc) => (
+                      <span key={doc} className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] text-slate-700">
+                        {doc}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           <div>
             <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-700">
               <FileText className="h-4 w-4 text-emerald-600" />
@@ -228,19 +261,6 @@ export function RuleProofDrawer({
               </div>
             )}
           </div>
-
-          {scheme.documentsRequired && scheme.documentsRequired.length > 0 && (
-            <div className="rounded-xl border border-slate-200 bg-white p-3 text-xs">
-              <div className="font-semibold text-slate-800">Required Documents Checklist</div>
-              <div className="mt-1.5 flex flex-wrap gap-1.5">
-                {scheme.documentsRequired.map((doc) => (
-                  <span key={doc} className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] text-slate-700">
-                    {doc}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3 text-xs">
@@ -269,7 +289,7 @@ export function RuleProofDrawer({
             )}
           </div>
           <a
-            href={checklistPdfUrl(scheme.schemeId)}
+            href={checklistPdfUrl(scheme.schemeId, checkedDocs)}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1 rounded-lg bg-[#059669] px-3 py-1.5 font-semibold text-white hover:bg-[#047857]"

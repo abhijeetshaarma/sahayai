@@ -61,3 +61,10 @@
 - [x] Build `RuleProofDrawer.tsx` (`"View Rule Proof"` button on every scheme card showing condition checks + real `document_chunks` PDF citations)
 - [x] Implement `BenefitStackerService` (77-scheme classification + 8 mutual-exclusion/overlap conflict groups) + `BenefitStackerBanner.tsx` & interactive `WhatIfDrawer.tsx` (`POST /api/schemes/evaluate` + live deltas + profile save)
 - [x] Verify `mvn verify` (`73` unit + `1` IT), `ruff` + `pytest` (`22/22`), `npm run lint && npm run build` (`10` routes), and live E2E verification (`:3000`, `:8080`, `:8000`)
+
+## Document Readiness Checklist, Scheme Comparison Matrix & Production Verification (`feat/document-readiness-and-scheme-comparison`)
+- [x] Fix `SchemeSeedLoader` (`@JsonProperty("documents_required")`, `apply_url`, `source_url`) with idempotent startup backfill across all 77 schemes + expose `deadline` on `EvaluationResult`
+- [x] Add cross-page Document Readiness tracker (`documents.ts`, `DocumentReadinessWidget.tsx`) on scheme cards (`/` + `/schemes`) & `RuleProofDrawer` showing checked/missing documents and `Ready to Apply ✅` / percentage badges
+- [x] Upgrade `ChecklistPdfService` & `ExportController` for `?checkedDocs=` readiness markers (`[READY]`/`[MISSING]`), WinAnsi `Rs.` sanitization (zero `????`), and public `POST /api/export/checklist` combined multi-scheme PDF download
+- [x] Build Side-by-Side Scheme Comparison Matrix (`SchemeComparisonModal.tsx`) for 2–3 schemes across `/` and `/schemes` (eligibility + rule trace, level & state, estimated benefit, documents & readiness, deadline & portal links, `Clear Selection`, `Remove`, combined PDF export)
+- [x] Verify `mvn verify` (`75` unit + `1` IT), `ruff` + `pytest` (`22/22`), `npm run lint && npm run build` (`10` routes), `POST /api/admin/eval/run` (`25/25`: `1.0`), and live E2E checks (`:3000`, `:8080`, `:8000`)

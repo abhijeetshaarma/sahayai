@@ -100,6 +100,7 @@ export interface EligibilityItem {
   documentsRequired: string[];
   applyUrl: string | null;
   sourceUrl: string | null;
+  deadline?: string | null;
   status: "ELIGIBLE" | "NOT_ELIGIBLE" | "NEED_INFO";
   missingFields: string[];
   reasons: string[];
@@ -243,6 +244,17 @@ export interface ReminderItem {
   createdAt: string;
 }
 
-export function checklistPdfUrl(schemeId: string): string {
-  return `${API_BASE}/api/export/checklist/${schemeId}`;
+export function checklistPdfUrl(schemeId: string, checkedDocs?: string[]): string {
+  const base = `${API_BASE}/api/export/checklist/${schemeId}`;
+  if (!checkedDocs || checkedDocs.length === 0) {
+    return base;
+  }
+  const params = new URLSearchParams();
+  for (const doc of checkedDocs) {
+    if (doc && doc.trim()) {
+      params.append("checkedDocs", doc.trim());
+    }
+  }
+  const qs = params.toString();
+  return qs ? `${base}?${qs}` : base;
 }

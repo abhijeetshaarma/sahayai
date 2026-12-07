@@ -77,7 +77,9 @@ class CoreServiceIntegrationIT {
 
         mockMvc.perform(get("/api/schemes").param("category", "farmer").param("state", "Odisha"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content", not(empty())));
+                .andExpect(jsonPath("$.content", not(empty())))
+                .andExpect(jsonPath("$.content[?(@.slug=='pm-kisan')].documentsRequired[0]", not(empty())))
+                .andExpect(jsonPath("$.content[?(@.slug=='pm-kisan')].applyUrl", not(empty())));
 
         // 2. Validation error format via @ControllerAdvice
         mockMvc.perform(post("/api/auth/register")
@@ -209,7 +211,13 @@ class CoreServiceIntegrationIT {
                 .andExpect(jsonPath("$.user.preferredLang").value("ta"));
 
         // 9. Document checklist PDF download
-        mockMvc.perform(get("/api/export/checklist/" + schemeId))
+        mockMvc.perform(get("/api/export/checklist/" + schemeId).param("checkedDocs", "Aadhaar Card"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PDF));
+
+        mockMvc.perform(post("/api/export/checklist")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"schemeIds\":[\"" + schemeId + "\"],\"checkedDocuments\":[\"Aadhaar Card\"]}"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PDF));
 
