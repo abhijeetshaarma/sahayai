@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
@@ -16,6 +16,26 @@ export function Navbar() {
 
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [langQuery, setLangQuery] = useState("");
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const onMouseDown = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setLangMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setLangMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onMouseDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onMouseDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
 
   const filteredLanguages = ALL_LANGUAGES.filter((item) => {
     const q = langQuery.trim().toLowerCase();
@@ -36,7 +56,7 @@ export function Navbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-amber-200/70 bg-white/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-amber-200/70 bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <div className="flex items-center gap-6">
           <Link href="/" className="flex items-center gap-2">
@@ -79,47 +99,32 @@ export function Navbar() {
           </nav>
         </div>
 
-        <div className="relative flex items-center gap-2">
-          <div className="hidden items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-1.5 py-1 md:flex">
-            {(["en", "hi", "or"] as const).map((code) => {
-              const m = getLanguageMeta(code);
-              return (
-                <button
-                  key={code}
-                  type="button"
-                  onClick={() => setLang(code)}
-                  className={`rounded px-2 py-0.5 text-xs font-medium transition ${
-                    lang === code
-                      ? "bg-emerald-600 text-white"
-                      : "text-slate-600 hover:bg-slate-200"
-                  }`}
-                >
-                  {m.nativeName}
-                </button>
-              );
-            })}
-          </div>
-
+        <div ref={dropdownRef} className="relative flex items-center gap-2">
           <button
             type="button"
+            data-testid="unified-language-selector"
+            aria-expanded={langMenuOpen}
+            aria-label="Select language from English and 22 Eighth Schedule Indian languages"
             onClick={() => setLangMenuOpen((o) => !o)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-emerald-300 hover:bg-emerald-50/40"
             title="Select from English + all 22 Eighth Schedule Indian languages"
           >
             <Globe className="h-3.5 w-3.5 text-emerald-600" />
             <span>{activeLangMeta.nativeName}</span>
-            <span className="hidden text-[10px] text-slate-400 sm:inline">(22+)</span>
+            <span className="hidden rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 sm:inline">
+              22+ Languages
+            </span>
             <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
           </button>
 
           {langMenuOpen && (
-            <div className="absolute right-0 top-11 z-50 w-72 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
+            <div className="absolute right-0 top-11 z-50 w-76 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
               <div className="mb-2 flex items-center justify-between text-[11px] font-semibold text-slate-500">
-                <span>English + 22 Scheduled Languages</span>
+                <span>English + 22 Eighth Schedule Languages</span>
                 <button
                   type="button"
                   onClick={() => setLangMenuOpen(false)}
-                  className="text-slate-400 hover:text-slate-700"
+                  className="rounded px-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                 >
                   ✕
                 </button>
@@ -129,7 +134,7 @@ export function Navbar() {
                 value={langQuery}
                 onChange={(e) => setLangQuery(e.target.value)}
                 placeholder="Search language or script..."
-                className="mb-2 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500"
+                className="mb-2 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-emerald-500"
               />
               <div className="max-h-64 space-y-1 overflow-y-auto pr-1">
                 {filteredLanguages.map((item) => (
@@ -143,7 +148,7 @@ export function Navbar() {
                     }}
                     className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition ${
                       lang === item.code
-                        ? "bg-emerald-50 font-semibold text-emerald-800"
+                        ? "bg-emerald-50 font-semibold text-emerald-900 ring-1 ring-emerald-200"
                         : "text-slate-700 hover:bg-slate-50"
                     }`}
                   >
@@ -177,7 +182,7 @@ export function Navbar() {
           ) : (
             <Link
               href="/login"
-              className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+              className="rounded-lg bg-[#059669] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#047857]"
             >
               {t.navLogin}
             </Link>

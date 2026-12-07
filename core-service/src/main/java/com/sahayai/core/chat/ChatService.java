@@ -6,7 +6,9 @@ import com.sahayai.core.cache.VersionedCacheService;
 import com.sahayai.core.config.AppProperties;
 import com.sahayai.core.config.InternalApiKeyFilter;
 import com.sahayai.core.profile.ProfileService;
+import com.sahayai.core.registry.IndiaStateRegistry;
 import com.sahayai.core.registry.LanguageRegistry;
+import com.sahayai.core.rules.BenefitStackerService;
 import com.sahayai.core.rules.EvaluationResult;
 import com.sahayai.core.rules.NextQuestionSelector;
 import com.sahayai.core.rules.RuleEngineService;
@@ -35,6 +37,7 @@ public class ChatService {
     private final AppProperties properties;
     private final ObjectMapper objectMapper;
     private final VersionedCacheService cacheService;
+    private final BenefitStackerService benefitStackerService;
     private final RestTemplate restTemplate;
 
     public ChatService(
@@ -46,7 +49,17 @@ public class ChatService {
             AppProperties properties,
             ObjectMapper objectMapper
     ) {
-        this(conversationRepository, messageRepository, profileService, ruleEngineService, nextQuestionSelector, properties, objectMapper, null);
+        this(
+                conversationRepository,
+                messageRepository,
+                profileService,
+                ruleEngineService,
+                nextQuestionSelector,
+                properties,
+                objectMapper,
+                null,
+                new BenefitStackerService()
+        );
     }
 
     @Autowired
@@ -58,7 +71,8 @@ public class ChatService {
             NextQuestionSelector nextQuestionSelector,
             AppProperties properties,
             ObjectMapper objectMapper,
-            VersionedCacheService cacheService
+            VersionedCacheService cacheService,
+            BenefitStackerService benefitStackerService
     ) {
         this.conversationRepository = conversationRepository;
         this.messageRepository = messageRepository;
@@ -68,6 +82,7 @@ public class ChatService {
         this.properties = properties;
         this.objectMapper = objectMapper;
         this.cacheService = cacheService;
+        this.benefitStackerService = benefitStackerService;
         this.restTemplate = new RestTemplate();
         this.restTemplate.getMessageConverters().add(0, new StringHttpMessageConverter(StandardCharsets.UTF_8));
     }
@@ -96,7 +111,14 @@ public class ChatService {
                 .content(req.message())
                 .build());
 
-        Map<String, Object> storedProfile = profileService.getProfileData(userId);
+        Map<String, Object> storedProfile = new LinkedHashMap<>(profileService.getProfileData(userId));
+        String normalizedStateScope = (req.state() != null && !req.state().isBlank())
+                ? IndiaStateRegistry.normalizeState(req.state())
+                : null;
+        if (normalizedStateScope != null && !normalizedStateScope.isBlank()) {
+            storedProfile.put("state", normalizedStateScope);
+        }
+
         List<Message> history = messageRepository.findByConversationIdOrderByCreatedAtAsc(conv.getId());
         List<Map<String, String>> recentHistory = history.stream()
                 .skip(Math.max(0, history.size() - 8))
@@ -132,7 +154,10 @@ public class ChatService {
             aiResponse = callAiService(aiPayload, storedProfile, chatCacheKey, cacheHit);
         }
 
-        Map<String, Object> extracted = (Map<String, Object>) aiResponse.getOrDefault("extracted_profile", Map.of());
+        Map<String, Object> extracted = new LinkedHashMap<>((Map<String, Object>) aiResponse.getOrDefault("extracted_profile", Map.of()));
+        if (normalizedStateScope != null && !normalizedStateScope.isBlank() && !extracted.containsKey("state")) {
+            extracted.put("state", normalizedStateScope);
+        }
         Map<String, Object> mergedProfile = profileService.mergeProfile(userId, extracted);
 
         String detectedLang = Objects.toString(aiResponse.get("lang"), conv.getLang());
@@ -145,6 +170,11 @@ public class ChatService {
         List<Map<String, Object>> sources = (List<Map<String, Object>>) aiResponse.getOrDefault("sources", List.of());
         List<Map<String, Object>> eligibility = (List<Map<String, Object>>) aiResponse.getOrDefault("eligibility", List.of());
         Map<String, Object> nextQuestion = (Map<String, Object>) aiResponse.get("next_question");
+        Map<String, Object> benefitStack = (Map<String, Object>) aiResponse.get("benefit_stack");
+        if (benefitStack == null && !eligibility.isEmpty()) {
+            List<EvaluationResult> typed = objectMapper.convertValue(eligibility, new TypeReference<>() {});
+            benefitStack = objectMapper.convertValue(benefitStackerService.summarize(typed), new TypeReference<>() {});
+        }
 
         int latencyMs = (int) (System.currentTimeMillis() - start);
         Message assistantMsg = messageRepository.save(Message.builder()
@@ -163,6 +193,7 @@ public class ChatService {
                 mergedProfile,
                 eligibility,
                 nextQuestion,
+                benefitStack,
                 sources,
                 latencyMs
         );
@@ -211,6 +242,7 @@ public class ChatService {
         }
         List<EvaluationResult> evals = ruleEngineService.evaluateAllActiveSchemes(fallbackProfile);
         var nextQ = nextQuestionSelector.selectNextQuestion(evals).orElse(null);
+        var benefitStack = benefitStackerService.summarize(evals);
         long eligibleCount = evals.stream().filter(r -> r.status().name().equals("ELIGIBLE")).count();
         String fallbackAnswer = "AI retrieval service is currently offline, but deterministic eligibility check found "
                 + eligibleCount + " eligible scheme(s)."
@@ -223,6 +255,7 @@ public class ChatService {
         fallback.put("sources", List.of());
         fallback.put("eligibility", objectMapper.convertValue(evals, new TypeReference<List<Map<String, Object>>>() {}));
         fallback.put("next_question", nextQ != null ? objectMapper.convertValue(nextQ, new TypeReference<Map<String, Object>>() {}) : null);
+        fallback.put("benefit_stack", objectMapper.convertValue(benefitStack, new TypeReference<Map<String, Object>>() {}));
         return fallback;
     }
 
@@ -230,8 +263,12 @@ public class ChatService {
             UUID conversationId,
             @NotBlank(message = "message is required")
             String message,
-            String lang
+            String lang,
+            String state
     ) {
+        public ChatRequest(UUID conversationId, String message, String lang) {
+            this(conversationId, message, lang, null);
+        }
     }
 
     public record ChatResponse(
@@ -242,6 +279,7 @@ public class ChatService {
             Map<String, Object> profile,
             List<Map<String, Object>> eligibility,
             Map<String, Object> nextQuestion,
+            Map<String, Object> benefitStack,
             List<Map<String, Object>> sources,
             int latencyMs
     ) {
