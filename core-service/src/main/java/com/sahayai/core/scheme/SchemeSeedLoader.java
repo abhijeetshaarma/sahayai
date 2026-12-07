@@ -1,10 +1,14 @@
 package com.sahayai.core.scheme;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sahayai.core.cache.VersionedCacheService;
 import com.sahayai.core.config.AppProperties;
 import com.sahayai.core.rules.RuleValidator;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
@@ -16,6 +20,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Slf4j
 @Component
@@ -26,6 +31,7 @@ public class SchemeSeedLoader implements ApplicationRunner {
     private final SchemeRepository schemeRepository;
     private final SchemeRuleRepository schemeRuleRepository;
     private final RuleValidator ruleValidator;
+    private final VersionedCacheService cacheService;
 
     public SchemeSeedLoader(
             AppProperties properties,
@@ -34,11 +40,24 @@ public class SchemeSeedLoader implements ApplicationRunner {
             SchemeRuleRepository schemeRuleRepository,
             RuleValidator ruleValidator
     ) {
+        this(properties, objectMapper, schemeRepository, schemeRuleRepository, ruleValidator, null);
+    }
+
+    @Autowired
+    public SchemeSeedLoader(
+            AppProperties properties,
+            ObjectMapper objectMapper,
+            SchemeRepository schemeRepository,
+            SchemeRuleRepository schemeRuleRepository,
+            RuleValidator ruleValidator,
+            VersionedCacheService cacheService
+    ) {
         this.properties = properties;
         this.objectMapper = objectMapper;
         this.schemeRepository = schemeRepository;
         this.schemeRuleRepository = schemeRuleRepository;
         this.ruleValidator = ruleValidator;
+        this.cacheService = cacheService;
     }
 
     @Override
@@ -63,16 +82,44 @@ public class SchemeSeedLoader implements ApplicationRunner {
                 new TypeReference<List<SeedEntry>>() {}
         );
         int inserted = 0;
+        int enriched = 0;
         for (SeedEntry entry : entries) {
             if (entry.rule() != null && !entry.rule().isEmpty()) {
                 ruleValidator.parseAndValidate(entry.rule());
             }
-            if (schemeRepository.findBySlug(entry.slug()).isPresent()) {
-                continue;
-            }
             LocalDate deadlineDate = (entry.deadline() != null && !entry.deadline().isBlank())
                     ? LocalDate.parse(entry.deadline())
                     : null;
+            Optional<Scheme> existingOpt = schemeRepository.findBySlug(entry.slug());
+            if (existingOpt.isPresent()) {
+                Scheme existing = existingOpt.get();
+                boolean changed = false;
+                if ((existing.getDocumentsRequired() == null || existing.getDocumentsRequired().isEmpty())
+                        && entry.documentsRequired() != null && !entry.documentsRequired().isEmpty()) {
+                    existing.setDocumentsRequired(entry.documentsRequired());
+                    changed = true;
+                }
+                if ((existing.getApplyUrl() == null || existing.getApplyUrl().isBlank())
+                        && entry.applyUrl() != null && !entry.applyUrl().isBlank()) {
+                    existing.setApplyUrl(entry.applyUrl());
+                    changed = true;
+                }
+                if ((existing.getSourceUrl() == null || existing.getSourceUrl().isBlank())
+                        && entry.sourceUrl() != null && !entry.sourceUrl().isBlank()) {
+                    existing.setSourceUrl(entry.sourceUrl());
+                    changed = true;
+                }
+                if (existing.getDeadline() == null && deadlineDate != null) {
+                    existing.setDeadline(deadlineDate);
+                    changed = true;
+                }
+                if (changed) {
+                    existing.setUpdatedAt(Instant.now());
+                    schemeRepository.save(existing);
+                    enriched++;
+                }
+                continue;
+            }
             Scheme saved = schemeRepository.save(Scheme.builder()
                     .slug(entry.slug())
                     .name(entry.name())
@@ -96,7 +143,10 @@ public class SchemeSeedLoader implements ApplicationRunner {
             }
             inserted++;
         }
-        log.info("Scheme seed loader complete: {} new schemes inserted (total in seed: {})", inserted, entries.size());
+        if ((inserted > 0 || enriched > 0) && cacheService != null) {
+            cacheService.bumpCatalogVersion();
+        }
+        log.info("Scheme seed loader complete: {} new schemes inserted, {} existing schemes backfilled (total in seed: {})", inserted, enriched, entries.size());
     }
 
     public record SeedEntry(
@@ -106,10 +156,10 @@ public class SchemeSeedLoader implements ApplicationRunner {
             String level,
             String state,
             Map<String, String> benefits,
-            List<String> documentsRequired,
+            @JsonProperty("documents_required") @JsonAlias("documentsRequired") List<String> documentsRequired,
             String deadline,
-            String applyUrl,
-            String sourceUrl,
+            @JsonProperty("apply_url") @JsonAlias("applyUrl") String applyUrl,
+            @JsonProperty("source_url") @JsonAlias("sourceUrl") String sourceUrl,
             Boolean active,
             Map<String, Object> rule
     ) {

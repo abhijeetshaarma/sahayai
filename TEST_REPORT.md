@@ -82,3 +82,14 @@
   - `POST /api/chat` (`state: "Odisha"`, Odisha senior farmer aged 65, 2 acres, ₹80,000 income): returned `state: "Odisha"`, structured `ruleTrace` on evaluated schemes, and `benefitStack` (`estimatedAnnualDirectCashInr: 22000`, `rawAnnualDirectCashBeforeDeductionInr: 28000`, `estimatedHealthCoverInr: 500000`, conflicts `['HEALTH_HOSPITALIZATION_COVER', 'SOCIAL_SECURITY_PENSION']`).
   - `GET /api/schemes/{id}/citations?limit=3` -> returned real PDF chunk snippet from `antyodaya-gruha-odisha.pdf`.
   - `POST /api/schemes/evaluate` (What-If simulation `Maharashtra`, female, 32, ₹1,80,000) -> `ELIGIBLE: 8`, `estimatedAnnualDirectCashInr: 21600`, `ladki-bahin-maharashtra=ELIGIBLE`, `subhadra-yojana-odisha=NOT_ELIGIBLE` with `FALSE` trace check.
+
+## 12. Document Readiness Checklist, Scheme Comparison Matrix & Final Verification (2026-12-08)
+- **Core Service (`mvn verify`):** `75` unit tests (`ChecklistPdfServiceTest` +2 verifying OpenPDF text readiness `%`, `[READY]`/`[MISSING]`, `₹ -> Rs.` sanitization, and alias matching) + `1` Testcontainers `CoreServiceIntegrationIT` (verifying `pm-kisan.documentsRequired[0]` & `applyUrl` seed backfill, `?checkedDocs=` single PDF, and `POST /api/export/checklist` combined PDF) -> **BUILD SUCCESS** (`53.160 s`, exit code `0`).
+- **AI Service (`ruff check .` & `pytest -v`):** **All checks passed!**; **22 passed, 1 warning in 16.07s**.
+- **Frontend (`npm run lint && npm run build`):** Zero ESLint warnings/errors; production build succeeded across all 10 static routes (`/` and `/schemes` updated with `DocumentReadinessWidget` and `SchemeComparisonBarAndModal`).
+- **Live Stack E2E & Eval Verification (`:3000`, `:8080`, `:8000`):**
+  - `GET /api/health` -> `UP` (`schemesSeeded: 77`, `chunksIndexed: 78`, `officesSeeded: 35`); `GET /health` -> `UP`; `GET http://localhost:3000/` & `/schemes` -> `200 OK`.
+  - `GET /api/schemes?size=100` -> verified `pm-kisan` backfilled `documentsRequired` (`4` documents) and `applyUrl: https://pmkisan.gov.in/`.
+  - `POST /api/chat` (`state: "Odisha"`, senior farmer) -> `ELIGIBLE: 15`, `pm-kisan docs: 4`, `netCash: 22000`, `conflicts: ['HEALTH_HOSPITALIZATION_COVER', 'SOCIAL_SECURITY_PENSION']`.
+  - `GET /api/export/checklist/{pmk_id}?checkedDocs=Aadhaar+Card&checkedDocs=Bank+Passbook` (`572` extracted chars) & `POST /api/export/checklist` combined 2-scheme PDF (`1058` extracted chars): both `%PDF-` valid, verified `"Document Readiness:"`, `"[READY]"`, `"[MISSING]"`, and zero `"????"` via PyMuPDF.
+  - `POST /api/admin/eval/run`: run `75e1d3f4-6540-4173-ba27-e3a12b7516c2` -> `total_questions: 25`, `retrieval_top5_recall: 1.0`, `eligibility_accuracy: 1.0`, `language_detection_accuracy: 1.0`.

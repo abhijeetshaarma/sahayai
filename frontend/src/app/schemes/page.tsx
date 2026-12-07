@@ -3,9 +3,19 @@
 import React, { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { SchemeItem, apiFetch, checklistPdfUrl } from "@/lib/api";
+import {
+  CHECKED_DOCS_EVENT,
+  ComparableScheme,
+  fromSchemeItem,
+  loadCheckedDocuments,
+  saveCheckedDocuments,
+  toggleDocumentChecked,
+} from "@/lib/documents";
 import { INDIA_STATES_AND_UTS } from "@/lib/states";
 import { NearestOfficeDrawer } from "@/components/NearestOfficeDrawer";
-import { Bell, ExternalLink, FileDown, MapPin } from "lucide-react";
+import { DocumentReadinessWidget } from "@/components/DocumentReadinessWidget";
+import { SchemeComparisonBarAndModal } from "@/components/SchemeComparisonModal";
+import { Bell, Columns3, ExternalLink, FileDown, MapPin } from "lucide-react";
 
 interface PageResponse {
   content: SchemeItem[];
@@ -26,6 +36,20 @@ export default function SchemesPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [officeCategory, setOfficeCategory] = useState<{ category: string; title: string } | null>(null);
+
+  const [checkedDocs, setCheckedDocs] = useState<string[]>([]);
+  const [comparedSchemes, setComparedSchemes] = useState<ComparableScheme[]>([]);
+
+  useEffect(() => {
+    setCheckedDocs(loadCheckedDocuments());
+    const sync = () => setCheckedDocs(loadCheckedDocuments());
+    window.addEventListener(CHECKED_DOCS_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(CHECKED_DOCS_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
 
   useEffect(() => {
     const load = async () => {
@@ -52,6 +76,26 @@ export default function SchemesPage() {
     void load();
   }, [category, level, stateFilter, page]);
 
+  const handleToggleDoc = (docLabel: string, currentlyChecked: boolean) => {
+    const updated = toggleDocumentChecked(docLabel, currentlyChecked, checkedDocs);
+    setCheckedDocs(updated);
+    saveCheckedDocuments(updated);
+  };
+
+  const handleToggleCompare = (item: SchemeItem) => {
+    setError(null);
+    setComparedSchemes((prev) => {
+      if (prev.some((x) => x.schemeId === item.id)) {
+        return prev.filter((x) => x.schemeId !== item.id);
+      }
+      if (prev.length >= 3) {
+        setNotice("You can compare up to 3 schemes side-by-side. Remove one to add another.");
+        return prev;
+      }
+      return [...prev, fromSchemeItem(item)];
+    });
+  };
+
   const handleRemind = async (schemeId: string, name: string) => {
     setError(null);
     setNotice(null);
@@ -71,12 +115,12 @@ export default function SchemesPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Scheme Directory</h1>
           <p className="text-sm text-slate-600">
-            Browse curated Central and Odisha State schemes with deterministic eligibility rules.
+            Browse curated Central, State & UT welfare schemes, check document readiness, and compare up to 3 schemes side-by-side.
           </p>
         </div>
 
@@ -139,12 +183,13 @@ export default function SchemesPage() {
         <div className="grid gap-4 md:grid-cols-2">
           {schemes.map((s) => {
             const title = s.name?.[lang] || s.name?.en || s.slug;
+            const isCompared = comparedSchemes.some((x) => x.schemeId === s.id);
             return (
               <div
                 key={s.id}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+                className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs"
               >
-                <div>
+                <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-emerald-700">
                       {s.category}
@@ -156,32 +201,39 @@ export default function SchemesPage() {
                     </span>
                   </div>
 
-                  <h2 className="mt-2 text-base font-bold text-slate-900">{title}</h2>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                    {s.benefits?.[lang] || s.benefits?.en}
-                  </p>
+                  <div>
+                    <h2 className="text-base font-bold text-slate-900">{title}</h2>
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                      {s.benefits?.[lang] || s.benefits?.en}
+                    </p>
+                  </div>
 
-                  {s.documentsRequired?.length > 0 && (
-                    <div className="mt-3">
-                      <div className="text-[11px] font-semibold text-slate-700">Documents:</div>
-                      <div className="mt-1 flex flex-wrap gap-1">
-                        {s.documentsRequired.map((doc) => (
-                          <span
-                            key={doc}
-                            className="rounded bg-amber-50 px-2 py-0.5 text-[11px] text-amber-900"
-                          >
-                            {doc}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                  <DocumentReadinessWidget
+                    schemeId={s.id}
+                    requiredDocs={s.documentsRequired}
+                    checkedDocs={checkedDocs}
+                    onToggleDoc={handleToggleDoc}
+                    compact
+                  />
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-                  <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      data-testid={`compare-btn-${s.slug}`}
+                      onClick={() => handleToggleCompare(s)}
+                      className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold ring-1 transition ${
+                        isCompared
+                          ? "bg-emerald-600 text-white ring-emerald-600"
+                          : "bg-white text-slate-700 ring-slate-300 hover:bg-emerald-50 hover:text-emerald-800"
+                      }`}
+                    >
+                      <Columns3 className="h-3.5 w-3.5" />
+                      {isCompared ? "Compared ✓" : "Compare"}
+                    </button>
                     <a
-                      href={checklistPdfUrl(s.id)}
+                      href={checklistPdfUrl(s.id, checkedDocs)}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline"
@@ -245,6 +297,16 @@ export default function SchemesPage() {
           Next
         </button>
       </div>
+
+      <SchemeComparisonBarAndModal
+        selectedSchemes={comparedSchemes}
+        checkedDocs={checkedDocs}
+        lang={lang}
+        onRemoveScheme={(id) =>
+          setComparedSchemes((prev) => prev.filter((x) => x.schemeId !== id))
+        }
+        onClearAll={() => setComparedSchemes([])}
+      />
 
       <NearestOfficeDrawer
         category={officeCategory?.category || null}

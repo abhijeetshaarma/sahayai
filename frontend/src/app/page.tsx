@@ -22,6 +22,7 @@ import {
   BookOpen,
   CheckCircle2,
   Coins,
+  Columns3,
   FileDown,
   FileSearch,
   Globe,
@@ -44,6 +45,16 @@ import { NearestOfficeDrawer } from "@/components/NearestOfficeDrawer";
 import { RuleProofDrawer } from "@/components/RuleProofDrawer";
 import { BenefitStackerBanner } from "@/components/BenefitStackerBanner";
 import { WhatIfDrawer } from "@/components/WhatIfDrawer";
+import { DocumentReadinessWidget } from "@/components/DocumentReadinessWidget";
+import { SchemeComparisonBarAndModal } from "@/components/SchemeComparisonModal";
+import {
+  CHECKED_DOCS_EVENT,
+  ComparableScheme,
+  fromEligibilityItem,
+  loadCheckedDocuments,
+  saveCheckedDocuments,
+  toggleDocumentChecked,
+} from "@/lib/documents";
 
 interface BrowserSpeechRecognitionEvent {
   results: ArrayLike<ArrayLike<{ transcript: string }>>;
@@ -212,8 +223,41 @@ export default function ChatPage() {
     breakdown: SchemeBenefitBreakdown | null;
   } | null>(null);
   const [whatIfOpen, setWhatIfOpen] = useState(false);
+  const [checkedDocs, setCheckedDocs] = useState<string[]>([]);
+  const [comparedSchemes, setComparedSchemes] = useState<ComparableScheme[]>([]);
 
   const hasConversation = turns.length > 0;
+
+  useEffect(() => {
+    setCheckedDocs(loadCheckedDocuments());
+    const sync = () => setCheckedDocs(loadCheckedDocuments());
+    window.addEventListener(CHECKED_DOCS_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(CHECKED_DOCS_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  const handleToggleDoc = (docLabel: string, currentlyChecked: boolean) => {
+    const updated = toggleDocumentChecked(docLabel, currentlyChecked, checkedDocs);
+    setCheckedDocs(updated);
+    saveCheckedDocuments(updated);
+  };
+
+  const handleToggleCompare = (item: EligibilityItem, benefitDisplay?: string) => {
+    setError(null);
+    setComparedSchemes((prev) => {
+      if (prev.some((x) => x.schemeId === item.schemeId)) {
+        return prev.filter((x) => x.schemeId !== item.schemeId);
+      }
+      if (prev.length >= 3) {
+        setError("You can compare up to 3 schemes side-by-side. Remove one from the comparison bar to add another.");
+        return prev;
+      }
+      return [...prev, fromEligibilityItem(item, benefitDisplay)];
+    });
+  };
 
   useEffect(() => {
     Promise.allSettled([
@@ -907,9 +951,36 @@ export default function ChatPage() {
                                         {item.reasons[0]}
                                       </div>
                                     )}
+                                    {(currentTab === "ELIGIBLE" || currentTab === "NEED_INFO") &&
+                                      item.documentsRequired?.length > 0 && (
+                                        <div className="mt-2">
+                                          <DocumentReadinessWidget
+                                            schemeId={item.schemeId}
+                                            requiredDocs={item.documentsRequired}
+                                            checkedDocs={checkedDocs}
+                                            onToggleDoc={handleToggleDoc}
+                                            compact
+                                          />
+                                        </div>
+                                      )}
                                   </div>
 
                                   <div className="flex flex-wrap items-center gap-1.5">
+                                    <button
+                                      type="button"
+                                      data-testid={`compare-btn-${item.slug}`}
+                                      onClick={() => handleToggleCompare(item, br?.displayValue)}
+                                      className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 font-medium ring-1 transition ${
+                                        comparedSchemes.some((x) => x.schemeId === item.schemeId)
+                                          ? "bg-emerald-600 text-white ring-emerald-600"
+                                          : "bg-white text-slate-700 ring-slate-300 hover:bg-emerald-50 hover:text-emerald-900"
+                                      }`}
+                                    >
+                                      <Columns3 className="h-3.5 w-3.5" />
+                                      {comparedSchemes.some((x) => x.schemeId === item.schemeId)
+                                        ? "Compared ?"
+                                        : "Compare"}
+                                    </button>
                                     <button
                                       type="button"
                                       data-testid={`rule-proof-btn-${item.slug}`}
@@ -954,7 +1025,7 @@ export default function ChatPage() {
                                           {t.remindBtn}
                                         </button>
                                         <a
-                                          href={checklistPdfUrl(item.schemeId)}
+                                          href={checklistPdfUrl(item.schemeId, checkedDocs)}
                                           target="_blank"
                                           rel="noreferrer"
                                           className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 font-medium text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-50"
@@ -1108,7 +1179,19 @@ export default function ChatPage() {
         lang={lang}
         chatSources={ruleProofState?.sources || []}
         benefitBreakdown={ruleProofState?.breakdown || null}
+        checkedDocs={checkedDocs}
+        onToggleDoc={handleToggleDoc}
         onClose={() => setRuleProofState(null)}
+      />
+
+      <SchemeComparisonBarAndModal
+        selectedSchemes={comparedSchemes}
+        checkedDocs={checkedDocs}
+        lang={lang}
+        onRemoveScheme={(id) =>
+          setComparedSchemes((prev) => prev.filter((x) => x.schemeId !== id))
+        }
+        onClearAll={() => setComparedSchemes([])}
       />
 
       <WhatIfDrawer
