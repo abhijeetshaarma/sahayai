@@ -32,6 +32,63 @@ export interface SchemeItem {
   ruleVersion: number | null;
 }
 
+export interface RuleCheckTrace {
+  field: string;
+  operator: string;
+  expectedValue: unknown;
+  actualValue: unknown;
+  status: "TRUE" | "FALSE" | "UNKNOWN";
+  summary: string;
+  explanation: string;
+  groupLogic: string;
+}
+
+export interface SchemeCitationItem {
+  chunkId: number;
+  sourceFile: string;
+  page: number | null;
+  section: string | null;
+  lang: string | null;
+  snippet: string;
+}
+
+export interface SchemeBenefitBreakdown {
+  slug: string;
+  benefitType: string;
+  annualCashInr: number;
+  oneTimeGrantInr: number;
+  healthCoverInr: number;
+  displayValue: string;
+  conflictGroup: string | null;
+  excludedFromStack: boolean;
+  conflictWithSlugs: string[];
+  approximate: boolean;
+  note: string;
+}
+
+export interface ConflictGroupWarning {
+  groupId: string;
+  title: string;
+  schemeSlugs: string[];
+  keptSlug: string;
+  deductedAnnualInr: number;
+  deductedOneTimeInr: number;
+  deductedHealthCoverInr: number;
+  explanation: string;
+}
+
+export interface BenefitStackSummary {
+  estimatedAnnualDirectCashInr: number;
+  rawAnnualDirectCashBeforeDeductionInr: number;
+  estimatedOneTimeGrantsInr: number;
+  estimatedHealthCoverInr: number;
+  eligibleCount: number;
+  quantifiedSchemesCount: number;
+  conflicts: ConflictGroupWarning[];
+  schemeBreakdowns: SchemeBenefitBreakdown[];
+  disclaimer: string;
+}
+
 export interface EligibilityItem {
   schemeId: string;
   slug: string;
@@ -46,6 +103,7 @@ export interface EligibilityItem {
   status: "ELIGIBLE" | "NOT_ELIGIBLE" | "NEED_INFO";
   missingFields: string[];
   reasons: string[];
+  ruleTrace?: RuleCheckTrace[];
 }
 
 export interface ChatSource {
@@ -54,6 +112,7 @@ export interface ChatSource {
   section: string | null;
   slug: string | null;
   score: number;
+  snippet?: string;
 }
 
 export interface ChatResponse {
@@ -64,8 +123,16 @@ export interface ChatResponse {
   profile: Record<string, unknown>;
   eligibility: EligibilityItem[];
   nextQuestion: { field: string; schemesUnlocked: number } | null;
+  benefitStack?: BenefitStackSummary | null;
   sources: ChatSource[];
   latencyMs: number;
+}
+
+export interface EvaluateProfileResponse {
+  profile: Record<string, unknown>;
+  results: EligibilityItem[];
+  nextQuestion: { field?: string; schemesUnlocked?: number } | null;
+  benefitStack: BenefitStackSummary;
 }
 
 function getTokens(): { access: string | null; refresh: string | null } {

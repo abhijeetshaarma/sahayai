@@ -169,7 +169,21 @@ class CoreServiceIntegrationIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"occupation\":\"farmer\",\"land_acres\":2}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.results[?(@.slug=='test-scheme-it')].status", hasItem("ELIGIBLE")));
+                .andExpect(jsonPath("$.results[?(@.slug=='test-scheme-it')].status", hasItem("ELIGIBLE")))
+                .andExpect(jsonPath("$.results[?(@.slug=='test-scheme-it')].ruleTrace", not(empty())))
+                .andExpect(jsonPath("$.benefitStack.eligibleCount", greaterThanOrEqualTo(1)));
+
+        mockMvc.perform(post("/api/schemes/evaluate")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + citizenAuth.accessToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"state\":\"Maharashtra\",\"gender\":\"female\",\"age\":32,\"annual_income\":180000}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.benefitStack.estimatedAnnualDirectCashInr", greaterThanOrEqualTo(18000)))
+                .andExpect(jsonPath("$.results[?(@.slug=='ladki-bahin-maharashtra')].ruleTrace", not(empty())));
+
+        mockMvc.perform(get("/api/schemes/" + schemeId + "/citations"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
 
         // PMAY-U 2.0 must return NEED_INFO when urban/pucca-house criteria are unconfirmed
         mockMvc.perform(post("/internal/eligibility/evaluate")

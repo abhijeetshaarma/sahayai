@@ -41,4 +41,16 @@ public final class AnyNode implements RuleNode {
         }
         return new NodeEvaluation(TruthValue.FALSE, List.of(), List.copyOf(reasons));
     }
+
+    @Override
+    public void collectTrace(
+            Map<String, Object> profile,
+            String groupLogic,
+            boolean negated,
+            List<RuleCheckTrace> out
+    ) {
+        for (RuleNode child : children) {
+            child.collectTrace(profile, "ANY", negated, out);
+        }
+    }
 }

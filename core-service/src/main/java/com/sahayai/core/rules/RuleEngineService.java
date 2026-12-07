@@ -68,10 +68,14 @@ public class RuleEngineService {
         for (Scheme scheme : activeSchemes) {
             SchemeRule ruleEntity = rulesByScheme.get(scheme.getId());
             NodeEvaluation ev;
+            List<RuleCheckTrace> trace;
             if (ruleEntity == null || ruleEntity.getRule() == null || ruleEntity.getRule().isEmpty()) {
                 ev = new NodeEvaluation(TruthValue.TRUE, List.of(), List.of());
+                trace = List.of();
             } else {
-                ev = evaluateRuleMap(ruleEntity.getRule(), safeProfile);
+                RuleNode root = ruleParser.parse(ruleEntity.getRule());
+                ev = root.evaluate(safeProfile);
+                trace = root.trace(safeProfile);
             }
 
             results.add(new EvaluationResult(
@@ -87,7 +91,8 @@ public class RuleEngineService {
                     scheme.getSourceUrl(),
                     ev.value().toEligibilityStatus(),
                     ev.missingFields(),
-                    ev.failedReasons()
+                    ev.failedReasons(),
+                    trace
             ));
         }
 

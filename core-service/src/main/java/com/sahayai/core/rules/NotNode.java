@@ -25,4 +25,14 @@ public final class NotNode implements RuleNode {
             case FALSE -> new NodeEvaluation(TruthValue.FALSE, List.of(), List.of("Negated condition was satisfied"));
         };
     }
+
+    @Override
+    public void collectTrace(
+            Map<String, Object> profile,
+            String groupLogic,
+            boolean negated,
+            List<RuleCheckTrace> out
+    ) {
+        child.collectTrace(profile, "NOT", !negated, out);
+    }
 }

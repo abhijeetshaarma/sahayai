@@ -180,4 +180,169 @@ public final class ConditionNode implements RuleNode {
         }
         return Optional.empty();
     }
+
+    @Override
+    public void collectTrace(
+            Map<String, Object> profile,
+            String groupLogic,
+            boolean negated,
+            List<RuleCheckTrace> out
+    ) {
+        NodeEvaluation ev = evaluate(profile);
+        TruthValue effective = negated ? ev.value().not() : ev.value();
+        Object actual = profile == null ? null : profile.get(field);
+        String label = formatFieldLabel(field);
+        String expectedDisplay = formatExpectedValue(field, op, expected);
+
+        String summary;
+        String explanation;
+
+        if (effective == TruthValue.UNKNOWN) {
+            summary = label + ": Unverified (required: " + operatorPhrase(op, expectedDisplay, negated) + ")";
+            explanation = "Provide your " + label.toLowerCase(Locale.ROOT)
+                    + " to verify whether it " + (negated ? "avoids: " : "matches: ")
+                    + operatorPhrase(op, expectedDisplay, false) + ".";
+        } else {
+            String actualDisplay = formatFieldValue(field, actual);
+            if ("between".equals(op) && effective == TruthValue.TRUE && !negated) {
+                summary = label + ": " + actualDisplay + " ∈ " + expectedDisplay;
+            } else if ("in".equals(op) && effective == TruthValue.TRUE && !negated) {
+                summary = label + ": " + actualDisplay + " ∈ " + expectedDisplay;
+            } else if (effective == TruthValue.TRUE) {
+                summary = label + ": " + actualDisplay + " " + symbolForOperator(op, negated) + " " + expectedDisplay;
+            } else {
+                summary = label + ": " + actualDisplay + " (requires " + operatorPhrase(op, expectedDisplay, negated) + ")";
+            }
+
+            if (effective == TruthValue.TRUE) {
+                explanation = label + " (" + actualDisplay + ") satisfies the rule condition: "
+                        + operatorPhrase(op, expectedDisplay, negated) + ".";
+            } else {
+                explanation = label + " (" + actualDisplay + ") does not meet the rule requirement: "
+                        + operatorPhrase(op, expectedDisplay, negated) + ".";
+            }
+        }
+
+        out.add(new RuleCheckTrace(
+                field,
+                negated ? "not(" + op + ")" : op,
+                expected,
+                actual,
+                effective,
+                summary,
+                explanation,
+                groupLogic != null ? groupLogic : "DIRECT"
+        ));
+    }
+
+    private static String formatFieldLabel(String field) {
+        return switch (field) {
+            case "occupation" -> "Occupation";
+            case "state" -> "State Domicile";
+            case "age" -> "Age";
+            case "annual_income" -> "Annual Income";
+            case "gender" -> "Gender";
+            case "social_category" -> "Social Category";
+            case "land_acres" -> "Land Holding";
+            case "education_level" -> "Education Level";
+            case "residence_type" -> "Residence Area";
+            case "owns_pucca_house" -> "Pucca House Ownership";
+            case "marital_status" -> "Marital Status";
+            case "disability" -> "Certified Disability";
+            case "district" -> "District";
+            default -> field.replace('_', ' ');
+        };
+    }
+
+    private static String formatFieldValue(String field, Object val) {
+        if (val == null) {
+            return "Unverified";
+        }
+        if ("annual_income".equals(field)) {
+            Optional<BigDecimal> num = toBigDecimal(val);
+            if (num.isPresent()) {
+                return formatCompactInr(num.get());
+            }
+        }
+        if ("land_acres".equals(field)) {
+            return val + " acres";
+        }
+        if (val instanceof Boolean b) {
+            return b ? "Yes" : "No";
+        }
+        return val.toString().replace('_', ' ');
+    }
+
+    private static String formatCompactInr(BigDecimal amount) {
+        long rounded = Math.round(amount.doubleValue());
+        if (rounded >= 100000 && (rounded % 10000 == 0 || rounded % 1000 == 999)) {
+            double lakhs = (rounded % 1000 == 999 ? rounded + 1 : rounded) / 100000.0;
+            String numStr = (lakhs == Math.floor(lakhs))
+                    ? String.valueOf((long) lakhs)
+                    : String.format(Locale.ROOT, "%.2f", lakhs).replaceAll("0+$", "").replaceAll("\\.$", "");
+            return "₹" + numStr + "L";
+        }
+        return "₹" + String.format(Locale.US, "%,d", rounded);
+    }
+
+    private static String formatExpectedValue(String field, String op, Object expected) {
+        if (expected == null) {
+            return "any";
+        }
+        if ("between".equals(op) && expected instanceof List<?> bounds && bounds.size() == 2) {
+            return "[" + formatFieldValue(field, bounds.get(0)) + ", " + formatFieldValue(field, bounds.get(1)) + "]";
+        }
+        if (("in".equals(op) || "not_in".equals(op)) && expected instanceof Collection<?> coll) {
+            List<String> formatted = coll.stream().map(v -> formatFieldValue(field, v)).toList();
+            return "[" + String.join(", ", formatted) + "]";
+        }
+        return formatFieldValue(field, expected);
+    }
+
+    private static String symbolForOperator(String op, boolean negated) {
+        if (negated) {
+            return switch (op) {
+                case "eq" -> "≠";
+                case "ne" -> "=";
+                case "lt" -> "≥";
+                case "lte" -> ">";
+                case "gt" -> "≤";
+                case "gte" -> "<";
+                case "in" -> "∉";
+                case "not_in" -> "∈";
+                case "between" -> "∉";
+                default -> "not " + op;
+            };
+        }
+        return switch (op) {
+            case "eq" -> "=";
+            case "ne" -> "≠";
+            case "lt" -> "<";
+            case "lte" -> "≤";
+            case "gt" -> ">";
+            case "gte" -> "≥";
+            case "in" -> "∈";
+            case "not_in" -> "∉";
+            case "between" -> "∈";
+            case "exists" -> "present";
+            default -> op;
+        };
+    }
+
+    private static String operatorPhrase(String op, String expectedDisplay, boolean negated) {
+        String base = switch (op) {
+            case "eq" -> "= " + expectedDisplay;
+            case "ne" -> "≠ " + expectedDisplay;
+            case "lt" -> "< " + expectedDisplay;
+            case "lte" -> "≤ " + expectedDisplay;
+            case "gt" -> "> " + expectedDisplay;
+            case "gte" -> "≥ " + expectedDisplay;
+            case "in" -> "one of " + expectedDisplay;
+            case "not_in" -> "not in " + expectedDisplay;
+            case "between" -> "within " + expectedDisplay;
+            case "exists" -> "provided";
+            default -> op + " " + expectedDisplay;
+        };
+        return negated ? "NOT (" + base + ")" : base;
+    }
 }

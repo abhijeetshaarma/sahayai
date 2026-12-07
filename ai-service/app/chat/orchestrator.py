@@ -131,6 +131,7 @@ def process_chat_message(
     eval_payload = evaluate_via_core_service(merged_profile)
     eligibility = eval_payload.get("results", [])
     next_question = eval_payload.get("nextQuestion")
+    benefit_stack = eval_payload.get("benefitStack")
 
     # Step 6 & 7: Hybrid retrieval + citation filtering + grounded answer synthesis
     chunks = hybrid_search(message, limit=12)
@@ -168,6 +169,7 @@ def process_chat_message(
         "merged_profile": merged_profile,
         "eligibility": eligibility,
         "next_question": active_next_q,
+        "benefit_stack": benefit_stack,
         "sources": [
             {
                 "source_file": c["source_file"],
@@ -175,6 +177,7 @@ def process_chat_message(
                 "section": c["section"],
                 "slug": c["slug"],
                 "score": c["score"],
+                "snippet": (c["content"][:400] + "...") if len(c.get("content") or "") > 400 else c.get("content", ""),
             }
             for c in chunk_dicts
         ],

@@ -54,6 +54,7 @@ def test_chat_orchestrator_filters_not_eligible_citations_and_preserves_utf8(mon
                 {"slug": "pmegp", "status": "NOT_ELIGIBLE", "missingFields": []},
             ],
             "nextQuestion": {"field": "state", "schemesUnlocked": 2},
+            "benefitStack": {"estimatedAnnualDirectCashInr": 12000, "eligibleCount": 1, "conflicts": []},
         },
     )
     monkeypatch.setattr(
@@ -77,6 +78,8 @@ def test_chat_orchestrator_filters_not_eligible_citations_and_preserves_utf8(mon
     source_slugs = [s["slug"] for s in resp["sources"]]
     assert "pmegp" not in source_slugs
     assert source_slugs[0] == "pm-vidyalaxmi"
+    assert resp["sources"][0]["snippet"] == "PM-Vidyalaxmi student loan"
+    assert resp["benefit_stack"]["estimatedAnnualDirectCashInr"] == 12000
     assert "Grounded Official References" not in resp["answer"]
 
 

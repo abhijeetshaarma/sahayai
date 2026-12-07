@@ -42,4 +42,16 @@ public final class AllNode implements RuleNode {
         }
         return new NodeEvaluation(TruthValue.TRUE, List.of(), List.of());
     }
+
+    @Override
+    public void collectTrace(
+            Map<String, Object> profile,
+            String groupLogic,
+            boolean negated,
+            List<RuleCheckTrace> out
+    ) {
+        for (RuleNode child : children) {
+            child.collectTrace(profile, "ALL", negated, out);
+        }
+    }
 }

@@ -53,3 +53,11 @@
 - [x] Expand seed data to **77 curated Central, State & UT schemes** (covering all 28 States + 8 UTs), **78 ingested PDFs** (`0` errors, Urdu/Tahoma font rendering + `\x00` strip), **35 Pan-India offices**, and **25 evaluation questions**
 - [x] Upgrade `frontend` (`Navbar` searchable 22-language selector, `register` 23-language dropdown, `/schemes` & `/offices` & `/profile` 28-State + 8-UT filters, regional BCP-47 Web Speech API fallback)
 - [x] Verify `mvn verify` (`70` unit + `1` IT), `ruff` + `pytest` (`22/22`), `npm run lint && npm run build`, `run_eval.py` (`25/25`: `1.0` across all metrics), and live E2E checks across EN/HI/OR/TA/MR/BN/TE
+
+## UI/UX Upgrade, Glass-Box Rule Audit Trail, Benefit Stacker & What-If Simulator (`feat/ui-audit-trail-benefit-stacker`)
+- [x] Consolidate `Navbar.tsx` language switcher into a single unified `22+ Languages` selector and expand `i18n.ts` dynamic localization across all 23 languages
+- [x] Add pre-chat 3-column Quick Explore & Live Coverage Strip (`36 States & UTs`, live `/api/health` counts, 5 Life Stage chips, capabilities), State/UT Quick Selector Pill in chat input bar (`ChatService.ChatRequest.state`), high-contrast `#059669` Send button, and auto-collapse of Hero + Quick Explore strip on first message
+- [x] Implement deterministic `RuleCheckTrace` across `RuleNode` implementations, `EvaluationResult`, and `RuleEngineService`, plus `GET /api/schemes/{id}/citations` and `orchestrator.py` snippet forwarding
+- [x] Build `RuleProofDrawer.tsx` (`"View Rule Proof"` button on every scheme card showing condition checks + real `document_chunks` PDF citations)
+- [x] Implement `BenefitStackerService` (77-scheme classification + 8 mutual-exclusion/overlap conflict groups) + `BenefitStackerBanner.tsx` & interactive `WhatIfDrawer.tsx` (`POST /api/schemes/evaluate` + live deltas + profile save)
+- [x] Verify `mvn verify` (`73` unit + `1` IT), `ruff` + `pytest` (`22/22`), `npm run lint && npm run build` (`10` routes), and live E2E verification (`:3000`, `:8080`, `:8000`)

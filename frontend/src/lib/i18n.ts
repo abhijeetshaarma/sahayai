@@ -1,3 +1,5 @@
+import { getLanguageMeta } from "@/lib/languages";
+
 export type Lang = string;
 
 export const LANG_LABELS: Record<string, string> = {
@@ -6,45 +8,51 @@ export const LANG_LABELS: Record<string, string> = {
   or: "ଓଡ଼ିଆ",
 };
 
-export const UI_TEXT: Record<string, Record<string, string>> = {
-  en: {
-    brand: "SahayAI",
-    tagline: "Pan-India 22-Language Scheme Finder",
-    navChat: "Assistant",
-    navSchemes: "Schemes",
-    navOffices: "Offices",
-    navProfile: "Profile",
-    navAdmin: "Admin",
-    navLogin: "Sign In",
-    navLogout: "Sign Out",
-    heroTitle: "Discover Central, State & UT Welfare Schemes Across India",
-    heroSub: "Type or speak in English or any of India's 22 Eighth Schedule languages. Eligibility is verified deterministically—never guessed by AI.",
-    chatPlaceholder: "Ask in any Indian language (e.g., I am a farmer in Maharashtra / ଓଡ଼ିଶା / தமிழ்நாடு...)",
-    send: "Send",
-    voiceStart: "Speak",
-    voiceStop: "Listening...",
-    eligible: "Eligible",
-    needInfo: "Need Info",
-    notEligible: "Not Eligible",
-    downloadChecklist: "Download Checklist PDF",
-    helpfulYes: "Helpful",
-    helpfulNo: "Not Helpful",
-    citations: "Official Sources",
-    signInPrompt: "Sign in to chat and save your profile eligibility",
-    activeConsultation: "Active Consultation · Deterministic Rule Engine + Pan-India RAG",
-    newChat: "New Chat",
-    citizenProfile: "Citizen Profile:",
-    missingPrefix: "Missing",
-    unlocksSchemes: "schemes",
-    officeBtn: "Office",
-    remindBtn: "Remind",
-    pdfBtn: "PDF",
-    listenBtn: "Listen",
-    sample1: "I am a woman aged 32 in Maharashtra with Rs 1.8 lakh income.",
-    sample2: "मैं अनुसूचित जाति का छात्र हूँ, आय 1.5 लाख रुपये है।",
-    sample3: "ମୁଁ ଓଡ଼ିଶାର ଜଣେ ମହିଳା, ମୋ ବୟସ ୩୦ ବର୍ଷ, ବାର୍ଷିକ ଆୟ ୧.୫ ଲକ୍ଷ।",
-    sample4: "தமிழ்நாட்டில் கலைஞர் மகளிர் உரிமைத் தொகை திட்டத்தில் மாதம் எவ்வளவு கிடைக்கும்?",
-  },
+const BASE_EN: Record<string, string> = {
+  brand: "SahayAI",
+  tagline: "Pan-India 22-Language Scheme Finder",
+  navChat: "Assistant",
+  navSchemes: "Schemes",
+  navOffices: "Offices",
+  navProfile: "Profile",
+  navAdmin: "Admin",
+  navLogin: "Sign In",
+  navLogout: "Sign Out",
+  heroTitle: "Discover Central, State & UT Welfare Schemes Across India",
+  heroSub:
+    "Type or speak in English or any of India's 22 Eighth Schedule languages. Eligibility is verified deterministically—never guessed by AI.",
+  chatPlaceholder:
+    "Ask in any Indian language (e.g., I am a farmer in Maharashtra / ଓଡ଼ିଶା / தமிழ்நாடு...)",
+  send: "Send",
+  voiceStart: "Speak",
+  voiceStop: "Listening...",
+  eligible: "Eligible",
+  needInfo: "Need Info",
+  notEligible: "Not Eligible",
+  downloadChecklist: "Download Checklist PDF",
+  helpfulYes: "Helpful",
+  helpfulNo: "Not Helpful",
+  citations: "Official Sources",
+  signInPrompt: "Sign in to chat and save your profile eligibility",
+  activeConsultation: "Active Consultation · Deterministic Rule Engine + Pan-India RAG",
+  newChat: "New Chat",
+  citizenProfile: "Citizen Profile:",
+  missingPrefix: "Missing",
+  unlocksSchemes: "schemes",
+  officeBtn: "Office",
+  remindBtn: "Remind",
+  pdfBtn: "PDF",
+  listenBtn: "Listen",
+  viewRuleProof: "View Rule Proof",
+  whatIfBtn: "What-If Simulator",
+  allIndiaState: "All India",
+  sample1: "I am a woman aged 32 in Maharashtra with Rs 1.8 lakh income.",
+  sample2: "मैं अनुसूचित जाति का छात्र हूँ, आय 1.5 लाख रुपये है।",
+  sample3: "ମୁଁ ଓଡ଼ିଶାର ଜଣେ ମହିଳା, ମୋ ବୟସ ୩୦ ବର୍ଷ, ବାର୍ଷିକ ଆୟ ୧.୫ ଲକ୍ଷ।",
+  sample4: "தமிழ்நாட்டில் கலைஞர் மகளிர் உரிமைத் தொகை திட்டத்தில் மாதம் எவ்வளவு கிடைக்கும்?",
+};
+
+const REGIONAL_OVERRIDES: Record<string, Partial<Record<string, string>>> = {
   hi: {
     brand: "सहायAI",
     tagline: "अखिल भारतीय 22-भाषा योजना सहायक",
@@ -56,15 +64,16 @@ export const UI_TEXT: Record<string, Record<string, string>> = {
     navLogin: "लॉग इन",
     navLogout: "लॉग आउट",
     heroTitle: "भारत भर की केंद्र, राज्य व केंद्र शासित प्रदेश योजनाएं खोजें",
-    heroSub: "अंग्रेजी या भारत की सभी 22 अनुसूचित भाषाओं में पूछें। पात्रता की जांच सटीक नियम इंजन द्वारा की जाती है।",
-    chatPlaceholder: "हिंदी या किसी भी भारतीय भाषा में पूछें (जैसे: मैं उत्तर प्रदेश / ओडिशा का किसान हूँ...)",
+    heroSub:
+      "हिन्दी, अंग्रेजी या भारत की सभी 22 अनुसूचित भाषाओं में पूछें। पात्रता की जांच सटीक नियम इंजन द्वारा की जाती है।",
+    chatPlaceholder:
+      "हिन्दी या किसी भी भारतीय भाषा में पूछें (जैसे: मैं उत्तर प्रदेश / ओडिशा का किसान हूँ...)",
     send: "भेजें",
     voiceStart: "बोलें",
     voiceStop: "सुन रहा है...",
     eligible: "पात्र",
     needInfo: "जानकारी चाहिए",
     notEligible: "अपात्र",
-    downloadChecklist: "दस्तावेज़ चेकलिस्ट PDF",
     helpfulYes: "उपयोगी",
     helpfulNo: "अनुपयोगी",
     citations: "आधिकारिक स्रोत",
@@ -76,12 +85,14 @@ export const UI_TEXT: Record<string, Record<string, string>> = {
     unlocksSchemes: "योजनाएं",
     officeBtn: "कार्यालय",
     remindBtn: "रिमाइंडर",
-    pdfBtn: "PDF",
     listenBtn: "सुनें",
-    sample1: "I am a woman aged 32 in Maharashtra with Rs 1.8 lakh income.",
+    viewRuleProof: "नियम प्रमाण देखें",
+    whatIfBtn: "What-If सिम्युलेटर",
+    allIndiaState: "सम्पूर्ण भारत",
+    sample1: "मैं उत्तर प्रदेश की महिला हूँ, आयु 32 वर्ष, वार्षिक आय 1.5 लाख रुपये।",
     sample2: "मैं अनुसूचित जाति का छात्र हूँ, आय 1.5 लाख रुपये है।",
-    sample3: "ମୁଁ ଓଡ଼ିଶାର ଜଣେ ମହିଳା, ମୋ ବୟସ ୩୦ ବର୍ଷ, ବାର୍ଷିକ ଆୟ ୧.୫ ଲକ୍ଷ।",
-    sample4: "தமிழ்நாட்டில் கலைஞர் மகளிர் உரிமைத் தொகை திட்டத்தில் மாதம் எவ்வளவு கிடைக்கும்?",
+    sample3: "मेरे पास 2 एकड़ जमीन है, मुझे कौन सी किसान योजनाएं मिलेंगी?",
+    sample4: "मध्य प्रदेश लाड़ली बहना और आयुष्मान भारत के नियम दिखाएं।",
   },
   or: {
     brand: "ସହାୟAI",
@@ -94,15 +105,15 @@ export const UI_TEXT: Record<string, Record<string, string>> = {
     navLogin: "ଲଗଇନ୍",
     navLogout: "ଲଗଆଉଟ୍",
     heroTitle: "ଭାରତର ସମସ୍ତ କେନ୍ଦ୍ର ଓ ରାଜ୍ୟ ସରକାରୀ ଯୋଜନା ଖୋଜନ୍ତୁ",
-    heroSub: "ଇଂରାଜୀ କିମ୍ବା ଭାରତର ୨୨ଟି ସ୍ୱୀକୃତ ଭାଷାରେ ପଚାରନ୍ତୁ। ଯୋଗ୍ୟତା ସଠିକ୍ ନିୟମ ଇଞ୍ଜିନ୍ ଦ୍ୱାରା ନିର୍ଣ୍ଣୟ ହୁଏ।",
-    chatPlaceholder: "ଓଡ଼ିଆ କିମ୍ବା ଅନ୍ୟ ଭାରତୀୟ ଭାଷାରେ ଲେଖନ୍ତୁ...",
+    heroSub:
+      "ଓଡ଼ିଆ, ଇଂରାଜୀ କିମ୍ବା ଭାରତର ୨୨ଟି ସ୍ୱୀକୃତ ଭାଷାରେ ପଚାରନ୍ତୁ। ଯୋଗ୍ୟତା ସଠିକ୍ ନିୟମ ଇଞ୍ଜିନ୍ ଦ୍ୱାରା ନିର୍ଣ୍ଣୟ ହୁଏ।",
+    chatPlaceholder: "ଓଡ଼ିଆ କିମ୍ବା ଅନ୍ୟ ଭାରତୀୟ ଭାଷାରେ ଲେଖନ୍ତୁ (ଯଥା: ମୁଁ ଓଡ଼ିଶାର କୃଷକ...)",
     send: "ପଠାନ୍ତୁ",
     voiceStart: "କହନ୍ତୁ",
     voiceStop: "ଶୁଣୁଛି...",
     eligible: "ଯୋଗ୍ୟ",
     needInfo: "ଅଧିକ ତଥ୍ୟ ଆବଶ୍ୟକ",
     notEligible: "ଅଯୋଗ୍ୟ",
-    downloadChecklist: "ଦଲିଲ ଚେକଲିଷ୍ଟ PDF",
     helpfulYes: "ଉପଯୋଗୀ",
     helpfulNo: "ଅନୁପଯୋଗୀ",
     citations: "ସରକାରୀ ସୂତ୍ର",
@@ -114,17 +125,167 @@ export const UI_TEXT: Record<string, Record<string, string>> = {
     unlocksSchemes: "ଯୋଜନା",
     officeBtn: "କାର୍ଯ୍ୟାଳୟ",
     remindBtn: "ସ୍ମାରକ",
-    pdfBtn: "PDF",
     listenBtn: "ଶୁଣନ୍ତୁ",
-    sample1: "I am a woman aged 32 in Maharashtra with Rs 1.8 lakh income.",
-    sample2: "मैं अनुसूचित जाति का छात्र हूँ, आय 1.5 लाख रुपये है।",
-    sample3: "ମୁଁ ଓଡ଼ିଶାର ଜଣେ ମହିଳା, ମୋ ବୟସ ୩୦ ବର୍ଷ, ବାର୍ଷିକ ଆୟ ୧.୫ ଲକ୍ଷ।",
-    sample4: "தமிழ்நாட்டில் கலைஞர் மகளிர் உரிமைத் தொகை திட்டத்தில் மாதம் எவ்வளவு கிடைக்கும்?",
+    viewRuleProof: "ନିୟମ ପ୍ରମାଣ ଦେଖନ୍ତୁ",
+    whatIfBtn: "What-If ସିମୁଲେଟର",
+    allIndiaState: "ସାରା ଭାରତ",
+    sample1: "ମୁଁ ଓଡ଼ିଶାର ଜଣେ ମହିଳା, ମୋ ବୟସ ୩୦ ବର୍ଷ, ବାର୍ଷିକ ଆୟ ୧.୫ ଲକ୍ଷ।",
+    sample2: "ମୁଁ ଓଡ଼ିଶାର ଜଣେ ଚାଷୀ, ମୋର ୨ ଏକର ଜମି ଅଛି।",
+    sample3: "ମୁଁ SC ଛାତ୍ର, ବାର୍ଷିକ ଆୟ ୧.୨ ଲକ୍ଷ ଟଙ୍କା।",
+    sample4: "ସୁଭଦ୍ରା ଯୋଜନା ଏବଂ ଗୋପବନ୍ଧୁ ଜନ ଆରୋଗ୍ୟ ଯୋଜନାର ନିୟମ ଦେଖାନ୍ତୁ।",
+  },
+  ta: {
+    heroTitle: "இந்தியா முழுவதும் உள்ள மத்திய & மாநில நலத்திட்டங்களை கண்டறியுங்கள்",
+    heroSub:
+      "தமிழ், ஆங்கிலம் அல்லது இந்தியாவின் 22 அட்டவணை மொழிகளில் கேளுங்கள். தகுதி விதி இயந்திரத்தால் துல்லியமாக சரிபார்க்கப்படுகிறது.",
+    chatPlaceholder: "தமிழில் அல்லது பிற இந்திய மொழியில் கேளுங்கள் (எ.கா: தமிழ்நாட்டில் பெண், வயது 32...)",
+    send: "அனுப்பு",
+    voiceStart: "பேசு",
+    eligible: "தகுதியுள்ளவை",
+    needInfo: "தகவல் தேவை",
+    notEligible: "தகுதியற்றவை",
+    viewRuleProof: "விதி சான்று",
+    whatIfBtn: "What-If சிமுலேட்டர்",
+    sample1: "தமிழ்நாட்டில் பெண், வயது 32, ஆண்டு வருமானம் 1.5 லட்சம்",
+    sample2: "தமிழ்நாட்டில் கலைஞர் மகளிர் உரிமைத் தொகை திட்டத்தில் மாதம் எவ்வளவு கிடைக்கும்?",
+    sample3: "நான் விவசாயி, 2 ஏக்கர் நிலம் உள்ளது, எந்த திட்டங்கள் கிடைக்கும்?",
+    sample4: "நான் SC மாணவன், குடும்ப வருமானம் 1.5 லட்சம்.",
+  },
+  te: {
+    heroTitle: "భారతదేశవ్యాప్తంగా కేంద్ర మరియు రాష్ట్ర సంక్షేమ పథకాలను కనుగొనండి",
+    heroSub:
+      "తెలుగు, ఇంగ్లీష్ లేదా భారతదేశంలోని 22 షెడ్యూల్డ్ భాషలలో అడగండి. అర్హత ఖచ్చితమైన నియమాల ఇంజిన్ ద్వారా నిర్ధారించబడుతుంది.",
+    chatPlaceholder: "తెలుగులో లేదా ఇతర భారతీయ భాషలో అడగండి (ఉదా: తెలంగాణలో రైతు, 2 ఎకరాలు...)",
+    send: "పంపండి",
+    voiceStart: "మాట్లాడండి",
+    viewRuleProof: "నియమ రుజువు",
+    whatIfBtn: "What-If సిమ్యులేటర్",
+    sample1: "తెలంగాణలో రైతు, 2 ఎకరాల భూమి",
+    sample2: "ఆంధ్రప్రదేశ్‌లో రైతుకు అన్నదాత సుఖీభవ పథకం వివరాలు చెప్పండి",
+    sample3: "నేను SC విద్యార్థిని, కుటుంబ ఆదాయం 1.5 లక్షలు.",
+    sample4: "I am a woman aged 32 in Telangana with Rs 1.8 lakh income.",
+  },
+  bn: {
+    heroTitle: "সারা ভারতের কেন্দ্রীয় ও রাজ্য সরকারি প্রকল্প খুঁজুন",
+    heroSub:
+      "বাংলা, ইংরেজি বা ভারতের ২২টি স্বীকৃত ভাষায় প্রশ্ন করুন। যোগ্যতা নির্ভুল নিয়ম ইঞ্জিন দ্বারা যাচাই করা হয়।",
+    chatPlaceholder: "বাংলায় বা অন্য যেকোনো ভারতীয় ভাষায় লিখুন (যেমন: পশ্চিমবঙ্গের মহিলা, বয়স ৩৫...)",
+    send: "পাঠান",
+    voiceStart: "বলুন",
+    viewRuleProof: "নিয়ম প্রমাণ",
+    whatIfBtn: "What-If সিমুলেটর",
+    sample1: "পশ্চিমবঙ্গের মহিলা, বয়স ৩৫",
+    sample2: "লক্ষ্মীর ভাণ্ডার প্রকল্পে মাসে কত টাকা পাওয়া যায়?",
+    sample3: "আমি একজন কৃষক, ২ একর জমি আছে, আয় ১.৫ লক্ষ টাকা।",
+    sample4: "আমি SC ছাত্র, বার্ষিক আয় ১.৫ লক্ষ টাকা।",
+  },
+  mr: {
+    heroTitle: "संपूर्ण भारतातील केंद्र व राज्य सरकारी योजना शोधा",
+    heroSub:
+      "मराठी, इंग्रजी किंवा भारताच्या २२ अनुसूचित भाषांमध्ये विचारा. पात्रता अचूक नियम इंजिनद्वारे तपासली जाते.",
+    chatPlaceholder: "मराठीत किंवा इतर भारतीय भाषेत विचारा (उदा: महाराष्ट्रातील महिला, वय 32...)",
+    send: "पाठवा",
+    voiceStart: "बोला",
+    viewRuleProof: "नियम पुरावा",
+    whatIfBtn: "What-If सिम्युलेटर",
+    sample1: "महाराष्ट्रातील महिला, वय 32, वार्षिक उत्पन्न 1.8 लाख",
+    sample2: "माझी लाडकी बहीण योजनेत दरमहा किती मदत मिळते?",
+    sample3: "मी महाराष्ट्रातील शेतकरी आहे, 2 एकर जमीन आहे.",
+    sample4: "मी SC विद्यार्थी आहे, कुटुंबाचे उत्पन्न 1.5 लाख रुपये आहे.",
+  },
+  gu: {
+    heroTitle: "સમગ્ર ભારતની કેન્દ્ર અને રાજ્ય કલ્યાણકારી યોજનાઓ શોધો",
+    heroSub:
+      "ગુજરાતી, અંગ્રેજી અથવા ભારતની 22 અનુસૂચિત ભાષાઓમાં પૂછો. પાત્રતા નિયમ એન્જિન દ્વારા ચોક્કસ ચકાસવામાં આવે છે.",
+    chatPlaceholder: "ગુજરાતીમાં પૂછો (દા.ત., હું ગુજરાતનો ખેડૂત છું...)",
+    send: "મોકલો",
+    viewRuleProof: "નિયમ પુરાવો",
+    sample1: "હું ગુજરાતની વિદ્યાર્થિની છું, વાર્ષિક આવક 1.5 લાખ છે.",
+    sample2: "હું ખેડૂત છું, મારી પાસે 2 એકર જમીન છે.",
+    sample3: "નમો લક્ષ્મી યોજના હેઠળ ગુજરાતમાં કેટલી સહાય મળે છે?",
+    sample4: "What Central health and housing schemes apply for Rs 2 lakh income?",
+  },
+  kn: {
+    heroTitle: "ಭಾರತದಾದ್ಯಂತ ಕೇಂದ್ರ ಮತ್ತು ರಾಜ್ಯ ಕಲ್ಯಾಣ ಯೋಜನೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ",
+    heroSub:
+      "ಕನ್ನಡ, ಇಂಗ್ಲಿಷ್ ಅಥವಾ ಭಾರತದ 22 ಅನುಸೂಚಿತ ಭಾಷೆಗಳಲ್ಲಿ ಕೇಳಿ. ಅರ್ಹತೆಯನ್ನು ನಿಯಮ ಎಂಜಿನ್ ನಿಖರವಾಗಿ ಪರಿಶೀಲಿಸುತ್ತದೆ.",
+    chatPlaceholder: "ಕನ್ನಡದಲ್ಲಿ ಕೇಳಿ (ಉದಾ: ಕರ್ನಾಟಕದಲ್ಲಿ ಗೃಹಲಕ್ಷ್ಮಿ ಯೋಜನೆ...)",
+    send: "ಕಳುಹಿಸಿ",
+    sample1: "ಕರ್ನಾಟಕದಲ್ಲಿ ಮಹಿಳೆ, ವಯಸ್ಸು 34, ವಾರ್ಷಿಕ ಆದಾಯ 1.5 ಲಕ್ಷ",
+    sample2: "ಕರ್ನಾಟಕದಲ್ಲಿ ಗೃಹಲಕ್ಷ್ಮಿ ಯೋಜನೆಯ ಮಾಸಿಕ ಸಹಾಯಧನ ಎಷ್ಟು?",
+    sample3: "ನಾನು ರೈತ, 2 ಎಕರೆ ಜಮೀನು ಇದೆ.",
+    sample4: "ಯುವ ನಿಧಿ ಯೋಜನೆಯ ಅರ್ಹತಾ ನಿಯಮಗಳು ಯಾವುವು?",
+  },
+  ml: {
+    heroTitle: "ഇന്ത്യയിലുടനീളമുള്ള കേന്ദ്ര-സംസ്ഥാന ക്ഷേമ പദ്ധതികൾ കണ്ടെത്തൂ",
+    heroSub:
+      "മലയാളം, ഇംഗ്ലീഷ് അല്ലെങ്കിൽ ഇന്ത്യയിലെ 22 ഔദ്യോഗിക ഭാഷകളിൽ ചോദിക്കൂ. യോഗ്യത കൃത്യമായ റൂൾ എഞ്ചിൻ വഴി പരിശോധിക്കുന്നു.",
+    chatPlaceholder: "മലയാളത്തിൽ ചോദിക്കൂ (ഉദാ: കേരളത്തിൽ കാരുണ്യ ആരോഗ്യ സുരക്ഷാ പദ്ധതി...)",
+    send: "അയയ്ക്കുക",
+    sample1: "കേരളത്തിൽ 35 വയസ്സുള്ള സ്ത്രീ, വാർഷിക വരുമാനം 1.5 ലക്ഷം",
+    sample2: "കേരളത്തിൽ കാരുണ്യ ആരോഗ്യ സുരക്ഷാ പദ്ധതിയുടെ ചികിത്സാ പരിധി എത്രയാണ്?",
+    sample3: "ഞാൻ കർഷകനാണ്, 2 ഏക്കർ ഭൂമിയുണ്ട്.",
+    sample4: "I am an SC student with family income Rs 1.5 lakh.",
+  },
+  pa: {
+    heroTitle: "ਭਾਰਤ ਭਰ ਦੀਆਂ ਕੇਂਦਰੀ ਅਤੇ ਰਾਜ ਭਲਾਈ ਯੋਜਨਾਵਾਂ ਖੋਜੋ",
+    heroSub:
+      "ਪੰਜਾਬੀ, ਅੰਗਰੇਜ਼ੀ ਜਾਂ ਭਾਰਤ ਦੀਆਂ 22 ਅਨੁਸੂਚਿਤ ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ ਪੁੱਛੋ। ਯੋਗਤਾ ਦੀ ਜਾਂਚ ਨਿਯਮ ਇੰਜਣ ਦੁਆਰਾ ਕੀਤੀ ਜਾਂਦੀ ਹੈ।",
+    chatPlaceholder: "ਪੰਜਾਬੀ ਵਿੱਚ ਪੁੱਛੋ (ਜਿਵੇਂ: ਪੰਜਾਬ ਵਿੱਚ ਆਸ਼ੀਰਵਾਦ ਸ਼ਗਨ ਯੋਜਨਾ...)",
+    send: "ਭੇਜੋ",
+    sample1: "ਪੰਜਾਬ ਵਿੱਚ 30 ਸਾਲ ਦੀ ਔਰਤ, ਸਾਲਾਨਾ ਆਮਦਨ 1.2 ਲੱਖ",
+    sample2: "ਪੰਜਾਬ ਵਿੱਚ ਆਸ਼ੀਰਵਾਦ ਸ਼ਗਨ ਯੋਜਨਾ ਤਹਿਤ ਕਿੰਨੀ ਸਹਾਇਤਾ ਮਿਲਦੀ ਹੈ?",
+    sample3: "ਮੈਂ ਕਿਸਾਨ ਹਾਂ, ਮੇਰੇ ਕੋਲ 2 ਏਕੜ ਜ਼ਮੀਨ ਹੈ।",
+    sample4: "What central scholarships and housing schemes am I eligible for?",
+  },
+  ur: {
+    heroTitle: "پورے بھارت کی مرکزی اور ریاستی فلاحی اسکیمیں دریافت کریں",
+    heroSub:
+      "اردو، انگریزی یا بھارت کی 22 شیڈولڈ زبانوں میں پوچھیں۔ اہلیت کی جانچ درست رول انجن سے کی جاتی ہے۔",
+    chatPlaceholder: "اردو یا کسی بھی ہندوستانی زبان میں پوچھیں...",
+    send: "بھیجیں",
+    sample1: "جموں و کشمیر میں بچی کے لیے لاڈلی بیٹی اسکیم کی تفصیلات بتائیں",
+    sample2: "میں کسان ہوں، میرے پاس 2 ایکڑ زمین ہے اور سالانہ آمدنی 1.5 لاکھ ہے۔",
+    sample3: "I am a woman aged 32 in Telangana with Rs 1.8 lakh income.",
+    sample4: "What scholarships and health cover schemes apply to Rs 2 lakh income?",
+  },
+  as: {
+    heroTitle: "সমগ্ৰ ভাৰতৰ কেন্দ্ৰীয় আৰু ৰাজ্যিক কল্যাণমূলক আঁচনিসমূহ বিচাৰক",
+    heroSub:
+      "অসমীয়া, ইংৰাজী বা ভাৰতৰ ২২টা অনুসূচিত ভাষাত সোধক। যোগ্যতা নিৰ্ভুল নিয়ম ইঞ্জিনৰ দ্বাৰা পৰীক্ষা কৰা হয়।",
+    chatPlaceholder: "অসমীয়া বা যিকোনো ভাৰতীয় ভাষাত লিখক...",
+    send: "পঠিয়াওক",
+    sample1: "অসমত অৰুণোদয় আঁচনিৰ অধীনত মাহে কিমান টকা পোৱা যায়?",
+    sample2: "মই অসমৰ এজন কৃষক, মোৰ ২ একৰ মাটি আছে।",
+    sample3: "আমি একজন SC ছাত্র, বার্ষিক আয় ১.৫ লক্ষ।",
+    sample4: "I am a farmer in Assam with 2 acres of land and Rs 1.5 lakh income.",
   },
 };
 
+export const UI_TEXT: Record<string, Record<string, string>> = Object.fromEntries(
+  Object.entries({ en: {}, ...REGIONAL_OVERRIDES }).map(([code, override]) => [
+    code,
+    { ...BASE_EN, ...override },
+  ])
+);
+
 export function getUiText(lang: string): Record<string, string> {
-  return UI_TEXT[lang] || UI_TEXT.en;
+  if (UI_TEXT[lang]) {
+    return UI_TEXT[lang];
+  }
+  const meta = getLanguageMeta(lang);
+  if (meta && meta.code !== "en") {
+    return {
+      ...BASE_EN,
+      heroSub: `Active language: ${meta.nativeName} (${meta.englishName} · ${meta.script}). Type or speak in ${meta.nativeName} or English—eligibility is verified deterministically with official PDF proof.`,
+      chatPlaceholder: `Ask in ${meta.nativeName} (${meta.englishName}) or English across all 36 States & UTs...`,
+      sample1: `[${meta.nativeName}] I am a woman aged 32 in Maharashtra with Rs 1.8 lakh income.`,
+      sample2: `[${meta.nativeName}] I am an SC college student with Rs 1.5 lakh family income.`,
+      sample3: `[${meta.nativeName}] I am a farmer with 2 acres land and Rs 1.2 lakh income.`,
+      sample4: `[${meta.nativeName}] Senior citizen aged 65 with Rs 1 lakh annual income.`,
+    };
+  }
+  return BASE_EN;
 }
 
 export const FIELD_QUESTION_PROMPTS: Record<string, Record<string, string>> = {
