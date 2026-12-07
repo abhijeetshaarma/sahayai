@@ -49,17 +49,33 @@ export function saveCheckedDocuments(docs: string[]): void {
   window.dispatchEvent(new Event(CHECKED_DOCS_EVENT));
 }
 
+function normalizePrimaryDocText(doc: string): string {
+  return doc
+    .trim()
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function isDocumentReady(requiredDoc: string, checkedDocs: string[]): boolean {
   if (!requiredDoc || !checkedDocs || checkedDocs.length === 0) return false;
   const reqLower = requiredDoc.trim().toLowerCase();
+  const reqPrimary = normalizePrimaryDocText(requiredDoc);
   for (const checked of checkedDocs) {
     const chkLower = checked.trim().toLowerCase();
     if (!chkLower) continue;
-    if (reqLower === chkLower || reqLower.includes(chkLower) || chkLower.includes(reqLower)) {
+    const chkPrimary = normalizePrimaryDocText(checked);
+    if (
+      reqLower === chkLower ||
+      reqPrimary === chkPrimary ||
+      (chkPrimary && reqPrimary.includes(chkPrimary)) ||
+      (reqPrimary && chkPrimary.includes(reqPrimary))
+    ) {
       return true;
     }
     for (const group of DOC_ALIAS_GROUPS) {
-      if (group.some((kw) => reqLower.includes(kw)) && group.some((kw) => chkLower.includes(kw))) {
+      if (group.some((kw) => reqPrimary.includes(kw)) && group.some((kw) => chkPrimary.includes(kw))) {
         return true;
       }
     }
@@ -212,4 +228,63 @@ export function fromSchemeItem(item: SchemeItem): ComparableScheme {
     applyUrl: item.applyUrl,
     sourceUrl: item.sourceUrl,
   };
+}
+
+
+const EDUCATION_LABELS: Record<string, string> = {
+  none: "None",
+  primary: "Primary",
+  secondary: "Secondary",
+  higher_secondary: "Higher Secondary",
+  graduate: "Graduate",
+  postgraduate: "Postgraduate",
+  iti_diploma: "ITI / Diploma",
+};
+
+export function formatProfilePill(key: string, rawVal: unknown): { label: string; value: string } {
+  const str = String(rawVal);
+  switch (key) {
+    case "occupation":
+      return {
+        label: "Occupation",
+        value: str.replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+      };
+    case "annual_income": {
+      const num = Number(rawVal);
+      if (!Number.isNaN(num)) {
+        if (num > 0 && (num % 1000 === 999 || num % 100000 === 99999)) {
+          return { label: "Income", value: `< ₹${(num + 1).toLocaleString("en-IN")}` };
+        }
+        return { label: "Income", value: `₹${num.toLocaleString("en-IN")}` };
+      }
+      return { label: "Income", value: str };
+    }
+    case "education_level":
+      return {
+        label: "Education",
+        value: EDUCATION_LABELS[str] || str.replaceAll("_", " "),
+      };
+    case "land_acres":
+      return { label: "Land", value: `${str} acres` };
+    case "social_category":
+      return { label: "Category", value: str.toUpperCase() };
+    case "age":
+      return { label: "Age", value: `${str} yrs` };
+    case "gender":
+      return { label: "Gender", value: str.charAt(0).toUpperCase() + str.slice(1) };
+    case "state":
+      return { label: "State", value: str };
+    case "district":
+      return { label: "District", value: str };
+    case "residence_type":
+      return { label: "Area", value: str.charAt(0).toUpperCase() + str.slice(1) };
+    case "owns_pucca_house":
+      return { label: "Pucca House", value: rawVal === true || str === "true" ? "Yes" : "No" };
+    case "disability":
+      return { label: "Disability", value: rawVal === true || str === "true" ? "Yes" : "No" };
+    case "marital_status":
+      return { label: "Marital Status", value: str.charAt(0).toUpperCase() + str.slice(1) };
+    default:
+      return { label: key.replaceAll("_", " "), value: str };
+  }
 }
