@@ -93,3 +93,14 @@
   - `POST /api/chat` (`state: "Odisha"`, senior farmer) -> `ELIGIBLE: 15`, `pm-kisan docs: 4`, `netCash: 22000`, `conflicts: ['HEALTH_HOSPITALIZATION_COVER', 'SOCIAL_SECURITY_PENSION']`.
   - `GET /api/export/checklist/{pmk_id}?checkedDocs=Aadhaar+Card&checkedDocs=Bank+Passbook` (`572` extracted chars) & `POST /api/export/checklist` combined 2-scheme PDF (`1058` extracted chars): both `%PDF-` valid, verified `"Document Readiness:"`, `"[READY]"`, `"[MISSING]"`, and zero `"????"` via PyMuPDF.
   - `POST /api/admin/eval/run`: run `75e1d3f4-6540-4173-ba27-e3a12b7516c2` -> `total_questions: 25`, `retrieval_top5_recall: 1.0`, `eligibility_accuracy: 1.0`, `language_detection_accuracy: 1.0`.
+
+## 13. Application Action Plan, Printable Summary & Final Release Audit (2026-12-08)
+- **Core Service (`mvn verify`):** `75` unit tests (`ChecklistPdfServiceTest` including `Bank Passbook (Aadhaar-seeded)` parenthetical-normalization assertions) + `1` Testcontainers `CoreServiceIntegrationIT` -> **BUILD SUCCESS** (`01:03 min`, exit code `0`).
+- **AI Service (`ruff check .` & `pytest -v`):** **All checks passed!**; **22 passed, 1 warning in 19.09s**.
+- **Frontend (`npm run lint && npm run build`):** Zero ESLint warnings/errors; production build succeeded across all 10 static routes (`/` includes `ActionPlanDrawer` and `PrintSummaryModal`, `globals.css` includes `@media print` styling).
+- **Live Stack E2E Verification (`:3000`, `:8080`, `:8000`):**
+  - `GET /api/health` -> `UP` (`schemesSeeded: 77`, `chunksIndexed: 78`, `officesSeeded: 35`); `GET /health` -> `UP`; `GET http://localhost:3000/` & `/schemes` -> `200 OK`.
+  - EN `< 5 lakhs` (`"I am a B.Tech student in Cuttack with less than 5 lakhs income"`): extracted `annual_income: 499999.0`, `state: Odisha`, `pmay-urban=NEED_INFO` (`4` trace checks, `missingFields: ['residence_type', 'owns_pucca_house']`), omitted `(Docs: )` and `Grounded Official References`.
+  - Odisha senior farmer (`65`, `2 acres`, `Rs 80000`): `netCash: 22000`, conflicts `['HEALTH_HOSPITALIZATION_COVER', 'SOCIAL_SECURITY_PENSION']`, `pm-kisan` `4` docs + `deadline: 2026-12-31`, citations verified.
+  - Checklist PDF (`checkedDocs=Aadhaar Card` only): `%PDF-` valid, PyMuPDF confirmed `"Document Readiness: 1 / 4 Ready (25%)"`, `"[MISSING] Bank Passbook (Aadhaar-seeded)"`, and zero `"????"`.
+  - Verified `POST /api/feedback` (`201`) and What-If `POST /api/schemes/evaluate` (`Maharashtra` female age 32 ₹1.8L -> `8` eligible, `estimatedAnnualDirectCashInr >= 18000`).

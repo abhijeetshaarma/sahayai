@@ -4,3 +4,37 @@ body {
   background-color: #fafaf7;
   color: #0f172a;
 }
+
+@media print {
+  header,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  body.printing-summary main > *:not([data-print-root="true"]) {
+    display: none !important;
+  }
+
+  [data-print-root="true"] {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  [data-print-card="true"] {
+    box-shadow: none !important;
+    border: none !important;
+    max-height: none !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+}

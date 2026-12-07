@@ -58,6 +58,8 @@ class ChecklistPdfServiceTest {
     @Test
     void aliasMatchingWorksAcrossStandardCitizenDocuments() {
         assertThat(ChecklistPdfService.isDocumentReady("Aadhaar Card (linked to bank)", List.of("Aadhaar"))).isTrue();
+        assertThat(ChecklistPdfService.isDocumentReady("Bank Passbook (Aadhaar-seeded)", List.of("Aadhaar Card"))).isFalse();
+        assertThat(ChecklistPdfService.isDocumentReady("Bank Passbook (Aadhaar-seeded)", List.of("Bank Passbook"))).isTrue();
         assertThat(ChecklistPdfService.isDocumentReady("Land Holding Proof / Khata", List.of("Land Record / Patta (RoR)"))).isTrue();
         assertThat(ChecklistPdfService.isDocumentReady("Caste Certificate (SC/ST)", List.of("Aadhaar Card"))).isFalse();
     }

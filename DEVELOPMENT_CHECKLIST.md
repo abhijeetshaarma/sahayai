@@ -68,3 +68,9 @@
 - [x] Upgrade `ChecklistPdfService` & `ExportController` for `?checkedDocs=` readiness markers (`[READY]`/`[MISSING]`), WinAnsi `Rs.` sanitization (zero `????`), and public `POST /api/export/checklist` combined multi-scheme PDF download
 - [x] Build Side-by-Side Scheme Comparison Matrix (`SchemeComparisonModal.tsx`) for 2–3 schemes across `/` and `/schemes` (eligibility + rule trace, level & state, estimated benefit, documents & readiness, deadline & portal links, `Clear Selection`, `Remove`, combined PDF export)
 - [x] Verify `mvn verify` (`75` unit + `1` IT), `ruff` + `pytest` (`22/22`), `npm run lint && npm run build` (`10` routes), `POST /api/admin/eval/run` (`25/25`: `1.0`), and live E2E checks (`:3000`, `:8080`, `:8000`)
+
+## Application Action Plan, Printable Summary & Final Release Audit (`feat/apply-roadmap-and-summary-export`)
+- [x] Build step-by-step `"How-to-Apply & Missing-Docs Action Plan"` drawer (`ActionPlanDrawer.tsx`) for `ELIGIBLE` & `NEED_INFO` schemes (Step 1 profile verification/shortcuts, Step 2 interactive readiness + CSC office finder, Step 3 official links + deadline reminder + PDF)
+- [x] Build `"Print / Save Summary"` modal (`PrintSummaryModal.tsx`) + `@media print` rules (`globals.css`) rendering clean print-styled citizen profile, Benefit Stack, scheme readiness, citations, and combined Checklist PDF export without nav chrome
+- [x] Fix parenthetical document readiness matching edge case (`Bank Passbook (Aadhaar-seeded)` requires `Bank Passbook`, not `Aadhaar Card` alone) across `ChecklistPdfService.java` and `documents.ts` + reuse `formatProfilePill`
+- [x] Verify `mvn verify` (`75` unit + `1` IT), `ruff` + `pytest` (`22/22`), `npm run lint && npm run build` (`10` routes), and full release-audit live E2E smoke test (`:3000`, `:8080`, `:8000`)

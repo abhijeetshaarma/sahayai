@@ -21,6 +21,7 @@ import {
   Bell,
   BookOpen,
   CheckCircle2,
+  ClipboardList,
   Coins,
   Columns3,
   FileDown,
@@ -31,6 +32,7 @@ import {
   MessageSquarePlus,
   Mic,
   MicOff,
+  Printer,
   Scale,
   Send,
   ShieldCheck,
@@ -47,9 +49,12 @@ import { BenefitStackerBanner } from "@/components/BenefitStackerBanner";
 import { WhatIfDrawer } from "@/components/WhatIfDrawer";
 import { DocumentReadinessWidget } from "@/components/DocumentReadinessWidget";
 import { SchemeComparisonBarAndModal } from "@/components/SchemeComparisonModal";
+import { ActionPlanDrawer } from "@/components/ActionPlanDrawer";
+import { PrintSummaryModal } from "@/components/PrintSummaryModal";
 import {
   CHECKED_DOCS_EVENT,
   ComparableScheme,
+  formatProfilePill,
   fromEligibilityItem,
   loadCheckedDocuments,
   saveCheckedDocuments,
@@ -132,64 +137,6 @@ const LIFE_STAGE_CHIPS: LifeStageCategoryChip[] = [
   },
 ];
 
-const EDUCATION_LABELS: Record<string, string> = {
-  none: "None",
-  primary: "Primary",
-  secondary: "Secondary",
-  higher_secondary: "Higher Secondary",
-  graduate: "Graduate",
-  postgraduate: "Postgraduate",
-  iti_diploma: "ITI / Diploma",
-};
-
-function formatProfilePill(key: string, rawVal: unknown): { label: string; value: string } {
-  const str = String(rawVal);
-  switch (key) {
-    case "occupation":
-      return {
-        label: "Occupation",
-        value: str.replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase()),
-      };
-    case "annual_income": {
-      const num = Number(rawVal);
-      if (!Number.isNaN(num)) {
-        if (num > 0 && (num % 1000 === 999 || num % 100000 === 99999)) {
-          return { label: "Income", value: `< ₹${(num + 1).toLocaleString("en-IN")}` };
-        }
-        return { label: "Income", value: `₹${num.toLocaleString("en-IN")}` };
-      }
-      return { label: "Income", value: str };
-    }
-    case "education_level":
-      return {
-        label: "Education",
-        value: EDUCATION_LABELS[str] || str.replaceAll("_", " "),
-      };
-    case "land_acres":
-      return { label: "Land", value: `${str} acres` };
-    case "social_category":
-      return { label: "Category", value: str.toUpperCase() };
-    case "age":
-      return { label: "Age", value: `${str} yrs` };
-    case "gender":
-      return { label: "Gender", value: str.charAt(0).toUpperCase() + str.slice(1) };
-    case "state":
-      return { label: "State", value: str };
-    case "district":
-      return { label: "District", value: str };
-    case "residence_type":
-      return { label: "Area", value: str.charAt(0).toUpperCase() + str.slice(1) };
-    case "owns_pucca_house":
-      return { label: "Pucca House", value: rawVal === true || str === "true" ? "Yes" : "No" };
-    case "disability":
-      return { label: "Disability", value: rawVal === true || str === "true" ? "Yes" : "No" };
-    case "marital_status":
-      return { label: "Marital Status", value: str.charAt(0).toUpperCase() + str.slice(1) };
-    default:
-      return { label: key.replaceAll("_", " "), value: str };
-  }
-}
-
 export default function ChatPage() {
   const { user, lang, ready } = useAuth();
   const t = getUiText(lang);
@@ -225,6 +172,11 @@ export default function ChatPage() {
   const [whatIfOpen, setWhatIfOpen] = useState(false);
   const [checkedDocs, setCheckedDocs] = useState<string[]>([]);
   const [comparedSchemes, setComparedSchemes] = useState<ComparableScheme[]>([]);
+  const [actionPlanState, setActionPlanState] = useState<{
+    scheme: EligibilityItem;
+    breakdown: SchemeBenefitBreakdown | null;
+  } | null>(null);
+  const [printSummaryOpen, setPrintSummaryOpen] = useState(false);
 
   const hasConversation = turns.length > 0;
 
@@ -601,7 +553,18 @@ export default function ChatPage() {
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200/70 bg-emerald-50/70 px-4 py-2 text-xs">
           <span className="font-semibold text-emerald-900">{t.activeConsultation}</span>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {latestAssistantTurn && (
+              <button
+                type="button"
+                data-testid="print-summary-top-btn"
+                onClick={() => setPrintSummaryOpen(true)}
+                className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 font-semibold text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50"
+              >
+                <Printer className="h-3.5 w-3.5 text-emerald-600" />
+                Print / Save Summary
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setWhatIfOpen(true)}
@@ -887,14 +850,25 @@ export default function ChatPage() {
                             </button>
                           </div>
 
-                          <button
-                            type="button"
-                            onClick={() => setWhatIfOpen(true)}
-                            className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-white px-3 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-50"
-                          >
-                            <SlidersHorizontal className="h-3.5 w-3.5" />
-                            {t.whatIfBtn}
-                          </button>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              data-testid="print-summary-toolbar-btn"
+                              onClick={() => setPrintSummaryOpen(true)}
+                              className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                            >
+                              <Printer className="h-3.5 w-3.5 text-emerald-600" />
+                              Print / Save Summary
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setWhatIfOpen(true)}
+                              className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-white px-3 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-50"
+                            >
+                              <SlidersHorizontal className="h-3.5 w-3.5" />
+                              {t.whatIfBtn}
+                            </button>
+                          </div>
                         </div>
 
                         {currentTab === "ELIGIBLE" && (
@@ -966,6 +940,22 @@ export default function ChatPage() {
                                   </div>
 
                                   <div className="flex flex-wrap items-center gap-1.5">
+                                    {(currentTab === "ELIGIBLE" || currentTab === "NEED_INFO") && (
+                                      <button
+                                        type="button"
+                                        data-testid={`action-plan-btn-${item.slug}`}
+                                        onClick={() =>
+                                          setActionPlanState({
+                                            scheme: item,
+                                            breakdown: br || null,
+                                          })
+                                        }
+                                        className="inline-flex items-center gap-1 rounded-lg bg-[#059669] px-2.5 py-1 font-semibold text-white hover:bg-[#047857]"
+                                      >
+                                        <ClipboardList className="h-3.5 w-3.5" />
+                                        Action Plan
+                                      </button>
+                                    )}
                                     <button
                                       type="button"
                                       data-testid={`compare-btn-${item.slug}`}
@@ -1172,6 +1162,34 @@ export default function ChatPage() {
         category={officeCategory?.category || null}
         schemeTitle={officeCategory?.title}
         onClose={() => setOfficeCategory(null)}
+      />
+
+      <ActionPlanDrawer
+        scheme={actionPlanState?.scheme || null}
+        lang={lang}
+        checkedDocs={checkedDocs}
+        benefitBreakdown={actionPlanState?.breakdown || null}
+        onToggleDoc={handleToggleDoc}
+        onAnswerMissingField={(field) => {
+          setInput(`My ${field.replaceAll("_", " ")} is `);
+          inputRef.current?.focus();
+        }}
+        onOpenWhatIf={() => setWhatIfOpen(true)}
+        onOpenNearestOffice={(category, title) => setOfficeCategory({ category, title })}
+        onScheduleReminder={handleQuickRemind}
+        onClose={() => setActionPlanState(null)}
+      />
+
+      <PrintSummaryModal
+        open={printSummaryOpen}
+        lang={lang}
+        stateScope={stateScope}
+        profile={profileSnapshot}
+        eligibility={latestAssistantTurn?.eligibility || []}
+        benefitStack={latestAssistantTurn?.benefitStack || null}
+        sources={latestAssistantTurn?.sources || []}
+        checkedDocs={checkedDocs}
+        onClose={() => setPrintSummaryOpen(false)}
       />
 
       <RuleProofDrawer

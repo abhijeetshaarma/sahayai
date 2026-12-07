@@ -157,17 +157,22 @@ public class ChecklistPdfService {
             return false;
         }
         String reqLower = requiredDoc.trim().toLowerCase(Locale.ROOT);
+        String reqPrimary = reqLower.replaceAll("\\([^)]*\\)", " ").replaceAll("\\s+", " ").trim();
         for (String checked : checkedDocs) {
             if (checked == null || checked.isBlank()) {
                 continue;
             }
             String chkLower = checked.trim().toLowerCase(Locale.ROOT);
-            if (reqLower.equals(chkLower) || reqLower.contains(chkLower) || chkLower.contains(reqLower)) {
+            String chkPrimary = chkLower.replaceAll("\\([^)]*\\)", " ").replaceAll("\\s+", " ").trim();
+            if (reqLower.equals(chkLower)
+                    || reqPrimary.equals(chkPrimary)
+                    || (!chkPrimary.isEmpty() && reqPrimary.contains(chkPrimary))
+                    || (!reqPrimary.isEmpty() && chkPrimary.contains(reqPrimary))) {
                 return true;
             }
             for (List<String> group : CANONICAL_DOC_ALIASES) {
-                boolean reqInGroup = group.stream().anyMatch(reqLower::contains);
-                boolean chkInGroup = group.stream().anyMatch(chkLower::contains);
+                boolean reqInGroup = group.stream().anyMatch(reqPrimary::contains);
+                boolean chkInGroup = group.stream().anyMatch(chkPrimary::contains);
                 if (reqInGroup && chkInGroup) {
                     return true;
                 }
