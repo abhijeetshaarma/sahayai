@@ -104,4 +104,15 @@ class RuleTraceAndBenefitStackerTest {
                         "SOCIAL_SECURITY_PENSION"
                 );
     }
+
+    @Test
+    void estimateForSchemeQuantifiesCashGrantsAndHealthCover() {
+        var pmay = benefitStackerService.estimateForScheme("pmay-urban", "housing", Map.of("en", "Housing subsidy"));
+        assertThat(pmay.oneTimeGrantInr()).isEqualTo(250000L);
+        assertThat(pmay.displayValue()).contains("2.50L");
+
+        var ladki = benefitStackerService.estimateForScheme("ladki-bahin-maharashtra", "women", Map.of("en", "Monthly DBT"));
+        assertThat(ladki.annualCashInr()).isEqualTo(18000L);
+        assertThat(ladki.displayValue()).contains("18,000");
+    }
 }

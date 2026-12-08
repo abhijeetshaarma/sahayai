@@ -74,3 +74,9 @@
 - [x] Build `"Print / Save Summary"` modal (`PrintSummaryModal.tsx`) + `@media print` rules (`globals.css`) rendering clean print-styled citizen profile, Benefit Stack, scheme readiness, citations, and combined Checklist PDF export without nav chrome
 - [x] Fix parenthetical document readiness matching edge case (`Bank Passbook (Aadhaar-seeded)` requires `Bank Passbook`, not `Aadhaar Card` alone) across `ChecklistPdfService.java` and `documents.ts` + reuse `formatProfilePill`
 - [x] Verify `mvn verify` (`75` unit + `1` IT), `ruff` + `pytest` (`22/22`), `npm run lint && npm run build` (`10` routes), and full release-audit live E2E smoke test (`:3000`, `:8080`, `:8000`)
+
+## Match Strength Ranking, Deduplicated Master Document Kit & Final Audit (`feat/match-ranking-and-master-doc-kit`)
+- [x] Expose deterministic `verifiedConditions`, `totalConditions`, `estimatedBenefitInr`, and `benefitDisplayValue` on `EvaluationResult` (`RuleEngineService` + `BenefitStackerService.estimateForScheme`) with closest-to-eligible default sorting (`trace-v4|`)
+- [x] Add `NEED_INFO` match strength badges (`Only 1 missing field needed`), rule verification progress bars, 1-click `Confirm <field> →`, `Best Match / Highest Benefit / Soonest Deadline` sorting, and `Show all N schemes` toggle in `page.tsx`
+- [x] Build deduplicated `"Master Document Kit"` (`buildMasterDocumentKit` in `documents.ts` + `MasterDocumentKitDrawer.tsx`) with canonical doc counts (`Required by X schemes`), `Eligible Only` / `Eligible + Need Info` scope, `Missing` / `Ready` filters, 1-click `Have It` sync, and combined PDF export
+- [x] Verify `mvn verify` (`76` unit + `1` IT), `ruff` + `pytest` (`22/22`), `npm run lint && npm run build` (`10` routes), and live E2E checks (`:3000`, `:8080`, `:8000`)

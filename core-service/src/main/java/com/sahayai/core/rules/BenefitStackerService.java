@@ -229,13 +229,34 @@ public class BenefitStackerService {
         return (m.annualCashInr() * 10L) + m.oneTimeGrantInr() + (m.healthCoverInr() / 10L);
     }
 
+    public SchemeBenefitBreakdown estimateForScheme(String slug, String category, Map<String, String> benefits) {
+        SchemeBenefitMeta m = resolveMeta(slug, category, benefits);
+        return new SchemeBenefitBreakdown(
+                slug,
+                m.benefitType().name(),
+                m.annualCashInr(),
+                m.oneTimeGrantInr(),
+                m.healthCoverInr(),
+                m.displayValue(),
+                m.conflictGroup(),
+                false,
+                List.of(),
+                m.approximate(),
+                m.note()
+        );
+    }
+
     private static SchemeBenefitMeta resolveMeta(EvaluationResult r) {
-        SchemeBenefitMeta known = KNOWN_BENEFITS.get(r.slug());
+        return resolveMeta(r.slug(), r.category(), r.benefits());
+    }
+
+    private static SchemeBenefitMeta resolveMeta(String slug, String category, Map<String, String> benefits) {
+        SchemeBenefitMeta known = slug != null ? KNOWN_BENEFITS.get(slug) : null;
         if (known != null) {
             return known;
         }
-        String text = r.benefits() != null ? r.benefits().getOrDefault("en", "") : "";
-        return inferFromText(r.category(), text);
+        String text = benefits != null ? benefits.getOrDefault("en", "") : "";
+        return inferFromText(category, text);
     }
 
     static SchemeBenefitMeta inferFromText(String category, String text) {

@@ -68,7 +68,7 @@ public class VersionedCacheService {
 
     public String evalCacheKey(Map<String, Object> profile) {
         String version = getCatalogVersion();
-        return "sahayai:eval:v" + version + ":" + sha256("trace-v3|" + canonicalJson(profile != null ? profile : Map.of()));
+        return "sahayai:eval:v" + version + ":" + sha256("trace-v4|" + canonicalJson(profile != null ? profile : Map.of()));
     }
 
     public String schemeListCacheKey(String cat, String lvl, String st, int page, int size, String sort) {
@@ -91,7 +91,7 @@ public class VersionedCacheService {
                 + "|" + Objects.toString(message, "").trim()
                 + "|" + canonicalJson(profile != null ? profile : Map.of())
                 + "|" + Objects.toString(lastAssistantContent, "");
-        return "sahayai:chat:v" + version + ":" + safeLang + ":" + sha256("trace-v3|" + raw);
+        return "sahayai:chat:v" + version + ":" + safeLang + ":" + sha256("trace-v4|" + raw);
     }
 
     public <T> Optional<T> get(String key, TypeReference<T> typeRef) {
