@@ -104,3 +104,11 @@
   - Odisha senior farmer (`65`, `2 acres`, `Rs 80000`): `netCash: 22000`, conflicts `['HEALTH_HOSPITALIZATION_COVER', 'SOCIAL_SECURITY_PENSION']`, `pm-kisan` `4` docs + `deadline: 2026-12-31`, citations verified.
   - Checklist PDF (`checkedDocs=Aadhaar Card` only): `%PDF-` valid, PyMuPDF confirmed `"Document Readiness: 1 / 4 Ready (25%)"`, `"[MISSING] Bank Passbook (Aadhaar-seeded)"`, and zero `"????"`.
   - Verified `POST /api/feedback` (`201`) and What-If `POST /api/schemes/evaluate` (`Maharashtra` female age 32 ₹1.8L -> `8` eligible, `estimatedAnnualDirectCashInr >= 18000`).
+
+## 14. Match Strength Ranking, Deduplicated Master Document Kit & Final Release Verification (2026-12-08)
+- **Core Service (`mvn verify`):** `76` unit tests (`RuleTraceAndBenefitStackerTest` +1) + `1` Testcontainers `CoreServiceIntegrationIT` (asserting `ELIGIBLE` first ranking, `verifiedConditions`, `totalConditions`, and `estimatedBenefitInr`) -> **BUILD SUCCESS** (`01:04 min`, exit code `0`).
+- **AI Service (`ruff check .` & `pytest -v`):** **All checks passed!**; **22 passed, 1 warning in 19.19s**.
+- **Frontend (`npm run lint && npm run build`):** Zero ESLint warnings/errors; production build succeeded cleanly across all 10 static routes with `MasterDocumentKitDrawer`, `sortEligibilityItems`, `getMatchProgress`, and `Show all` expansion.
+- **Live Stack E2E Verification (`:3000`, `:8080`, `:8000`):**
+  - `GET /api/health` -> `UP` (`aiService: UP`, `schemesSeeded: 77`, `chunksIndexed: 78`, `officesSeeded: 35`); `GET /health` -> `UP`; `GET http://localhost:3000/` & `/schemes` -> `200 OK`.
+  - Odisha senior farmer `POST /api/chat`: `ELIGIBLE` ordered first, `NEED_INFO` monotonically sorted by missing field count (`[1, 1, 1, 2, 2]`, top `mamata-odisha` at `3/4` verified), `pm-kisan` `estimatedBenefitInr: 6000` (`₹6,000/yr`), `benefitStack.estimatedAnnualDirectCashInr: 22000`, citations valid, readiness PDF `Document Readiness: 1 / 4 Ready (25%)` (zero `????`), `POST /api/feedback` (`201`), and What-If `POST /api/schemes/evaluate` (`8` eligible).

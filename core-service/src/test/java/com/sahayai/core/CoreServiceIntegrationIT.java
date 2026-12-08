@@ -181,7 +181,11 @@ class CoreServiceIntegrationIT {
                         .content("{\"state\":\"Maharashtra\",\"gender\":\"female\",\"age\":32,\"annual_income\":180000}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.benefitStack.estimatedAnnualDirectCashInr", greaterThanOrEqualTo(18000)))
-                .andExpect(jsonPath("$.results[?(@.slug=='ladki-bahin-maharashtra')].ruleTrace", not(empty())));
+                .andExpect(jsonPath("$.results[0].status").value("ELIGIBLE"))
+                .andExpect(jsonPath("$.results[?(@.slug=='ladki-bahin-maharashtra')].ruleTrace", not(empty())))
+                .andExpect(jsonPath("$.results[?(@.slug=='ladki-bahin-maharashtra')].verifiedConditions", hasItem(4)))
+                .andExpect(jsonPath("$.results[?(@.slug=='ladki-bahin-maharashtra')].totalConditions", hasItem(4)))
+                .andExpect(jsonPath("$.results[?(@.slug=='ladki-bahin-maharashtra')].estimatedBenefitInr", hasItem(18000)));
 
         mockMvc.perform(get("/api/schemes/" + schemeId + "/citations"))
                 .andExpect(status().isOk())

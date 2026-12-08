@@ -105,6 +105,10 @@ export interface EligibilityItem {
   missingFields: string[];
   reasons: string[];
   ruleTrace?: RuleCheckTrace[];
+  verifiedConditions?: number;
+  totalConditions?: number;
+  estimatedBenefitInr?: number;
+  benefitDisplayValue?: string | null;
 }
 
 export interface ChatSource {

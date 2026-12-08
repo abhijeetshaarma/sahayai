@@ -19,13 +19,14 @@ public class RuleEngineService {
     private final SchemeRuleRepository schemeRuleRepository;
     private final RuleParser ruleParser;
     private final VersionedCacheService cacheService;
+    private final BenefitStackerService benefitStackerService;
 
     public RuleEngineService(
             SchemeRepository schemeRepository,
             SchemeRuleRepository schemeRuleRepository,
             RuleParser ruleParser
     ) {
-        this(schemeRepository, schemeRuleRepository, ruleParser, null);
+        this(schemeRepository, schemeRuleRepository, ruleParser, null, new BenefitStackerService());
     }
 
     @Autowired
@@ -33,12 +34,14 @@ public class RuleEngineService {
             SchemeRepository schemeRepository,
             SchemeRuleRepository schemeRuleRepository,
             RuleParser ruleParser,
-            VersionedCacheService cacheService
+            VersionedCacheService cacheService,
+            BenefitStackerService benefitStackerService
     ) {
         this.schemeRepository = schemeRepository;
         this.schemeRuleRepository = schemeRuleRepository;
         this.ruleParser = ruleParser;
         this.cacheService = cacheService;
+        this.benefitStackerService = benefitStackerService != null ? benefitStackerService : new BenefitStackerService();
     }
 
     public NodeEvaluation evaluateRuleMap(Map<String, Object> ruleMap, Map<String, Object> profile) {
@@ -78,6 +81,13 @@ public class RuleEngineService {
                 trace = root.trace(safeProfile);
             }
 
+            int totalConds = trace.size();
+            int verifiedConds = (int) trace.stream().filter(t -> t.status() == TruthValue.TRUE).count();
+            var estimate = benefitStackerService.estimateForScheme(scheme.getSlug(), scheme.getCategory(), scheme.getBenefits());
+            long benefitValueInr = estimate.annualCashInr() > 0
+                    ? estimate.annualCashInr()
+                    : (estimate.oneTimeGrantInr() > 0 ? estimate.oneTimeGrantInr() : estimate.healthCoverInr());
+
             results.add(new EvaluationResult(
                     scheme.getId(),
                     scheme.getSlug(),
@@ -93,13 +103,40 @@ public class RuleEngineService {
                     ev.missingFields(),
                     ev.failedReasons(),
                     trace,
-                    scheme.getDeadline()
+                    scheme.getDeadline(),
+                    verifiedConds,
+                    totalConds,
+                    benefitValueInr,
+                    estimate.displayValue()
             ));
         }
+
+        results.sort(Comparator
+                .comparingInt((EvaluationResult r) -> statusRank(r.status()))
+                .thenComparingInt(r -> r.status() == EligibilityStatus.NEED_INFO && r.missingFields() != null
+                        ? r.missingFields().size()
+                        : 0)
+                .thenComparingDouble(r -> -verifiedRatio(r))
+                .thenComparingLong(r -> -(r.estimatedBenefitInr() != null ? r.estimatedBenefitInr() : 0L))
+                .thenComparing(EvaluationResult::slug));
 
         if (cacheKey != null) {
             cacheService.putEval(cacheKey, results);
         }
         return results;
+    }
+
+    private static int statusRank(EligibilityStatus status) {
+        return switch (status) {
+            case ELIGIBLE -> 0;
+            case NEED_INFO -> 1;
+            case NOT_ELIGIBLE -> 2;
+        };
+    }
+
+    private static double verifiedRatio(EvaluationResult r) {
+        int total = r.totalConditions() != null ? r.totalConditions() : 0;
+        int verified = r.verifiedConditions() != null ? r.verifiedConditions() : 0;
+        return total == 0 ? 1.0 : ((double) verified / total);
     }
 }

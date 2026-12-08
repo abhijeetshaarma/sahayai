@@ -18,6 +18,7 @@ import { FIELD_QUESTION_PROMPTS, QUICK_REPLY_CHIPS, getUiText } from "@/lib/i18n
 import { getLanguageMeta } from "@/lib/languages";
 import { INDIA_STATES_AND_UTS } from "@/lib/states";
 import {
+  ArrowUpDown,
   Bell,
   BookOpen,
   CheckCircle2,
@@ -32,6 +33,7 @@ import {
   MessageSquarePlus,
   Mic,
   MicOff,
+  PackageCheck,
   Printer,
   Scale,
   Send,
@@ -51,13 +53,17 @@ import { DocumentReadinessWidget } from "@/components/DocumentReadinessWidget";
 import { SchemeComparisonBarAndModal } from "@/components/SchemeComparisonModal";
 import { ActionPlanDrawer } from "@/components/ActionPlanDrawer";
 import { PrintSummaryModal } from "@/components/PrintSummaryModal";
+import { MasterDocumentKitDrawer } from "@/components/MasterDocumentKitDrawer";
 import {
   CHECKED_DOCS_EVENT,
   ComparableScheme,
+  SchemeSortOrder,
   formatProfilePill,
   fromEligibilityItem,
+  getMatchProgress,
   loadCheckedDocuments,
   saveCheckedDocuments,
+  sortEligibilityItems,
   toggleDocumentChecked,
 } from "@/lib/documents";
 
@@ -177,6 +183,9 @@ export default function ChatPage() {
     breakdown: SchemeBenefitBreakdown | null;
   } | null>(null);
   const [printSummaryOpen, setPrintSummaryOpen] = useState(false);
+  const [masterKitOpen, setMasterKitOpen] = useState(false);
+  const [sortOrder, setSortOrder] = useState<SchemeSortOrder>("best_match");
+  const [expandedTurns, setExpandedTurns] = useState<Record<string, boolean>>({});
 
   const hasConversation = turns.length > 0;
 
@@ -742,16 +751,22 @@ export default function ChatPage() {
             const currentTab: EligibilityTab = activeTabs[turn.id] || "ELIGIBLE";
 
             const breakdownBySlug: Record<string, SchemeBenefitBreakdown> = {};
+            const benefitValueBySlug: Record<string, number> = {};
             for (const b of turn.benefitStack?.schemeBreakdowns || []) {
               breakdownBySlug[b.slug] = b;
+              benefitValueBySlug[b.slug] =
+                b.annualCashInr > 0 ? b.annualCashInr : b.oneTimeGrantInr > 0 ? b.oneTimeGrantInr : b.healthCoverInr;
             }
 
-            const visibleList =
+            const rawVisibleList =
               currentTab === "ELIGIBLE"
                 ? eligibleList
                 : currentTab === "NEED_INFO"
                 ? needInfoList
                 : notEligibleList;
+            const visibleList = sortEligibilityItems(rawVisibleList, sortOrder, benefitValueBySlug);
+            const isTurnExpanded = Boolean(expandedTurns[turn.id]);
+            const displayedList = isTurnExpanded ? visibleList : visibleList.slice(0, 8);
 
             return (
               <div
@@ -851,6 +866,37 @@ export default function ChatPage() {
                           </div>
 
                           <div className="flex flex-wrap items-center gap-1.5">
+                            {(eligibleList.length > 0 || needInfoList.length > 0) && (
+                              <button
+                                type="button"
+                                data-testid="master-doc-kit-btn"
+                                onClick={() => setMasterKitOpen(true)}
+                                className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+                              >
+                                <PackageCheck className="h-3.5 w-3.5 text-amber-700" />
+                                Master Document Kit
+                              </button>
+                            )}
+                            {visibleList.length > 1 && (
+                              <label className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700">
+                                <ArrowUpDown className="h-3 w-3 text-emerald-600" />
+                                <select
+                                  aria-label="Sort matched schemes"
+                                  data-testid="scheme-sort-select"
+                                  value={sortOrder}
+                                  onChange={(e) => setSortOrder(e.target.value as SchemeSortOrder)}
+                                  className="bg-transparent text-xs font-semibold text-slate-800 outline-none"
+                                >
+                                  <option value="best_match">
+                                    {currentTab === "NEED_INFO"
+                                      ? "Sort: Closest to Eligible"
+                                      : "Sort: Best Match"}
+                                  </option>
+                                  <option value="highest_benefit">Sort: Highest Benefit</option>
+                                  <option value="soonest_deadline">Sort: Soonest Deadline</option>
+                                </select>
+                              </label>
+                            )}
                             <button
                               type="button"
                               data-testid="print-summary-toolbar-btn"
@@ -875,10 +921,13 @@ export default function ChatPage() {
                           <BenefitStackerBanner stack={turn.benefitStack} />
                         )}
 
-                        {visibleList.length > 0 && (
+                        {displayedList.length > 0 && (
+                          <div className="space-y-2.5">
                           <div className="grid gap-2.5 sm:grid-cols-2">
-                            {visibleList.slice(0, 8).map((item) => {
+                            {displayedList.map((item) => {
                               const br = breakdownBySlug[item.slug];
+                              const matchProgress = getMatchProgress(item);
+                              const benefitTag = br?.displayValue || item.benefitDisplayValue || null;
                               return (
                                 <div
                                   key={item.schemeId}
@@ -895,7 +944,7 @@ export default function ChatPage() {
                                       <div className="font-semibold text-slate-900">
                                         {item.name?.[lang] || item.name?.en || item.slug}
                                       </div>
-                                      {currentTab === "ELIGIBLE" && br && (
+                                      {currentTab === "ELIGIBLE" && br ? (
                                         <span
                                           className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                                             br.excludedFromStack
@@ -910,14 +959,62 @@ export default function ChatPage() {
                                         >
                                           {br.excludedFromStack ? `Overlap (${br.displayValue})` : br.displayValue}
                                         </span>
+                                      ) : benefitTag && currentTab === "NEED_INFO" ? (
+                                        <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-700 ring-1 ring-slate-200">
+                                          {benefitTag}
+                                        </span>
+                                      ) : null}
+                                    </div>
+                                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                                      <span>
+                                        {item.level} {item.state ? `? ${item.state}` : "? Central"}
+                                      </span>
+                                      {item.deadline && (
+                                        <span className="text-amber-700">? Due {item.deadline}</span>
+                                      )}
+                                      {currentTab === "ELIGIBLE" && matchProgress.total > 0 && (
+                                        <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">
+                                          {matchProgress.verified}/{matchProgress.total} rules ?
+                                        </span>
                                       )}
                                     </div>
-                                    <div className="text-[11px] text-slate-500">
-                                      {item.level} {item.state ? `· ${item.state}` : "· Central"}
-                                    </div>
-                                    {currentTab === "NEED_INFO" && item.missingFields?.length > 0 && (
-                                      <div className="mt-1 text-[11px] text-amber-800">
-                                        {t.missingPrefix}: {item.missingFields.join(", ")}
+                                    {currentTab === "NEED_INFO" && (
+                                      <div className="mt-2 rounded-lg border border-amber-200/80 bg-white/80 p-2">
+                                        <div className="flex flex-wrap items-center justify-between gap-1 text-[11px]">
+                                          <span
+                                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                              matchProgress.missingFieldsCount === 1
+                                                ? "bg-emerald-100 text-emerald-800"
+                                                : "bg-amber-100 text-amber-900"
+                                            }`}
+                                          >
+                                            {matchProgress.headline}
+                                          </span>
+                                          <span className="font-medium text-slate-600">
+                                            {matchProgress.percent}% verified
+                                          </span>
+                                        </div>
+                                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-amber-100">
+                                          <div
+                                            className="h-full bg-emerald-500 transition-all"
+                                            style={{ width: `${matchProgress.percent}%` }}
+                                          />
+                                        </div>
+                                        <div className="mt-1 flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-600">
+                                          <span>{matchProgress.detail}</span>
+                                          {item.missingFields?.[0] && (
+                                            <button
+                                              type="button"
+                                              onClick={() => {
+                                                setInput(`My ${item.missingFields[0].replaceAll("_", " ")} is `);
+                                                inputRef.current?.focus();
+                                              }}
+                                              className="font-semibold text-emerald-700 hover:underline"
+                                            >
+                                              Confirm {item.missingFields[0].replaceAll("_", " ")} ?
+                                            </button>
+                                          )}
+                                        </div>
                                       </div>
                                     )}
                                     {currentTab === "NOT_ELIGIBLE" && item.reasons?.length > 0 && (
@@ -1029,6 +1126,23 @@ export default function ChatPage() {
                                 </div>
                               );
                             })}
+                          </div>
+                          {visibleList.length > 8 && (
+                            <div className="flex justify-center pt-1">
+                              <button
+                                type="button"
+                                data-testid="toggle-show-all-btn"
+                                onClick={() =>
+                                  setExpandedTurns((prev) => ({ ...prev, [turn.id]: !isTurnExpanded }))
+                                }
+                                className="rounded-full border border-slate-200 bg-white px-4 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                              >
+                                {isTurnExpanded
+                                  ? "Show top 8"
+                                  : `Show all ${visibleList.length} ${currentTab === "ELIGIBLE" ? "Eligible" : currentTab === "NEED_INFO" ? "Need Info" : "Not Eligible"} schemes`}
+                              </button>
+                            </div>
+                          )}
                           </div>
                         )}
                       </div>
@@ -1178,6 +1292,16 @@ export default function ChatPage() {
         onOpenNearestOffice={(category, title) => setOfficeCategory({ category, title })}
         onScheduleReminder={handleQuickRemind}
         onClose={() => setActionPlanState(null)}
+      />
+
+      <MasterDocumentKitDrawer
+        open={masterKitOpen}
+        lang={lang}
+        eligibleSchemes={(latestAssistantTurn?.eligibility || []).filter((e) => e.status === "ELIGIBLE")}
+        needInfoSchemes={(latestAssistantTurn?.eligibility || []).filter((e) => e.status === "NEED_INFO")}
+        checkedDocs={checkedDocs}
+        onToggleDoc={handleToggleDoc}
+        onClose={() => setMasterKitOpen(false)}
       />
 
       <PrintSummaryModal
