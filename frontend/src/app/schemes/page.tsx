@@ -5,17 +5,25 @@ import { useAuth } from "@/context/AuthContext";
 import { SchemeItem, apiFetch, checklistPdfUrl } from "@/lib/api";
 import {
   CHECKED_DOCS_EVENT,
+  COMPARE_ADD_EVENT,
   ComparableScheme,
+  SHORTLIST_EVENT,
+  SavedShortlistItem,
   fromSchemeItem,
+  isSchemeShortlisted,
   loadCheckedDocuments,
+  loadShortlist,
+  pushShortlistToggleToServer,
   saveCheckedDocuments,
   toggleDocumentChecked,
+  toggleShortlistScheme,
 } from "@/lib/documents";
 import { INDIA_STATES_AND_UTS } from "@/lib/states";
 import { NearestOfficeDrawer } from "@/components/NearestOfficeDrawer";
 import { DocumentReadinessWidget } from "@/components/DocumentReadinessWidget";
 import { SchemeComparisonBarAndModal } from "@/components/SchemeComparisonModal";
-import { Bell, Columns3, ExternalLink, FileDown, MapPin } from "lucide-react";
+import { DeadlineStatusBadge } from "@/components/DeadlineStatusBadge";
+import { Bell, Bookmark, Columns3, ExternalLink, FileDown, MapPin } from "lucide-react";
 
 interface PageResponse {
   content: SchemeItem[];
@@ -30,6 +38,8 @@ export default function SchemesPage() {
   const [category, setCategory] = useState("");
   const [level, setLevel] = useState("");
   const [stateFilter, setStateFilter] = useState("");
+  const [urgencyFilter, setUrgencyFilter] = useState("");
+  const [sortBy, setSortBy] = useState<"slug" | "deadline">("slug");
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -39,15 +49,36 @@ export default function SchemesPage() {
 
   const [checkedDocs, setCheckedDocs] = useState<string[]>([]);
   const [comparedSchemes, setComparedSchemes] = useState<ComparableScheme[]>([]);
+  const [shortlist, setShortlist] = useState<SavedShortlistItem[]>([]);
 
   useEffect(() => {
     setCheckedDocs(loadCheckedDocuments());
-    const sync = () => setCheckedDocs(loadCheckedDocuments());
-    window.addEventListener(CHECKED_DOCS_EVENT, sync);
-    window.addEventListener("storage", sync);
+    setShortlist(loadShortlist());
+    const syncDocs = () => setCheckedDocs(loadCheckedDocuments());
+    const syncShortlist = () => setShortlist(loadShortlist());
+    const onAddCompare = (ev: Event) => {
+      const detail = (ev as CustomEvent<ComparableScheme>).detail;
+      if (!detail) return;
+      setComparedSchemes((prev) => {
+        if (prev.some((x) => x.schemeId === detail.schemeId)) return prev;
+        if (prev.length >= 3) {
+          setNotice("You can compare up to 3 schemes side-by-side. Remove one to add another.");
+          return prev;
+        }
+        return [...prev, detail];
+      });
+    };
+    window.addEventListener(CHECKED_DOCS_EVENT, syncDocs);
+    window.addEventListener(SHORTLIST_EVENT, syncShortlist);
+    window.addEventListener(COMPARE_ADD_EVENT, onAddCompare);
+    window.addEventListener("storage", () => {
+      syncDocs();
+      syncShortlist();
+    });
     return () => {
-      window.removeEventListener(CHECKED_DOCS_EVENT, sync);
-      window.removeEventListener("storage", sync);
+      window.removeEventListener(CHECKED_DOCS_EVENT, syncDocs);
+      window.removeEventListener(SHORTLIST_EVENT, syncShortlist);
+      window.removeEventListener(COMPARE_ADD_EVENT, onAddCompare);
     };
   }, []);
 
@@ -55,10 +86,11 @@ export default function SchemesPage() {
     const load = async () => {
       setLoading(true);
       try {
-        const params = new URLSearchParams({ page: String(page), size: "12" });
+        const params = new URLSearchParams({ page: String(page), size: "12", sortBy });
         if (category) params.set("category", category);
         if (level) params.set("level", level);
         if (stateFilter) params.set("state", stateFilter);
+        if (urgencyFilter) params.set("urgency", urgencyFilter);
         const data = await apiFetch<PageResponse>(`/api/schemes?${params.toString()}`);
         setSchemes(data.content);
         setTotalPages(Math.max(1, data.totalPages));
@@ -74,12 +106,18 @@ export default function SchemesPage() {
       }
     };
     void load();
-  }, [category, level, stateFilter, page]);
+  }, [category, level, stateFilter, urgencyFilter, sortBy, page]);
 
   const handleToggleDoc = (docLabel: string, currentlyChecked: boolean) => {
     const updated = toggleDocumentChecked(docLabel, currentlyChecked, checkedDocs);
     setCheckedDocs(updated);
     saveCheckedDocuments(updated);
+  };
+
+  const handleToggleShortlist = (item: SchemeItem) => {
+    const { next, added } = toggleShortlistScheme(fromSchemeItem(item), shortlist);
+    setShortlist(next);
+    void pushShortlistToggleToServer(item.id, added);
   };
 
   const handleToggleCompare = (item: SchemeItem) => {
@@ -171,6 +209,37 @@ export default function SchemesPage() {
               </option>
             ))}
           </select>
+
+          <select
+            aria-label="Filter by deadline urgency"
+            data-testid="schemes-urgency-filter"
+            value={urgencyFilter}
+            onChange={(e) => {
+              setPage(0);
+              setUrgencyFilter(e.target.value);
+            }}
+            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium"
+          >
+            <option value="">All Deadlines</option>
+            <option value="approaching">Approaching (≤ 30 days)</option>
+            <option value="upcoming">Upcoming (&gt; 30 days)</option>
+            <option value="rolling">Rolling / Open Window</option>
+            <option value="past">Past Deadline (Check Renewal)</option>
+          </select>
+
+          <select
+            aria-label="Sort schemes"
+            data-testid="schemes-sort-select"
+            value={sortBy}
+            onChange={(e) => {
+              setPage(0);
+              setSortBy(e.target.value as "slug" | "deadline");
+            }}
+            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium"
+          >
+            <option value="slug">Sort: A–Z</option>
+            <option value="deadline">Sort: Soonest Deadline</option>
+          </select>
         </div>
       </div>
 
@@ -190,15 +259,17 @@ export default function SchemesPage() {
                 className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs"
               >
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-emerald-700">
-                      {s.category}
-                    </span>
-                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
-                      {s.level}
-                      {s.state ? ` · ${s.state}` : ""}
-                      {s.deadline ? ` · Due ${s.deadline}` : ""}
-                    </span>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-emerald-700">
+                        {s.category}
+                      </span>
+                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
+                        {s.level}
+                        {s.state ? ` · ${s.state}` : " · All India"}
+                      </span>
+                    </div>
+                    <DeadlineStatusBadge deadline={s.deadline} />
                   </div>
 
                   <div>
@@ -219,6 +290,19 @@ export default function SchemesPage() {
 
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
                   <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      data-testid={`shortlist-btn-${s.slug}`}
+                      onClick={() => handleToggleShortlist(s)}
+                      className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold ring-1 transition ${
+                        isSchemeShortlisted(s.id, shortlist)
+                          ? "bg-amber-100 text-amber-900 ring-amber-300"
+                          : "bg-white text-slate-700 ring-slate-300 hover:bg-amber-50 hover:text-amber-900"
+                      }`}
+                    >
+                      <Bookmark className="h-3.5 w-3.5" />
+                      {isSchemeShortlisted(s.id, shortlist) ? "Saved ✓" : "Save"}
+                    </button>
                     <button
                       type="button"
                       data-testid={`compare-btn-${s.slug}`}

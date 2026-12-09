@@ -64,11 +64,16 @@ public class SchemeController {
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String level,
             @RequestParam(required = false) String state,
+            @RequestParam(required = false) String urgency,
+            @RequestParam(defaultValue = "slug") String sortBy,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size
     ) {
         int safeSize = Math.min(Math.max(size, 1), 100);
-        return schemeService.listSchemes(category, level, state, PageRequest.of(Math.max(page, 0), safeSize, Sort.by("slug")));
+        Sort sort = "deadline".equalsIgnoreCase(sortBy)
+                ? Sort.by(Sort.Order.asc("deadline"), Sort.Order.asc("slug"))
+                : Sort.by("slug");
+        return schemeService.listSchemes(category, level, state, urgency, PageRequest.of(Math.max(page, 0), safeSize, sort));
     }
 
     @GetMapping("/{id}")

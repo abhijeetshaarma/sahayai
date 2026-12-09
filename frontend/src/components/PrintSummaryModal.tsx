@@ -13,6 +13,7 @@ import {
   formatProfilePill,
 } from "@/lib/documents";
 import { getLanguageMeta } from "@/lib/languages";
+import { DeadlineStatusBadge } from "@/components/DeadlineStatusBadge";
 import { FileDown, Printer, X } from "lucide-react";
 
 interface PrintSummaryModalProps {
@@ -256,9 +257,9 @@ export function PrintSummaryModal({
                           )}
                         </div>
                       )}
-                      <div className="mt-1 text-[10px] text-slate-500">
-                        {item.deadline ? `Deadline: ${item.deadline}` : "Deadline: Ongoing / Open"}
-                        {item.applyUrl ? ` · Portal: ${item.applyUrl}` : ""}
+                      <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[10px] text-slate-500">
+                        <DeadlineStatusBadge deadline={item.deadline} detailed />
+                        {item.applyUrl ? <span>Portal: {item.applyUrl}</span> : null}
                       </div>
                     </div>
                   );

@@ -80,3 +80,9 @@
 - [x] Add `NEED_INFO` match strength badges (`Only 1 missing field needed`), rule verification progress bars, 1-click `Confirm <field> →`, `Best Match / Highest Benefit / Soonest Deadline` sorting, and `Show all N schemes` toggle in `page.tsx`
 - [x] Build deduplicated `"Master Document Kit"` (`buildMasterDocumentKit` in `documents.ts` + `MasterDocumentKitDrawer.tsx`) with canonical doc counts (`Required by X schemes`), `Eligible Only` / `Eligible + Need Info` scope, `Missing` / `Ready` filters, 1-click `Have It` sync, and combined PDF export
 - [x] Verify `mvn verify` (`76` unit + `1` IT), `ruff` + `pytest` (`22/22`), `npm run lint && npm run build` (`10` routes), and live E2E checks (`:3000`, `:8080`, `:8000`)
+
+## Saved Scheme Shortlist & Deadline Urgency Badges (`feat/saved-shortlist-and-deadline-badges`)
+- [x] Add `V5__saved_shortlist.sql` + `ShortlistController` (`/api/shortlist` GET/POST/PUT/DELETE) for authenticated persistence alongside `localStorage` guest shortlist state
+- [x] Build `SavedShortlistDrawer.tsx`, `Navbar.tsx` `Shortlist (N)` badge, and `Save` / `Saved ✓` card toggles across `/` and `/schemes` with combined benefit total, Compare, Rule Proof, Document Readiness, Combined PDF, and `Clear Shortlist`
+- [x] Implement deterministic `DeadlineStatusBadge.tsx` + `getDeadlineStatus`/`matchesDeadlineFilter` (`Approaching`, `Upcoming`, `Rolling / Open`, `Past`) across cards, Comparison Matrix, Action Plan, and Print Summary, plus `/api/schemes` `urgency` filter and `sortBy=deadline`
+- [x] Verify `mvn verify` (`76` unit + `1` IT with `/api/shortlist` & `/api/schemes?urgency=...`), `ruff` + `pytest` (`22/22`), `npm run lint && npm run build` (`10` routes), and live E2E smoke test (`:3000`, `:8080`, `:8000`)

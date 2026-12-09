@@ -1,4 +1,4 @@
-import { API_BASE, EligibilityItem, SchemeItem } from "@/lib/api";
+import { API_BASE, EligibilityItem, SchemeItem, apiFetch } from "@/lib/api";
 
 export const STANDARD_DOCUMENTS: string[] = [
   "Aadhaar Card",
@@ -190,12 +190,37 @@ export interface ComparableScheme {
   status?: "ELIGIBLE" | "NOT_ELIGIBLE" | "NEED_INFO";
   ruleTrace?: EligibilityItem["ruleTrace"];
   benefitDisplayValue?: string;
+  estimatedBenefitInr?: number;
+}
+
+export function parseIndicBenefitAmountInr(text?: string | null): number {
+  if (!text) return 0;
+  const normalized = text.replace(/,/g, "");
+  const lakhMatch = normalized.match(/(?:rs\.?|inr|₹)\s*(\d+(?:\.\d+)?)\s*(?:lakh|lakhs)/i);
+  if (lakhMatch) {
+    return Math.round(parseFloat(lakhMatch[1]) * 100000);
+  }
+  const croreMatch = normalized.match(/(?:rs\.?|inr|₹)\s*(\d+(?:\.\d+)?)\s*(?:crore|crores)/i);
+  if (croreMatch) {
+    return Math.round(parseFloat(croreMatch[1]) * 10000000);
+  }
+  const directMatch = normalized.match(/(?:rs\.?|inr|₹)\s*(\d{3,9})/i);
+  if (directMatch) {
+    const val = parseInt(directMatch[1], 10);
+    if (Number.isFinite(val)) return val;
+  }
+  return 0;
 }
 
 export function fromEligibilityItem(
   item: EligibilityItem,
   benefitDisplayValue?: string
 ): ComparableScheme {
+  const display = benefitDisplayValue || item.benefitDisplayValue || undefined;
+  const est =
+    typeof item.estimatedBenefitInr === "number" && item.estimatedBenefitInr > 0
+      ? item.estimatedBenefitInr
+      : parseIndicBenefitAmountInr(display || item.benefits?.en);
   return {
     schemeId: item.schemeId,
     slug: item.slug,
@@ -210,11 +235,13 @@ export function fromEligibilityItem(
     sourceUrl: item.sourceUrl,
     status: item.status,
     ruleTrace: item.ruleTrace,
-    benefitDisplayValue,
+    benefitDisplayValue: display,
+    estimatedBenefitInr: est > 0 ? est : undefined,
   };
 }
 
 export function fromSchemeItem(item: SchemeItem): ComparableScheme {
+  const est = parseIndicBenefitAmountInr(item.benefits?.en);
   return {
     schemeId: item.id,
     slug: item.slug,
@@ -227,6 +254,8 @@ export function fromSchemeItem(item: SchemeItem): ComparableScheme {
     deadline: item.deadline || null,
     applyUrl: item.applyUrl,
     sourceUrl: item.sourceUrl,
+    estimatedBenefitInr: est > 0 ? est : undefined,
+    benefitDisplayValue: est > 0 ? `₹${est.toLocaleString("en-IN")}` : undefined,
   };
 }
 
@@ -332,7 +361,7 @@ export function getMatchProgress(item: EligibilityItem): MatchProgressInfo {
 
   const detail =
     total > 0
-      ? `${verified} of ${total} conditions verified ? ${unverified} left to verify`
+      ? `${verified} of ${total} conditions verified · ${unverified} left to verify`
       : "Additional profile info required";
 
   return {
@@ -379,12 +408,14 @@ export function sortEligibilityItems(
 
   if (order === "soonest_deadline") {
     return copy.sort((a, b) => {
-      if (a.deadline && b.deadline) {
-        const cmp = a.deadline.localeCompare(b.deadline);
-        return cmp !== 0 ? cmp : bestMatchCmp(a, b);
+      const da = getDeadlineStatus(a.deadline);
+      const db = getDeadlineStatus(b.deadline);
+      if (da.urgencyScore !== db.urgencyScore) {
+        return da.urgencyScore - db.urgencyScore;
       }
-      if (a.deadline && !b.deadline) return -1;
-      if (!a.deadline && b.deadline) return 1;
+      if (da.daysRemaining !== null && db.daysRemaining !== null && da.daysRemaining !== db.daysRemaining) {
+        return da.daysRemaining - db.daysRemaining;
+      }
       return bestMatchCmp(a, b);
     });
   }
@@ -586,4 +617,276 @@ export function buildMasterDocumentKit(
       if (b.schemeCount !== a.schemeCount) return b.schemeCount - a.schemeCount;
       return a.canonicalLabel.localeCompare(b.canonicalLabel);
     });
+}
+
+export type DeadlineUrgency = "approaching" | "upcoming" | "rolling" | "past";
+export type DeadlineUrgencyFilter = "all" | "approaching" | "urgent_and_upcoming" | "rolling" | "past";
+
+export interface DeadlineStatusInfo {
+  urgency: DeadlineUrgency;
+  label: string;
+  shortLabel: string;
+  daysRemaining: number | null;
+  badgeClass: string;
+  urgencyScore: number;
+}
+
+export function getDeadlineStatus(
+  deadline?: string | null,
+  referenceDate?: Date
+): DeadlineStatusInfo {
+  const clean = deadline?.trim();
+  if (!clean) {
+    return {
+      urgency: "rolling",
+      label: "Rolling / Open Window",
+      shortLabel: "Rolling / Open",
+      daysRemaining: null,
+      badgeClass: "bg-teal-50 text-teal-800 ring-1 ring-teal-200",
+      urgencyScore: 2,
+    };
+  }
+  const match = clean.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) {
+    return {
+      urgency: "upcoming",
+      label: `Due ${clean}`,
+      shortLabel: `Due ${clean}`,
+      daysRemaining: null,
+      badgeClass: "bg-amber-50 text-amber-800 ring-1 ring-amber-200",
+      urgencyScore: 1,
+    };
+  }
+  const targetUtc = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  const now = referenceDate || new Date();
+  const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const daysRemaining = Math.round((targetUtc - todayUtc) / 86400000);
+
+  if (daysRemaining < 0) {
+    return {
+      urgency: "past",
+      label: `Past Deadline (${clean}) · Check Renewal`,
+      shortLabel: `Past (${clean})`,
+      daysRemaining,
+      badgeClass: "bg-slate-100 text-slate-700 ring-1 ring-slate-300",
+      urgencyScore: 3,
+    };
+  }
+  if (daysRemaining <= 30) {
+    return {
+      urgency: "approaching",
+      label:
+        daysRemaining === 0
+          ? `Deadline Today (${clean})`
+          : `Deadline Approaching · ${daysRemaining}d left (${clean})`,
+      shortLabel: daysRemaining === 0 ? "Due Today!" : `${daysRemaining}d left · ${clean}`,
+      daysRemaining,
+      badgeClass: "bg-rose-50 text-rose-800 ring-1 ring-rose-300",
+      urgencyScore: 0,
+    };
+  }
+  return {
+    urgency: "upcoming",
+    label: `Upcoming Deadline · ${daysRemaining}d left (${clean})`,
+    shortLabel: `Due ${clean} (${daysRemaining}d)`,
+    daysRemaining,
+    badgeClass: "bg-amber-50 text-amber-800 ring-1 ring-amber-200",
+    urgencyScore: 1,
+  };
+}
+
+export function matchesDeadlineFilter(
+  deadline: string | null | undefined,
+  filter: DeadlineUrgencyFilter
+): boolean {
+  if (filter === "all") return true;
+  const info = getDeadlineStatus(deadline);
+  if (filter === "approaching") return info.urgency === "approaching";
+  if (filter === "urgent_and_upcoming") {
+    return info.urgency === "approaching" || info.urgency === "upcoming";
+  }
+  if (filter === "rolling") return info.urgency === "rolling";
+  if (filter === "past") return info.urgency === "past";
+  return true;
+}
+
+export const SHORTLIST_STORAGE_KEY = "sahayai_shortlist_v1";
+export const SHORTLIST_EVENT = "sahayai:shortlist-updated";
+export const OPEN_SHORTLIST_EVENT = "sahayai:open-shortlist";
+export const COMPARE_STORAGE_KEY = "sahayai_compare_v1";
+export const COMPARE_ADD_EVENT = "sahayai:add-to-compare";
+
+export interface SavedShortlistItem extends ComparableScheme {
+  savedAt: string;
+}
+
+export function loadShortlist(): SavedShortlistItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(SHORTLIST_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((x) => x && typeof x.schemeId === "string" && typeof x.slug === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveShortlist(items: SavedShortlistItem[]): void {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(SHORTLIST_STORAGE_KEY, JSON.stringify(items));
+  window.dispatchEvent(new Event(SHORTLIST_EVENT));
+}
+
+export function isSchemeShortlisted(schemeId: string, items: SavedShortlistItem[]): boolean {
+  return items.some((x) => x.schemeId === schemeId);
+}
+
+export function toggleShortlistScheme(
+  scheme: ComparableScheme,
+  items: SavedShortlistItem[]
+): { next: SavedShortlistItem[]; added: boolean } {
+  if (items.some((x) => x.schemeId === scheme.schemeId)) {
+    const next = items.filter((x) => x.schemeId !== scheme.schemeId);
+    saveShortlist(next);
+    return { next, added: false };
+  }
+  const entry: SavedShortlistItem = {
+    ...scheme,
+    savedAt: new Date().toISOString(),
+  };
+  const next = [entry, ...items];
+  saveShortlist(next);
+  return { next, added: true };
+}
+
+export function removeShortlistScheme(
+  schemeId: string,
+  items: SavedShortlistItem[]
+): SavedShortlistItem[] {
+  const next = items.filter((x) => x.schemeId !== schemeId);
+  saveShortlist(next);
+  return next;
+}
+
+export function clearShortlist(): SavedShortlistItem[] {
+  saveShortlist([]);
+  return [];
+}
+
+export function computeShortlistBenefitEstimate(items: SavedShortlistItem[]): {
+  totalInr: number;
+  quantifiedCount: number;
+  display: string;
+} {
+  let totalInr = 0;
+  let quantifiedCount = 0;
+  for (const item of items) {
+    const val =
+      typeof item.estimatedBenefitInr === "number" && item.estimatedBenefitInr > 0
+        ? item.estimatedBenefitInr
+        : parseIndicBenefitAmountInr(item.benefitDisplayValue || item.benefits?.en);
+    if (val > 0) {
+      totalInr += val;
+      quantifiedCount += 1;
+    }
+  }
+  const display =
+    totalInr > 0
+      ? `₹${totalInr.toLocaleString("en-IN")}`
+      : "Benefit details vary by scheme";
+  return { totalInr, quantifiedCount, display };
+}
+
+export function dispatchAddToCompare(scheme: ComparableScheme): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent<ComparableScheme>(COMPARE_ADD_EVENT, { detail: scheme }));
+}
+
+export async function pushShortlistToggleToServer(
+  schemeId: string,
+  added: boolean
+): Promise<void> {
+  if (typeof window === "undefined") return;
+  if (!localStorage.getItem("sahayai_access_token")) return;
+  try {
+    if (added) {
+      await apiFetch(`/api/shortlist/${schemeId}`, { method: "POST" });
+    } else {
+      await apiFetch(`/api/shortlist/${schemeId}`, { method: "DELETE" });
+    }
+  } catch {
+    // keep localStorage state gracefully
+  }
+}
+
+export async function clearShortlistOnServer(): Promise<void> {
+  if (typeof window === "undefined") return;
+  if (!localStorage.getItem("sahayai_access_token")) return;
+  try {
+    await apiFetch("/api/shortlist", { method: "DELETE" });
+  } catch {
+    // keep localStorage state gracefully
+  }
+}
+
+export async function syncShortlistWithServer(): Promise<SavedShortlistItem[]> {
+  const local = loadShortlist();
+  if (typeof window === "undefined" || !localStorage.getItem("sahayai_access_token")) {
+    return local;
+  }
+  try {
+    const serverItems = await apiFetch<
+      Array<{
+        schemeId: string;
+        slug: string;
+        name: Record<string, string>;
+        category: string;
+        level: string;
+        state: string | null;
+        benefits: Record<string, string>;
+        documentsRequired: string[];
+        deadline: string | null;
+        applyUrl: string | null;
+        sourceUrl: string | null;
+        savedAt: string;
+        estimatedBenefitInr?: number | null;
+        benefitDisplayValue?: string | null;
+      }>
+    >("/api/shortlist", {
+      method: "PUT",
+      body: JSON.stringify({ schemeIds: local.map((x) => x.schemeId) }),
+    });
+    const localById = new Map(local.map((x) => [x.schemeId, x]));
+    const merged: SavedShortlistItem[] = serverItems.map((s) => {
+      const prev = localById.get(s.schemeId);
+      return {
+        schemeId: s.schemeId,
+        slug: s.slug,
+        name: s.name,
+        category: s.category,
+        level: s.level,
+        state: s.state,
+        benefits: s.benefits,
+        documentsRequired: s.documentsRequired || [],
+        deadline: s.deadline || null,
+        applyUrl: s.applyUrl,
+        sourceUrl: s.sourceUrl,
+        savedAt: s.savedAt,
+        status: prev?.status,
+        ruleTrace: prev?.ruleTrace,
+        estimatedBenefitInr:
+          typeof s.estimatedBenefitInr === "number" && s.estimatedBenefitInr > 0
+            ? s.estimatedBenefitInr
+            : prev?.estimatedBenefitInr,
+        benefitDisplayValue: s.benefitDisplayValue || prev?.benefitDisplayValue,
+      };
+    });
+    saveShortlist(merged);
+    return merged;
+  } catch {
+    return local;
+  }
 }

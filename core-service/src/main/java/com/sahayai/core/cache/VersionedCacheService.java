@@ -72,11 +72,16 @@ public class VersionedCacheService {
     }
 
     public String schemeListCacheKey(String cat, String lvl, String st, int page, int size, String sort) {
+        return schemeListCacheKey(cat, lvl, st, null, page, size, sort);
+    }
+
+    public String schemeListCacheKey(String cat, String lvl, String st, String urgency, int page, int size, String sort) {
         String version = getCatalogVersion();
         String raw = String.join("|",
                 Objects.toString(cat, ""),
                 Objects.toString(lvl, ""),
                 Objects.toString(st, ""),
+                Objects.toString(urgency, ""),
                 String.valueOf(page),
                 String.valueOf(size),
                 Objects.toString(sort, "")

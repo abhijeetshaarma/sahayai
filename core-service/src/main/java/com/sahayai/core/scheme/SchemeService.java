@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.*;
 
 @Service
@@ -49,12 +50,18 @@ public class SchemeService {
 
     @Transactional(readOnly = true)
     public Page<SchemeResponse> listSchemes(String category, String level, String state, Pageable pageable) {
+        return listSchemes(category, level, state, null, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<SchemeResponse> listSchemes(String category, String level, String state, String urgency, Pageable pageable) {
         String cat = (category == null || category.isBlank()) ? null : category.trim().toLowerCase(Locale.ROOT);
         String lvl = (level == null || level.isBlank()) ? null : level.trim().toUpperCase(Locale.ROOT);
         String st = (state == null || state.isBlank()) ? null : state.trim().toLowerCase(Locale.ROOT);
+        String urg = (urgency == null || urgency.isBlank()) ? null : urgency.trim().toLowerCase(Locale.ROOT);
 
         String cacheKey = cacheService != null
-                ? cacheService.schemeListCacheKey(cat, lvl, st, pageable.getPageNumber(), pageable.getPageSize(), pageable.getSort().toString())
+                ? cacheService.schemeListCacheKey(cat, lvl, st, urg, pageable.getPageNumber(), pageable.getPageSize(), pageable.getSort().toString())
                 : null;
         if (cacheKey != null) {
             Optional<CachedSchemePage> cached = cacheService.get(cacheKey, new TypeReference<>() {});
@@ -63,6 +70,7 @@ public class SchemeService {
             }
         }
 
+        LocalDate today = LocalDate.now();
         Specification<Scheme> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
             predicates.add(cb.isTrue(root.get("active")));
@@ -77,6 +85,20 @@ public class SchemeService {
                         cb.equal(cb.lower(cb.coalesce(root.get("state"), "")), st),
                         cb.equal(cb.upper(root.get("level")), "CENTRAL")
                 ));
+            }
+            if (urg != null) {
+                switch (urg) {
+                    case "approaching" -> predicates.add(cb.and(
+                            cb.greaterThanOrEqualTo(root.get("deadline"), today),
+                            cb.lessThanOrEqualTo(root.get("deadline"), today.plusDays(30))
+                    ));
+                    case "upcoming" -> predicates.add(cb.greaterThan(root.get("deadline"), today.plusDays(30)));
+                    case "dated", "urgent_and_upcoming" -> predicates.add(cb.greaterThanOrEqualTo(root.get("deadline"), today));
+                    case "rolling" -> predicates.add(cb.isNull(root.get("deadline")));
+                    case "past" -> predicates.add(cb.lessThan(root.get("deadline"), today));
+                    default -> {
+                    }
+                }
             }
             return cb.and(predicates.toArray(new Predicate[0]));
         };

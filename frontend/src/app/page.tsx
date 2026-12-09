@@ -20,7 +20,9 @@ import { INDIA_STATES_AND_UTS } from "@/lib/states";
 import {
   ArrowUpDown,
   Bell,
+  Bookmark,
   BookOpen,
+  CalendarClock,
   CheckCircle2,
   ClipboardList,
   Coins,
@@ -54,17 +56,28 @@ import { SchemeComparisonBarAndModal } from "@/components/SchemeComparisonModal"
 import { ActionPlanDrawer } from "@/components/ActionPlanDrawer";
 import { PrintSummaryModal } from "@/components/PrintSummaryModal";
 import { MasterDocumentKitDrawer } from "@/components/MasterDocumentKitDrawer";
+import { DeadlineStatusBadge } from "@/components/DeadlineStatusBadge";
 import {
   CHECKED_DOCS_EVENT,
+  COMPARE_ADD_EVENT,
   ComparableScheme,
+  DeadlineUrgencyFilter,
+  OPEN_SHORTLIST_EVENT,
+  SHORTLIST_EVENT,
+  SavedShortlistItem,
   SchemeSortOrder,
   formatProfilePill,
   fromEligibilityItem,
   getMatchProgress,
+  isSchemeShortlisted,
   loadCheckedDocuments,
+  loadShortlist,
+  matchesDeadlineFilter,
+  pushShortlistToggleToServer,
   saveCheckedDocuments,
   sortEligibilityItems,
   toggleDocumentChecked,
+  toggleShortlistScheme,
 } from "@/lib/documents";
 
 interface BrowserSpeechRecognitionEvent {
@@ -185,18 +198,40 @@ export default function ChatPage() {
   const [printSummaryOpen, setPrintSummaryOpen] = useState(false);
   const [masterKitOpen, setMasterKitOpen] = useState(false);
   const [sortOrder, setSortOrder] = useState<SchemeSortOrder>("best_match");
+  const [deadlineFilter, setDeadlineFilter] = useState<DeadlineUrgencyFilter>("all");
   const [expandedTurns, setExpandedTurns] = useState<Record<string, boolean>>({});
+  const [shortlist, setShortlist] = useState<SavedShortlistItem[]>([]);
 
   const hasConversation = turns.length > 0;
 
   useEffect(() => {
     setCheckedDocs(loadCheckedDocuments());
-    const sync = () => setCheckedDocs(loadCheckedDocuments());
-    window.addEventListener(CHECKED_DOCS_EVENT, sync);
-    window.addEventListener("storage", sync);
+    setShortlist(loadShortlist());
+    const syncDocs = () => setCheckedDocs(loadCheckedDocuments());
+    const syncShortlist = () => setShortlist(loadShortlist());
+    const onAddCompare = (ev: Event) => {
+      const detail = (ev as CustomEvent<ComparableScheme>).detail;
+      if (!detail) return;
+      setComparedSchemes((prev) => {
+        if (prev.some((x) => x.schemeId === detail.schemeId)) return prev;
+        if (prev.length >= 3) {
+          setError("You can compare up to 3 schemes side-by-side. Remove one from the comparison bar to add another.");
+          return prev;
+        }
+        return [...prev, detail];
+      });
+    };
+    window.addEventListener(CHECKED_DOCS_EVENT, syncDocs);
+    window.addEventListener(SHORTLIST_EVENT, syncShortlist);
+    window.addEventListener(COMPARE_ADD_EVENT, onAddCompare);
+    window.addEventListener("storage", () => {
+      syncDocs();
+      syncShortlist();
+    });
     return () => {
-      window.removeEventListener(CHECKED_DOCS_EVENT, sync);
-      window.removeEventListener("storage", sync);
+      window.removeEventListener(CHECKED_DOCS_EVENT, syncDocs);
+      window.removeEventListener(SHORTLIST_EVENT, syncShortlist);
+      window.removeEventListener(COMPARE_ADD_EVENT, onAddCompare);
     };
   }, []);
 
@@ -204,6 +239,15 @@ export default function ChatPage() {
     const updated = toggleDocumentChecked(docLabel, currentlyChecked, checkedDocs);
     setCheckedDocs(updated);
     saveCheckedDocuments(updated);
+  };
+
+  const handleToggleShortlist = (item: EligibilityItem, benefitDisplay?: string) => {
+    const { next, added } = toggleShortlistScheme(
+      fromEligibilityItem(item, benefitDisplay),
+      shortlist
+    );
+    setShortlist(next);
+    void pushShortlistToggleToServer(item.schemeId, added);
   };
 
   const handleToggleCompare = (item: EligibilityItem, benefitDisplay?: string) => {
@@ -764,7 +808,10 @@ export default function ChatPage() {
                 : currentTab === "NEED_INFO"
                 ? needInfoList
                 : notEligibleList;
-            const visibleList = sortEligibilityItems(rawVisibleList, sortOrder, benefitValueBySlug);
+            const filteredByDeadline = rawVisibleList.filter((e) =>
+              matchesDeadlineFilter(e.deadline, deadlineFilter)
+            );
+            const visibleList = sortEligibilityItems(filteredByDeadline, sortOrder, benefitValueBySlug);
             const isTurnExpanded = Boolean(expandedTurns[turn.id]);
             const displayedList = isTurnExpanded ? visibleList : visibleList.slice(0, 8);
 
@@ -866,6 +913,15 @@ export default function ChatPage() {
                           </div>
 
                           <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              data-testid="chat-shortlist-btn"
+                              onClick={() => window.dispatchEvent(new Event(OPEN_SHORTLIST_EVENT))}
+                              className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
+                            >
+                              <Bookmark className="h-3.5 w-3.5 text-emerald-700" />
+                              Shortlist ({shortlist.length})
+                            </button>
                             {(eligibleList.length > 0 || needInfoList.length > 0) && (
                               <button
                                 type="button"
@@ -876,6 +932,26 @@ export default function ChatPage() {
                                 <PackageCheck className="h-3.5 w-3.5 text-amber-700" />
                                 Master Document Kit
                               </button>
+                            )}
+                            {rawVisibleList.length > 0 && (
+                              <label className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700">
+                                <CalendarClock className="h-3 w-3 text-emerald-600" />
+                                <select
+                                  aria-label="Filter by deadline urgency"
+                                  data-testid="deadline-urgency-select"
+                                  value={deadlineFilter}
+                                  onChange={(e) =>
+                                    setDeadlineFilter(e.target.value as DeadlineUrgencyFilter)
+                                  }
+                                  className="bg-transparent text-xs font-semibold text-slate-800 outline-none"
+                                >
+                                  <option value="all">Deadlines: All</option>
+                                  <option value="approaching">Approaching (≤ 30d)</option>
+                                  <option value="urgent_and_upcoming">Active Dated</option>
+                                  <option value="rolling">Rolling / Open</option>
+                                  <option value="past">Past / Renewal</option>
+                                </select>
+                              </label>
                             )}
                             {visibleList.length > 1 && (
                               <label className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700">
@@ -919,6 +995,19 @@ export default function ChatPage() {
 
                         {currentTab === "ELIGIBLE" && (
                           <BenefitStackerBanner stack={turn.benefitStack} />
+                        )}
+
+                        {rawVisibleList.length > 0 && visibleList.length === 0 && (
+                          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
+                            <span>No schemes in this tab match the selected deadline filter.</span>
+                            <button
+                              type="button"
+                              onClick={() => setDeadlineFilter("all")}
+                              className="font-semibold text-emerald-700 hover:underline"
+                            >
+                              Show All Deadlines
+                            </button>
+                          </div>
                         )}
 
                         {displayedList.length > 0 && (
@@ -965,16 +1054,14 @@ export default function ChatPage() {
                                         </span>
                                       ) : null}
                                     </div>
-                                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                                    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
                                       <span>
-                                        {item.level} {item.state ? `? ${item.state}` : "? Central"}
+                                        {item.level} {item.state ? `· ${item.state}` : "· Central"}
                                       </span>
-                                      {item.deadline && (
-                                        <span className="text-amber-700">? Due {item.deadline}</span>
-                                      )}
+                                      <DeadlineStatusBadge deadline={item.deadline} />
                                       {currentTab === "ELIGIBLE" && matchProgress.total > 0 && (
                                         <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">
-                                          {matchProgress.verified}/{matchProgress.total} rules ?
+                                          {matchProgress.verified}/{matchProgress.total} rules ✓
                                         </span>
                                       )}
                                     </div>
@@ -1011,7 +1098,7 @@ export default function ChatPage() {
                                               }}
                                               className="font-semibold text-emerald-700 hover:underline"
                                             >
-                                              Confirm {item.missingFields[0].replaceAll("_", " ")} ?
+                                              Confirm {item.missingFields[0].replaceAll("_", " ")} →
                                             </button>
                                           )}
                                         </div>
@@ -1055,6 +1142,21 @@ export default function ChatPage() {
                                     )}
                                     <button
                                       type="button"
+                                      data-testid={`shortlist-btn-${item.slug}`}
+                                      onClick={() => handleToggleShortlist(item, br?.displayValue)}
+                                      className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 font-medium ring-1 transition ${
+                                        isSchemeShortlisted(item.schemeId, shortlist)
+                                          ? "bg-amber-100 text-amber-900 ring-amber-300"
+                                          : "bg-white text-slate-700 ring-slate-300 hover:bg-amber-50 hover:text-amber-900"
+                                      }`}
+                                    >
+                                      <Bookmark className="h-3.5 w-3.5" />
+                                      {isSchemeShortlisted(item.schemeId, shortlist)
+                                        ? "Saved ✓"
+                                        : "Save"}
+                                    </button>
+                                    <button
+                                      type="button"
                                       data-testid={`compare-btn-${item.slug}`}
                                       onClick={() => handleToggleCompare(item, br?.displayValue)}
                                       className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 font-medium ring-1 transition ${
@@ -1065,7 +1167,7 @@ export default function ChatPage() {
                                     >
                                       <Columns3 className="h-3.5 w-3.5" />
                                       {comparedSchemes.some((x) => x.schemeId === item.schemeId)
-                                        ? "Compared ?"
+                                        ? "Compared ✓"
                                         : "Compare"}
                                     </button>
                                     <button
