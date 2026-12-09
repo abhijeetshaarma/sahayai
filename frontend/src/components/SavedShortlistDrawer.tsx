@@ -1,0 +1,373 @@
+"use client";
+
+import React, { useState } from "react";
+import { EligibilityItem, checklistPdfUrl } from "@/lib/api";
+import {
+  DeadlineUrgencyFilter,
+  SavedShortlistItem,
+  computeSchemeReadiness,
+  computeShortlistBenefitEstimate,
+  dispatchAddToCompare,
+  downloadCombinedChecklistPdf,
+  matchesDeadlineFilter,
+} from "@/lib/documents";
+import { DeadlineStatusBadge } from "@/components/DeadlineStatusBadge";
+import { DocumentReadinessWidget } from "@/components/DocumentReadinessWidget";
+import { RuleProofDrawer } from "@/components/RuleProofDrawer";
+import {
+  BookmarkCheck,
+  Coins,
+  Columns3,
+  ExternalLink,
+  FileDown,
+  FileSearch,
+  Trash2,
+  X,
+} from "lucide-react";
+
+interface SavedShortlistDrawerProps {
+  open: boolean;
+  items: SavedShortlistItem[];
+  checkedDocs: string[];
+  lang: string;
+  authenticated: boolean;
+  onToggleDoc: (docLabel: string, currentlyChecked: boolean) => void;
+  onRemove: (schemeId: string) => void;
+  onClear: () => void;
+  onClose: () => void;
+}
+
+export function SavedShortlistDrawer({
+  open,
+  items,
+  checkedDocs,
+  lang,
+  authenticated,
+  onToggleDoc,
+  onRemove,
+  onClear,
+  onClose,
+}: SavedShortlistDrawerProps) {
+  const [urgencyFilter, setUrgencyFilter] = useState<DeadlineUrgencyFilter>("all");
+  const [expandedDocsId, setExpandedDocsId] = useState<string | null>(null);
+  const [proofScheme, setProofScheme] = useState<EligibilityItem | null>(null);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  if (!open) return null;
+
+  const benefitSummary = computeShortlistBenefitEstimate(items);
+  const filteredItems = items.filter((item) => matchesDeadlineFilter(item.deadline, urgencyFilter));
+
+  const handleOpenRuleProof = (item: SavedShortlistItem) => {
+    setProofScheme({
+      schemeId: item.schemeId,
+      slug: item.slug,
+      name: item.name,
+      category: item.category,
+      level: item.level,
+      state: item.state,
+      benefits: item.benefits,
+      documentsRequired: item.documentsRequired || [],
+      applyUrl: item.applyUrl,
+      sourceUrl: item.sourceUrl,
+      deadline: item.deadline,
+      status: item.status || "NEED_INFO",
+      missingFields: [],
+      reasons: [],
+      ruleTrace: item.ruleTrace,
+      estimatedBenefitInr: item.estimatedBenefitInr,
+      benefitDisplayValue: item.benefitDisplayValue,
+    });
+  };
+
+  const handleDownloadCombinedPdf = async () => {
+    const ids = items.slice(0, 25).map((i) => i.schemeId);
+    if (ids.length === 0) return;
+    setDownloadingPdf(true);
+    setError(null);
+    try {
+      await downloadCombinedChecklistPdf(ids, checkedDocs);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to download shortlist checklist PDF");
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
+
+  return (
+    <>
+      <div
+        data-testid="saved-shortlist-drawer"
+        className="fixed inset-0 z-50 flex justify-end bg-slate-900/45 backdrop-blur-xs"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Saved Scheme Shortlist"
+      >
+        <div className="flex h-full w-full max-w-2xl flex-col bg-white shadow-2xl">
+          <div className="flex items-start justify-between border-b border-slate-200 px-5 py-4">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
+                  <BookmarkCheck className="h-3.5 w-3.5" />
+                  Saved Scheme Shortlist ({items.length})
+                </span>
+                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
+                  {authenticated ? "Synced to Account" : "Saved Locally (Guest)"}
+                </span>
+              </div>
+              <h2 className="mt-1 text-base font-bold text-slate-900">
+                Bookmarked Welfare Schemes & Deadlines
+              </h2>
+              <p className="text-xs text-slate-500">
+                Track saved schemes, review rule proofs & document readiness, compare side-by-side, or export a combined checklist PDF.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close shortlist drawer"
+              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+
+          {items.length > 0 && (
+            <div className="border-b border-slate-200 bg-emerald-50/60 px-5 py-3 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs">
+                  <Coins className="h-4 w-4 text-emerald-700" />
+                  <span className="font-medium text-slate-700">Estimated Saved Benefits:</span>
+                  <strong className="text-sm font-extrabold text-emerald-900">
+                    {benefitSummary.display}
+                  </strong>
+                  {benefitSummary.quantifiedCount > 0 && (
+                    <span className="text-[11px] text-slate-600">
+                      ({benefitSummary.quantifiedCount} quantified scheme
+                      {benefitSummary.quantifiedCount === 1 ? "" : "s"} · subject to scheme overlap caps)
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1 text-[11px]">
+                  {(
+                    [
+                      { id: "all", label: "All" },
+                      { id: "approaching", label: "Approaching" },
+                      { id: "urgent_and_upcoming", label: "Dated" },
+                      { id: "rolling", label: "Rolling" },
+                    ] as const
+                  ).map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setUrgencyFilter(f.id)}
+                      className={`rounded-full px-2.5 py-0.5 font-semibold transition ${
+                        urgencyFilter === f.id
+                          ? "bg-emerald-700 text-white"
+                          : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100"
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="flex-1 space-y-3 overflow-y-auto p-5">
+            {notice && (
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
+                {notice}
+              </div>
+            )}
+            {error && (
+              <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+                {error}
+              </div>
+            )}
+
+            {items.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-xs text-slate-600">
+                No schemes bookmarked yet. Click <strong>&ldquo;Save&rdquo;</strong> on any scheme card in Chat or the Scheme Directory to build your personal shortlist.
+              </div>
+            ) : filteredItems.length === 0 ? (
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center text-xs text-slate-500">
+                No shortlisted schemes match this deadline filter.
+              </div>
+            ) : (
+              filteredItems.map((item) => {
+                const title = item.name?.[lang] || item.name?.en || item.slug;
+                const readiness = computeSchemeReadiness(item.documentsRequired, checkedDocs);
+                const docsOpen = expandedDocsId === item.schemeId;
+                return (
+                  <div
+                    key={item.schemeId}
+                    data-testid={`shortlist-card-${item.slug}`}
+                    className="rounded-xl border border-slate-200 bg-white p-3.5 text-xs shadow-2xs space-y-2.5"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <h3 className="text-sm font-bold text-slate-900">{title}</h3>
+                          {item.status && (
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                item.status === "ELIGIBLE"
+                                  ? "bg-emerald-100 text-emerald-800"
+                                  : item.status === "NEED_INFO"
+                                  ? "bg-amber-100 text-amber-800"
+                                  : "bg-slate-100 text-slate-700"
+                              }`}
+                            >
+                              {item.status === "ELIGIBLE"
+                                ? "Eligible"
+                                : item.status === "NEED_INFO"
+                                ? "Need Info"
+                                : "Not Eligible"}
+                            </span>
+                          )}
+                        </div>
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                          <span className="capitalize">{item.category.replaceAll("_", " ")}</span>
+                          <span>·</span>
+                          <span>{item.state ? `${item.level} · ${item.state}` : "CENTRAL · All India"}</span>
+                          <DeadlineStatusBadge deadline={item.deadline} />
+                        </div>
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        {item.benefitDisplayValue && (
+                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 ring-1 ring-emerald-200">
+                            {item.benefitDisplayValue}
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => onRemove(item.schemeId)}
+                          aria-label={`Remove ${title} from shortlist`}
+                          className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <p className="leading-relaxed text-slate-600">
+                      {item.benefits?.[lang] || item.benefits?.en}
+                    </p>
+
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          dispatchAddToCompare(item);
+                          setNotice(`Added "${title}" to Compare tray (open Compare on Chat or Schemes page).`);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-900"
+                      >
+                        <Columns3 className="h-3.5 w-3.5 text-emerald-600" />
+                        Compare
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleOpenRuleProof(item)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-900"
+                      >
+                        <FileSearch className="h-3.5 w-3.5 text-emerald-600" />
+                        Rule Proof
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedDocsId(docsOpen ? null : item.schemeId)
+                        }
+                        className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 font-semibold transition ${
+                          readiness.isReadyToApply
+                            ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                            : "border-amber-300 bg-amber-50 text-amber-900"
+                        }`}
+                      >
+                        {readiness.total === 0
+                          ? "Docs: None"
+                          : `Docs: ${readiness.readyCount}/${readiness.total} (${readiness.percentage}%)`}
+                      </button>
+
+                      <a
+                        href={checklistPdfUrl(item.schemeId, checkedDocs)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50/70 px-2.5 py-1 font-semibold text-emerald-800 hover:bg-emerald-100"
+                      >
+                        <FileDown className="h-3.5 w-3.5" />
+                        Checklist PDF
+                      </a>
+
+                      {(item.applyUrl || item.sourceUrl) && (
+                        <a
+                          href={item.applyUrl || item.sourceUrl || "#"}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-medium text-slate-600 hover:text-slate-900"
+                        >
+                          Portal
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      )}
+                    </div>
+
+                    {docsOpen && item.documentsRequired?.length > 0 && (
+                      <div className="pt-1">
+                        <DocumentReadinessWidget
+                          schemeId={item.schemeId}
+                          requiredDocs={item.documentsRequired}
+                          checkedDocs={checkedDocs}
+                          onToggleDoc={onToggleDoc}
+                        />
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3 text-xs">
+            <button
+              type="button"
+              data-testid="clear-shortlist-btn"
+              disabled={items.length === 0}
+              onClick={onClear}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Clear Shortlist
+            </button>
+            <button
+              type="button"
+              disabled={downloadingPdf || items.length === 0}
+              onClick={() => void handleDownloadCombinedPdf()}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#059669] px-3.5 py-1.5 font-semibold text-white hover:bg-[#047857] disabled:opacity-40"
+            >
+              <FileDown className="h-3.5 w-3.5" />
+              {downloadingPdf ? "Generating PDF..." : "Combined Shortlist PDF"}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <RuleProofDrawer
+        scheme={proofScheme}
+        lang={lang}
+        checkedDocs={checkedDocs}
+        onToggleDoc={onToggleDoc}
+        onClose={() => setProofScheme(null)}
+      />
+    </>
+  );
+}

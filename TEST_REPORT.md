@@ -112,3 +112,13 @@
 - **Live Stack E2E Verification (`:3000`, `:8080`, `:8000`):**
   - `GET /api/health` -> `UP` (`aiService: UP`, `schemesSeeded: 77`, `chunksIndexed: 78`, `officesSeeded: 35`); `GET /health` -> `UP`; `GET http://localhost:3000/` & `/schemes` -> `200 OK`.
   - Odisha senior farmer `POST /api/chat`: `ELIGIBLE` ordered first, `NEED_INFO` monotonically sorted by missing field count (`[1, 1, 1, 2, 2]`, top `mamata-odisha` at `3/4` verified), `pm-kisan` `estimatedBenefitInr: 6000` (`₹6,000/yr`), `benefitStack.estimatedAnnualDirectCashInr: 22000`, citations valid, readiness PDF `Document Readiness: 1 / 4 Ready (25%)` (zero `????`), `POST /api/feedback` (`201`), and What-If `POST /api/schemes/evaluate` (`8` eligible).
+
+## 15. Saved Scheme Shortlist & Deadline Urgency Indicators (2026-12-10)
+- **Core Service (`mvn verify`):** `76` unit tests + `1` Testcontainers `CoreServiceIntegrationIT` (with Flyway `V5__saved_shortlist.sql`, `GET 401` / `POST 201` / `GET 200` / `PUT 200` / `DELETE 204` `/api/shortlist`, and `GET /api/schemes?urgency=rolling|dated&sortBy=deadline`) -> **BUILD SUCCESS** (`50.058 s`, exit code `0`).
+- **AI Service (`ruff check .` & `pytest -v`):** **All checks passed!**; **22 passed, 1 warning in 20.35s**.
+- **Frontend (`npm run lint && npm run build`):** Zero ESLint warnings/errors; production build succeeded cleanly across all 10 static routes (`/` `68 kB`, `/schemes` `5.03 kB`) with `SavedShortlistDrawer`, `DeadlineStatusBadge`, `Navbar` shortlist counter badge, and card shortlist/urgency controls.
+- **Live Stack E2E Verification (`:3000`, `:8080`, `:8000`):**
+  - `GET /api/health` -> `UP` (`schemesSeeded: 77`, `chunksIndexed: 78`, `officesSeeded: 35`); `GET /health` -> `UP`; all 6 SSR routes (`/`, `/schemes`, `/offices`, `/profile`, `/login`, `/register`) -> `200 OK` with rendered `navbar-shortlist-btn` and `schemes-urgency-filter`.
+  - `/api/schemes` urgency buckets (`sortBy=deadline`): `approaching=1` (`pm-kisan`), `upcoming=1` (`pm-surya-ghar`), `rolling=67`, `past=8`, `dated=2` (`77` schemes accounted cleanly).
+  - Citizen Shortlist persistence (`POST /api/shortlist/{id}`, `PUT /api/shortlist`, `GET`, `DELETE`, `401` when unauthenticated) verified end-to-end.
+  - EN/HI/OR UTF-8 chat (`eligible=7`, `needInfo=19`, `topNeedMissing=[1, 1, 1, 1]`, `cashINR=10000`), combined checklist PDF (`984` extracted chars, zero `????`), What-If evaluation, and feedback (`201`) all passed.

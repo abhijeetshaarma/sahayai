@@ -6,7 +6,23 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { getUiText } from "@/lib/i18n";
 import { ALL_LANGUAGES, getLanguageMeta } from "@/lib/languages";
-import { ChevronDown, Globe, LogOut, ShieldCheck } from "lucide-react";
+import {
+  CHECKED_DOCS_EVENT,
+  OPEN_SHORTLIST_EVENT,
+  SHORTLIST_EVENT,
+  SavedShortlistItem,
+  clearShortlist,
+  clearShortlistOnServer,
+  loadCheckedDocuments,
+  loadShortlist,
+  pushShortlistToggleToServer,
+  removeShortlistScheme,
+  saveCheckedDocuments,
+  syncShortlistWithServer,
+  toggleDocumentChecked,
+} from "@/lib/documents";
+import { SavedShortlistDrawer } from "@/components/SavedShortlistDrawer";
+import { Bookmark, ChevronDown, Globe, LogOut, ShieldCheck } from "lucide-react";
 
 export function Navbar() {
   const { user, lang, setLang, logout } = useAuth();
@@ -16,7 +32,36 @@ export function Navbar() {
 
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [langQuery, setLangQuery] = useState("");
+  const [shortlistOpen, setShortlistOpen] = useState(false);
+  const [shortlist, setShortlist] = useState<SavedShortlistItem[]>([]);
+  const [checkedDocs, setCheckedDocs] = useState<string[]>([]);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setShortlist(loadShortlist());
+    setCheckedDocs(loadCheckedDocuments());
+    const syncLists = () => {
+      setShortlist(loadShortlist());
+      setCheckedDocs(loadCheckedDocuments());
+    };
+    const openShortlist = () => setShortlistOpen(true);
+    window.addEventListener(SHORTLIST_EVENT, syncLists);
+    window.addEventListener(CHECKED_DOCS_EVENT, syncLists);
+    window.addEventListener(OPEN_SHORTLIST_EVENT, openShortlist);
+    window.addEventListener("storage", syncLists);
+    return () => {
+      window.removeEventListener(SHORTLIST_EVENT, syncLists);
+      window.removeEventListener(CHECKED_DOCS_EVENT, syncLists);
+      window.removeEventListener(OPEN_SHORTLIST_EVENT, openShortlist);
+      window.removeEventListener("storage", syncLists);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (user) {
+      void syncShortlistWithServer().then(setShortlist);
+    }
+  }, [user]);
 
   useEffect(() => {
     const onMouseDown = (e: MouseEvent) => {
@@ -100,6 +145,31 @@ export function Navbar() {
         </div>
 
         <div ref={dropdownRef} className="relative flex items-center gap-2">
+          <button
+            type="button"
+            data-testid="navbar-shortlist-btn"
+            onClick={() => setShortlistOpen(true)}
+            aria-label={`Open saved scheme shortlist (${shortlist.length} saved)`}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+              shortlist.length > 0
+                ? "border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100"
+                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+            }`}
+          >
+            <Bookmark className="h-3.5 w-3.5 text-emerald-600" />
+            <span className="hidden sm:inline">Shortlist</span>
+            <span
+              data-testid="navbar-shortlist-count"
+              className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                shortlist.length > 0
+                  ? "bg-emerald-700 text-white"
+                  : "bg-slate-100 text-slate-600"
+              }`}
+            >
+              {shortlist.length}
+            </span>
+          </button>
+
           <button
             type="button"
             data-testid="unified-language-selector"
@@ -189,6 +259,28 @@ export function Navbar() {
           )}
         </div>
       </div>
+
+      <SavedShortlistDrawer
+        open={shortlistOpen}
+        items={shortlist}
+        checkedDocs={checkedDocs}
+        lang={lang}
+        authenticated={Boolean(user)}
+        onToggleDoc={(docLabel, currentlyChecked) => {
+          const next = toggleDocumentChecked(docLabel, currentlyChecked, checkedDocs);
+          setCheckedDocs(next);
+          saveCheckedDocuments(next);
+        }}
+        onRemove={(schemeId) => {
+          setShortlist((prev) => removeShortlistScheme(schemeId, prev));
+          void pushShortlistToggleToServer(schemeId, false);
+        }}
+        onClear={() => {
+          setShortlist(clearShortlist());
+          void clearShortlistOnServer();
+        }}
+        onClose={() => setShortlistOpen(false)}
+      />
     </header>
   );
 }

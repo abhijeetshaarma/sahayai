@@ -290,5 +290,46 @@ class CoreServiceIntegrationIT {
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminAuth.accessToken()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message", containsString("Invalid PDF file header")));
+
+        // 14. Saved scheme shortlist & deadline urgency filtering
+        mockMvc.perform(get("/api/shortlist"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(post("/api/shortlist/" + schemeId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + citizenAuth.accessToken()))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.saved").value(true));
+
+        mockMvc.perform(get("/api/shortlist")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + citizenAuth.accessToken()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].slug").value("test-scheme-it"));
+
+        mockMvc.perform(put("/api/shortlist")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + citizenAuth.accessToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"schemeIds\":[\"" + schemeId + "\"]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].slug").value("test-scheme-it"));
+
+        mockMvc.perform(delete("/api/shortlist/" + schemeId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + citizenAuth.accessToken()))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(delete("/api/shortlist")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + citizenAuth.accessToken()))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/schemes")
+                        .param("urgency", "rolling")
+                        .param("sortBy", "deadline")
+                        .param("size", "100"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[?(@.slug=='test-scheme-it')]", not(empty())));
+
+        mockMvc.perform(get("/api/schemes")
+                        .param("urgency", "dated")
+                        .param("sortBy", "deadline"))
+                .andExpect(status().isOk());
     }
 }

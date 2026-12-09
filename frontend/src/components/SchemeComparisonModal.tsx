@@ -7,6 +7,7 @@ import {
   computeSchemeReadiness,
   downloadCombinedChecklistPdf,
 } from "@/lib/documents";
+import { DeadlineStatusBadge } from "@/components/DeadlineStatusBadge";
 import {
   CheckCircle2,
   Columns3,
@@ -323,7 +324,7 @@ export function SchemeComparisonBarAndModal({
                       {selectedSchemes.map((s) => (
                         <td key={s.schemeId} className="p-3 align-top space-y-2">
                           <div className="font-medium text-slate-800">
-                            {s.deadline ? `Due ${s.deadline}` : "Ongoing / Rolling Window"}
+                            <DeadlineStatusBadge deadline={s.deadline} detailed />
                           </div>
                           <div className="flex flex-wrap gap-2">
                             <a

@@ -5,10 +5,10 @@ import Link from "next/link";
 import { EligibilityItem, SchemeBenefitBreakdown, checklistPdfUrl } from "@/lib/api";
 import { computeSchemeReadiness } from "@/lib/documents";
 import { DocumentReadinessWidget } from "@/components/DocumentReadinessWidget";
+import { DeadlineStatusBadge } from "@/components/DeadlineStatusBadge";
 import {
   AlertTriangle,
   Bell,
-  Calendar,
   CheckCircle2,
   ClipboardList,
   ExternalLink,
@@ -262,12 +262,7 @@ export function ActionPlanDrawer({
                 </span>
                 Submit Application & Set Reminder
               </h3>
-              {scheme.deadline && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-700 ring-1 ring-slate-200">
-                  <Calendar className="h-3 w-3 text-amber-600" />
-                  Due {scheme.deadline}
-                </span>
-              )}
+              <DeadlineStatusBadge deadline={scheme.deadline} detailed />
             </div>
 
             <p className="leading-relaxed text-slate-600">
