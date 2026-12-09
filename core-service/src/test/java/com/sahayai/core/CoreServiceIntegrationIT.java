@@ -331,5 +331,72 @@ class CoreServiceIntegrationIT {
                         .param("urgency", "dated")
                         .param("sortBy", "deadline"))
                 .andExpect(status().isOk());
+
+        // 15. Mandatory strict 3-valued ELIGIBLE invariant: zero ELIGIBLE scheme can ever have verified < total or unverified rules
+        String studentEvalJson = mockMvc.perform(post("/api/schemes/evaluate-guest")
+                        .param("query", "scholarships for college student")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"occupation\":\"student\",\"course_level\":\"undergraduate\",\"annual_income\":150000}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.results[?(@.slug=='ayushman-bharat-pmjay')].status", hasItem("NEED_INFO")))
+                .andExpect(jsonPath("$.results[?(@.slug=='pm-vidyalaxmi')].status", hasItem("NEED_INFO")))
+                .andReturn().getResponse().getContentAsString();
+        var studentEvalRoot = objectMapper.readTree(studentEvalJson);
+        for (var item : studentEvalRoot.get("results")) {
+            if ("ELIGIBLE".equals(item.get("status").asText())) {
+                int verified = item.get("verifiedConditions").asInt();
+                int total = item.get("totalConditions").asInt();
+                org.assertj.core.api.Assertions.assertThat(verified).isEqualTo(total);
+                for (var tr : item.get("ruleTrace")) {
+                    org.assertj.core.api.Assertions.assertThat(tr.get("status").asText()).isEqualTo("TRUE");
+                }
+            }
+        }
+
+        // 16. Transparency, error reporting, tracker + ICS calendar export, and household endpoints
+        mockMvc.perform(get("/api/transparency"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalSchemes", greaterThanOrEqualTo(85)))
+                .andExpect(jsonPath("$.languageCapabilities", not(empty())))
+                .andExpect(jsonPath("$.stateCoverage", hasSize(36)));
+
+        mockMvc.perform(post("/api/reports/error")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"schemeSlug\":\"pm-kisan\",\"reasonCode\":\"RULE_WRONG\",\"description\":\"Verify land ceiling note\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("OPEN"));
+
+        mockMvc.perform(get("/api/admin/error-reports")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminAuth.accessToken()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].scheme_slug").value("pm-kisan"));
+
+        mockMvc.perform(put("/api/tracker/" + schemeId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + citizenAuth.accessToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"APPLIED\",\"notes\":\"Submitted at CSC\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("APPLIED"));
+
+        mockMvc.perform(get("/api/export/deadline/" + schemeId + ".ics"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("BEGIN:VCALENDAR")));
+
+        String memberJson = mockMvc.perform(post("/api/household")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + citizenAuth.accessToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"memberName\":\"Asha\",\"relation\":\"Mother\",\"profile\":{\"gender\":\"female\",\"age\":65}}"))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String memberId = objectMapper.readTree(memberJson).get("id").asText();
+
+        mockMvc.perform(post("/api/household/" + memberId + "/evaluate")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + citizenAuth.accessToken()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.effectiveProfile.state").value("Odisha"));
+
+        mockMvc.perform(delete("/api/household/" + memberId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + citizenAuth.accessToken()))
+                .andExpect(status().isNoContent());
     }
 }

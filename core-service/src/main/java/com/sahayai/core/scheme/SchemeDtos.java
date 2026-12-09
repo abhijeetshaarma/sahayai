@@ -26,6 +26,8 @@ public final class SchemeDtos {
             LocalDate deadline,
             String applyUrl,
             String sourceUrl,
+            LocalDate lastVerified,
+            String sourceCircular,
             boolean active,
             Map<String, Object> rule,
             Integer ruleVersion

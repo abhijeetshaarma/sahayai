@@ -2,8 +2,20 @@
 
 import React, { useState } from "react";
 import { checklistPdfUrl } from "@/lib/api";
-import { computeSchemeReadiness } from "@/lib/documents";
-import { CheckCircle2, ChevronDown, ChevronUp, ClipboardCheck, FileDown } from "lucide-react";
+import {
+  computeSchemeReadiness,
+  getDocumentGuidance,
+  importDigiLockerSampleDocs,
+} from "@/lib/documents";
+import {
+  AlertCircle,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  ClipboardCheck,
+  FileDown,
+  ShieldCheck,
+} from "lucide-react";
 
 interface DocumentReadinessWidgetProps {
   schemeId: string;
@@ -36,24 +48,24 @@ export function DocumentReadinessWidget({
       className={`rounded-xl border ${
         readiness.isReadyToApply
           ? "border-emerald-200 bg-emerald-50/55"
-          : "border-slate-200 bg-white/80"
-      } ${compact ? "p-2" : "p-2.5"} text-xs`}
+          : "border-slate-200 bg-white/90"
+      } ${compact ? "p-2.5" : "p-3"} text-xs`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
-          className="inline-flex items-center gap-1.5 text-left font-semibold text-slate-800 hover:text-emerald-800"
+          className="inline-flex items-center gap-1.5 text-left font-semibold text-slate-900 hover:text-emerald-800"
         >
           {readiness.isReadyToApply ? (
-            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
           ) : (
-            <ClipboardCheck className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+            <ClipboardCheck className="h-4 w-4 shrink-0 text-amber-700" />
           )}
           <span>
             {readiness.isReadyToApply ? (
-              <span className="text-emerald-800">
-                Ready to Apply ✅ ({readiness.readyCount}/{readiness.total} Docs)
+              <span className="text-emerald-900">
+                Ready to Apply ({readiness.readyCount}/{readiness.total} Docs)
               </span>
             ) : (
               <span>
@@ -62,9 +74,9 @@ export function DocumentReadinessWidget({
             )}
           </span>
           {expanded ? (
-            <ChevronUp className="h-3.5 w-3.5 text-slate-400" />
+            <ChevronUp className="h-3.5 w-3.5 text-slate-500" />
           ) : (
-            <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+            <ChevronDown className="h-3.5 w-3.5 text-slate-500" />
           )}
         </button>
 
@@ -81,7 +93,7 @@ export function DocumentReadinessWidget({
             href={checklistPdfUrl(schemeId, checkedDocs)}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800 hover:bg-emerald-100"
+            className="inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-900 hover:bg-emerald-100"
             title="Download Document Checklist PDF with checked status"
           >
             <FileDown className="h-3 w-3" />
@@ -91,45 +103,67 @@ export function DocumentReadinessWidget({
       </div>
 
       {!expanded && readiness.missingDocs.length > 0 && (
-        <p className="mt-1 text-[11px] text-amber-900">
+        <p className="mt-1 text-xs text-amber-950">
           <span className="font-semibold">Still needed:</span> {readiness.missingDocs.join(", ")}
         </p>
       )}
 
       {expanded && (
-        <div className="mt-2 space-y-1.5 border-t border-slate-200/70 pt-2">
-          <p className="text-[11px] text-slate-500">
-            Check the documents you already have (synced across all schemes):
-          </p>
-          <div className="grid gap-1 sm:grid-cols-2">
+        <div className="mt-2.5 space-y-2 border-t border-slate-200/80 pt-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+            <span>Check documents you have (slash `/` items need only any 1):</span>
+            <button
+              type="button"
+              onClick={() => importDigiLockerSampleDocs(checkedDocs)}
+              className="inline-flex items-center gap-1 rounded-lg border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-900 hover:bg-sky-100"
+            >
+              <ShieldCheck className="h-3 w-3" />
+              Import from DigiLocker
+            </button>
+          </div>
+
+          <div className="space-y-1.5">
             {docs.map((doc) => {
+              const g = getDocumentGuidance(doc, checkedDocs);
               const ready = readiness.readyDocs.includes(doc);
               return (
-                <label
+                <div
                   key={doc}
-                  className={`flex cursor-pointer items-center gap-2 rounded-lg border px-2 py-1 text-[11px] transition ${
+                  className={`rounded-lg border p-2 transition ${
                     ready
                       ? "border-emerald-200 bg-emerald-50 text-emerald-950"
-                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                      : "border-slate-200 bg-white text-slate-800"
                   }`}
                 >
-                  <input
-                    type="checkbox"
-                    checked={ready}
-                    onChange={() => onToggleDoc(doc, ready)}
-                    className="h-3.5 w-3.5 rounded accent-emerald-600"
-                  />
-                  <span className="leading-tight">{doc}</span>
-                </label>
+                  <label className="flex cursor-pointer items-start gap-2">
+                    <input
+                      type="checkbox"
+                      checked={ready}
+                      onChange={() => onToggleDoc(doc, ready)}
+                      className="mt-0.5 h-3.5 w-3.5 rounded accent-emerald-700"
+                    />
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-1.5 font-semibold">
+                        <span>{doc}</span>
+                        {g.isAlternativeGroup && (
+                          <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-900">
+                            Any 1 of: {g.alternatives.join(" OR ")}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[11px] text-slate-600">
+                        Where: {g.whereToGet} · {g.estimatedCostTime}
+                      </div>
+                      <div className="flex items-start gap-1 text-[11px] text-amber-900">
+                        <AlertCircle className="mt-0.5 h-3 w-3 shrink-0 text-amber-700" />
+                        <span>Rejection check: {g.rejectionRiskHint}</span>
+                      </div>
+                    </div>
+                  </label>
+                </div>
               );
             })}
           </div>
-          {readiness.missingDocs.length > 0 && (
-            <div className="rounded-lg bg-amber-50 px-2 py-1 text-[11px] text-amber-900">
-              <span className="font-semibold">Missing ({readiness.missingDocs.length}):</span>{" "}
-              {readiness.missingDocs.join(", ")}
-            </div>
-          )}
         </div>
       )}
     </div>

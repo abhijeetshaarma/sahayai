@@ -51,8 +51,14 @@ public class RuleEngineService {
 
     @Transactional(readOnly = true)
     public List<EvaluationResult> evaluateAllActiveSchemes(Map<String, Object> profile) {
+        return evaluateAllActiveSchemes(profile, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<EvaluationResult> evaluateAllActiveSchemes(Map<String, Object> profile, String query) {
         Map<String, Object> safeProfile = profile != null ? profile : Map.of();
-        String cacheKey = cacheService != null ? cacheService.evalCacheKey(safeProfile) : null;
+        Set<String> intents = IntentClassifier.inferIntents(query);
+        String cacheKey = cacheService != null ? cacheService.evalCacheKey(safeProfile, query) : null;
         if (cacheKey != null) {
             Optional<List<EvaluationResult>> cached = cacheService.get(cacheKey, new TypeReference<>() {});
             if (cached.isPresent()) {
@@ -83,10 +89,54 @@ public class RuleEngineService {
 
             int totalConds = trace.size();
             int verifiedConds = (int) trace.stream().filter(t -> t.status() == TruthValue.TRUE).count();
+            boolean anyFalse = trace.stream().anyMatch(t -> t.status() == TruthValue.FALSE);
+            boolean anyUnknown = trace.stream().anyMatch(t -> t.status() == TruthValue.UNKNOWN);
+
+            EligibilityStatus status = ev.value().toEligibilityStatus();
+            List<String> finalMissing = new ArrayList<>(ev.missingFields() != null ? ev.missingFields() : List.of());
+            List<String> finalReasons = new ArrayList<>(ev.failedReasons() != null ? ev.failedReasons() : List.of());
+
+            // Strict 3-valued invariant: NEVER mark a scheme ELIGIBLE if any condition in its trace is unverified or failed
+            if (status == EligibilityStatus.ELIGIBLE && totalConds > 0 && verifiedConds < totalConds) {
+                if (anyUnknown) {
+                    status = EligibilityStatus.NEED_INFO;
+                    trace.stream()
+                            .filter(t -> t.status() == TruthValue.UNKNOWN)
+                            .map(RuleCheckTrace::field)
+                            .filter(f -> f != null && !finalMissing.contains(f))
+                            .forEach(finalMissing::add);
+                } else if (anyFalse) {
+                    status = EligibilityStatus.NOT_ELIGIBLE;
+                    trace.stream()
+                            .filter(t -> t.status() == TruthValue.FALSE)
+                            .map(RuleCheckTrace::summary)
+                            .filter(Objects::nonNull)
+                            .forEach(finalReasons::add);
+                }
+            }
+
+            String confidenceState = switch (status) {
+                case ELIGIBLE -> "CONFIRMED";
+                case NOT_ELIGIBLE -> "NOT_ELIGIBLE";
+                case NEED_INFO -> (verifiedConds >= 1 && finalMissing.size() <= 1) ? "LIKELY" : "NEEDS_INFO";
+            };
+
             var estimate = benefitStackerService.estimateForScheme(scheme.getSlug(), scheme.getCategory(), scheme.getBenefits());
             long benefitValueInr = estimate.annualCashInr() > 0
                     ? estimate.annualCashInr()
-                    : (estimate.oneTimeGrantInr() > 0 ? estimate.oneTimeGrantInr() : estimate.healthCoverInr());
+                    : (estimate.oneTimeGrantInr() > 0
+                    ? estimate.oneTimeGrantInr()
+                    : (estimate.estimatedInterestSavingsInr() > 0 ? estimate.estimatedInterestSavingsInr() : estimate.healthCoverInr()));
+
+            IntentClassifier.ScoreBreakdown score = IntentClassifier.score(
+                    intents,
+                    scheme,
+                    status,
+                    verifiedConds,
+                    totalConds,
+                    finalMissing.size(),
+                    benefitValueInr
+            );
 
             results.add(new EvaluationResult(
                     scheme.getId(),
@@ -99,25 +149,27 @@ public class RuleEngineService {
                     scheme.getDocumentsRequired(),
                     scheme.getApplyUrl(),
                     scheme.getSourceUrl(),
-                    ev.value().toEligibilityStatus(),
-                    ev.missingFields(),
-                    ev.failedReasons(),
+                    status,
+                    List.copyOf(finalMissing),
+                    List.copyOf(finalReasons),
                     trace,
                     scheme.getDeadline(),
                     verifiedConds,
                     totalConds,
                     benefitValueInr,
-                    estimate.displayValue()
+                    estimate.displayValue(),
+                    confidenceState,
+                    score.intentScore(),
+                    score.rankingScore(),
+                    scheme.getLastVerified(),
+                    scheme.getSourceCircular()
             ));
         }
 
+        // Unified documented ranking across API, chat prose, UI cards, and summaries
         results.sort(Comparator
                 .comparingInt((EvaluationResult r) -> statusRank(r.status()))
-                .thenComparingInt(r -> r.status() == EligibilityStatus.NEED_INFO && r.missingFields() != null
-                        ? r.missingFields().size()
-                        : 0)
-                .thenComparingDouble(r -> -verifiedRatio(r))
-                .thenComparingLong(r -> -(r.estimatedBenefitInr() != null ? r.estimatedBenefitInr() : 0L))
+                .thenComparingDouble(r -> -(r.rankingScore() != null ? r.rankingScore() : 0.0))
                 .thenComparing(EvaluationResult::slug));
 
         if (cacheKey != null) {
@@ -132,11 +184,5 @@ public class RuleEngineService {
             case NEED_INFO -> 1;
             case NOT_ELIGIBLE -> 2;
         };
-    }
-
-    private static double verifiedRatio(EvaluationResult r) {
-        int total = r.totalConditions() != null ? r.totalConditions() : 0;
-        int verified = r.verifiedConditions() != null ? r.verifiedConditions() : 0;
-        return total == 0 ? 1.0 : ((double) verified / total);
     }
 }

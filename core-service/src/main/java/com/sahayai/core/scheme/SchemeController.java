@@ -119,17 +119,35 @@ public class SchemeController {
         );
     }
 
+    @PostMapping("/evaluate-guest")
+    public Map<String, Object> evaluateGuestProfile(
+            @RequestParam(required = false) String query,
+            @RequestBody(required = false) Map<String, Object> rawProfile
+    ) {
+        return evaluateProfileInternal(rawProfile != null ? rawProfile : Map.of(), query);
+    }
+
     @PostMapping("/evaluate")
     public Map<String, Object> evaluateMyProfile(
             @AuthenticationPrincipal UserPrincipal principal,
+            @RequestParam(required = false) String query,
             @RequestBody(required = false) Map<String, Object> overrideProfile
     ) {
         Map<String, Object> rawProfile = (overrideProfile != null && !overrideProfile.isEmpty())
                 ? overrideProfile
                 : profileService.getProfileData(principal.userId());
+        return evaluateProfileInternal(rawProfile, query);
+    }
+
+    private Map<String, Object> evaluateProfileInternal(Map<String, Object> rawProfile, String query) {
+        String effectiveQuery = query;
         Map<String, Object> sanitized = new LinkedHashMap<>();
         if (rawProfile != null) {
             for (Map.Entry<String, Object> e : rawProfile.entrySet()) {
+                if ("query".equals(e.getKey()) && e.getValue() != null) {
+                    effectiveQuery = e.getValue().toString();
+                    continue;
+                }
                 if (e.getValue() != null && !(e.getValue() instanceof String s && s.isBlank())) {
                     sanitized.put(e.getKey(), e.getValue());
                 }
@@ -139,14 +157,18 @@ public class SchemeController {
                 ? Map.of()
                 : ProfileFieldRegistry.validateAndNormalize(sanitized);
 
-        List<EvaluationResult> results = ruleEngineService.evaluateAllActiveSchemes(normalized);
+        List<EvaluationResult> results = ruleEngineService.evaluateAllActiveSchemes(normalized, effectiveQuery);
         var nextQuestion = nextQuestionSelector.selectNextQuestion(results).orElse(null);
         BenefitStackSummary benefitStack = benefitStackerService.summarize(results);
+        var nearMisses = com.sahayai.core.rules.NearMissService.findNearMisses(results, 6);
+        var profileWarnings = ProfileFieldRegistry.detectProfileContradictions(normalized);
         Map<String, Object> resp = new LinkedHashMap<>();
         resp.put("profile", normalized);
         resp.put("results", results);
         resp.put("nextQuestion", nextQuestion != null ? nextQuestion : Map.of());
         resp.put("benefitStack", benefitStack);
+        resp.put("nearMisses", nearMisses);
+        resp.put("profileWarnings", profileWarnings);
         return resp;
     }
 

@@ -1,11 +1,14 @@
 package com.sahayai.core.chat;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sahayai.core.cache.VersionedCacheService;
 import com.sahayai.core.config.AppProperties;
 import com.sahayai.core.config.InternalApiKeyFilter;
+import com.sahayai.core.profile.ProfileFieldRegistry;
 import com.sahayai.core.profile.ProfileService;
+import com.sahayai.core.rules.NearMissService;
 import com.sahayai.core.registry.IndiaStateRegistry;
 import com.sahayai.core.registry.LanguageRegistry;
 import com.sahayai.core.rules.BenefitStackerService;
@@ -185,6 +188,33 @@ public class ChatService {
                 .latencyMs(latencyMs)
                 .build());
 
+        List<Map<String, String>> profileWarnings = new ArrayList<>();
+        Object rawAiWarnings = aiResponse.get("profile_warnings");
+        if (rawAiWarnings instanceof List<?> list) {
+            for (Object o : list) {
+                if (o instanceof Map<?, ?> m) {
+                    Map<String, String> item = new LinkedHashMap<>();
+                    m.forEach((k, v) -> item.put(String.valueOf(k), v != null ? v.toString() : ""));
+                    profileWarnings.add(item);
+                }
+            }
+        }
+        if (profileWarnings.isEmpty()) {
+            profileWarnings.addAll(ProfileFieldRegistry.detectProfileContradictions(mergedProfile));
+        }
+
+        List<Map<String, Object>> nearMisses = new ArrayList<>();
+        Object rawNearMisses = aiResponse.get("near_misses");
+        if (rawNearMisses instanceof List<?> nmList) {
+            for (Object o : nmList) {
+                if (o instanceof Map<?, ?> m) {
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    m.forEach((k, v) -> item.put(String.valueOf(k), v));
+                    nearMisses.add(item);
+                }
+            }
+        }
+
         return new ChatResponse(
                 conv.getId(),
                 assistantMsg.getId(),
@@ -195,7 +225,115 @@ public class ChatService {
                 nextQuestion,
                 benefitStack,
                 sources,
-                latencyMs
+                latencyMs,
+                profileWarnings,
+                nearMisses
+        );
+    }
+
+    @SuppressWarnings("unchecked")
+    public ChatResponse handleGuestChat(GuestChatRequest req) {
+        long start = System.currentTimeMillis();
+        Map<String, Object> localProfile = new LinkedHashMap<>();
+        if (req.profile() != null && !req.profile().isEmpty()) {
+            Map<String, Object> sanitized = new LinkedHashMap<>();
+            for (Map.Entry<String, Object> e : req.profile().entrySet()) {
+                if (ProfileFieldRegistry.ALLOWED_FIELDS.contains(e.getKey()) && e.getValue() != null) {
+                    sanitized.put(e.getKey(), e.getValue());
+                }
+            }
+            if (!sanitized.isEmpty()) {
+                localProfile.putAll(ProfileFieldRegistry.validateAndNormalize(sanitized));
+            }
+        }
+        String normalizedStateScope = (req.state() != null && !req.state().isBlank())
+                ? IndiaStateRegistry.normalizeState(req.state())
+                : null;
+        if (normalizedStateScope != null && !normalizedStateScope.isBlank()) {
+            localProfile.put("state", normalizedStateScope);
+        }
+
+        List<Map<String, String>> recentHistory = req.history() != null ? req.history() : List.of();
+        String lastAssistantContent = recentHistory.stream()
+                .filter(m -> "ASSISTANT".equalsIgnoreCase(Objects.toString(m.get("role"), "")))
+                .reduce((first, second) -> second)
+                .map(m -> Objects.toString(m.get("content"), ""))
+                .orElse("");
+        String effectivePreferredLang = LanguageRegistry.normalizeOrDefault(req.lang());
+
+        Map<String, Object> aiPayload = new LinkedHashMap<>();
+        aiPayload.put("message", req.message());
+        aiPayload.put("preferred_lang", effectivePreferredLang);
+        aiPayload.put("profile", localProfile);
+        aiPayload.put("history", recentHistory);
+
+        String cacheKey = cacheService != null
+                ? cacheService.chatCacheKey(effectivePreferredLang, req.message(), localProfile, lastAssistantContent)
+                : null;
+        Map<String, Object> aiResponse = null;
+        boolean cacheHit = false;
+        if (cacheKey != null) {
+            Optional<Map<String, Object>> cached = cacheService.get(cacheKey, new TypeReference<>() {});
+            if (cached.isPresent()) {
+                aiResponse = cached.get();
+                cacheHit = true;
+            }
+        }
+        if (aiResponse == null) {
+            aiResponse = callAiService(aiPayload, localProfile, cacheKey, cacheHit);
+        }
+
+        Map<String, Object> extracted = new LinkedHashMap<>((Map<String, Object>) aiResponse.getOrDefault("extracted_profile", Map.of()));
+        if (normalizedStateScope != null && !normalizedStateScope.isBlank() && !extracted.containsKey("state")) {
+            extracted.put("state", normalizedStateScope);
+        }
+        Map<String, Object> mergedProfile = new LinkedHashMap<>(localProfile);
+        if (!extracted.isEmpty()) {
+            Map<String, Object> safeExt = new LinkedHashMap<>();
+            extracted.forEach((k, v) -> {
+                if (ProfileFieldRegistry.ALLOWED_FIELDS.contains(k) && v != null) {
+                    safeExt.put(k, v);
+                }
+            });
+            mergedProfile.putAll(ProfileFieldRegistry.validateAndNormalize(safeExt));
+        }
+
+        String detectedLang = Objects.toString(aiResponse.get("lang"), effectivePreferredLang);
+        String answer = Objects.toString(aiResponse.get("answer"), "");
+        List<Map<String, Object>> sources = (List<Map<String, Object>>) aiResponse.getOrDefault("sources", List.of());
+        List<Map<String, Object>> eligibility = (List<Map<String, Object>>) aiResponse.getOrDefault("eligibility", List.of());
+        Map<String, Object> nextQuestion = (Map<String, Object>) aiResponse.get("next_question");
+        Map<String, Object> benefitStack = (Map<String, Object>) aiResponse.get("benefit_stack");
+        if (benefitStack == null && !eligibility.isEmpty()) {
+            List<EvaluationResult> typed = objectMapper.convertValue(eligibility, new TypeReference<>() {});
+            benefitStack = objectMapper.convertValue(benefitStackerService.summarize(typed), new TypeReference<>() {});
+        }
+        List<Map<String, String>> profileWarnings = ProfileFieldRegistry.detectProfileContradictions(mergedProfile);
+        List<Map<String, Object>> nearMisses = new ArrayList<>();
+        Object rawNearMisses = aiResponse.get("near_misses");
+        if (rawNearMisses instanceof List<?> nmList) {
+            for (Object o : nmList) {
+                if (o instanceof Map<?, ?> m) {
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    m.forEach((k, v) -> item.put(String.valueOf(k), v));
+                    nearMisses.add(item);
+                }
+            }
+        }
+        int latencyMs = (int) (System.currentTimeMillis() - start);
+        return new ChatResponse(
+                null,
+                null,
+                detectedLang,
+                answer,
+                mergedProfile,
+                eligibility,
+                nextQuestion,
+                benefitStack,
+                sources,
+                latencyMs,
+                profileWarnings,
+                nearMisses
         );
     }
 
@@ -240,9 +378,11 @@ public class ChatService {
         } catch (RestClientException ignored) {
             // Fall back deterministically using core-service rule engine if ai-service is offline
         }
-        List<EvaluationResult> evals = ruleEngineService.evaluateAllActiveSchemes(fallbackProfile);
+        String queryStr = Objects.toString(payload.get("message"), null);
+        List<EvaluationResult> evals = ruleEngineService.evaluateAllActiveSchemes(fallbackProfile, queryStr);
         var nextQ = nextQuestionSelector.selectNextQuestion(evals).orElse(null);
         var benefitStack = benefitStackerService.summarize(evals);
+        var nearMisses = NearMissService.findNearMisses(evals, 6);
         long eligibleCount = evals.stream().filter(r -> r.status().name().equals("ELIGIBLE")).count();
         String fallbackAnswer = "AI retrieval service is currently offline, but deterministic eligibility check found "
                 + eligibleCount + " eligible scheme(s)."
@@ -256,7 +396,18 @@ public class ChatService {
         fallback.put("eligibility", objectMapper.convertValue(evals, new TypeReference<List<Map<String, Object>>>() {}));
         fallback.put("next_question", nextQ != null ? objectMapper.convertValue(nextQ, new TypeReference<Map<String, Object>>() {}) : null);
         fallback.put("benefit_stack", objectMapper.convertValue(benefitStack, new TypeReference<Map<String, Object>>() {}));
+        fallback.put("near_misses", objectMapper.convertValue(nearMisses, new TypeReference<List<Map<String, Object>>>() {}));
         return fallback;
+    }
+
+    public record GuestChatRequest(
+            @NotBlank(message = "message is required")
+            String message,
+            String lang,
+            String state,
+            @JsonAlias({"profile", "existingProfile"}) Map<String, Object> profile,
+            List<Map<String, String>> history
+    ) {
     }
 
     public record ChatRequest(
@@ -281,7 +432,24 @@ public class ChatService {
             Map<String, Object> nextQuestion,
             Map<String, Object> benefitStack,
             List<Map<String, Object>> sources,
-            int latencyMs
+            int latencyMs,
+            List<Map<String, String>> profileWarnings,
+            List<Map<String, Object>> nearMisses
     ) {
+        public ChatResponse(
+                UUID conversationId,
+                UUID messageId,
+                String lang,
+                String answer,
+                Map<String, Object> profile,
+                List<Map<String, Object>> eligibility,
+                Map<String, Object> nextQuestion,
+                Map<String, Object> benefitStack,
+                List<Map<String, Object>> sources,
+                int latencyMs
+        ) {
+            this(conversationId, messageId, lang, answer, profile, eligibility,
+                    nextQuestion, benefitStack, sources, latencyMs, List.of(), List.of());
+        }
     }
 }

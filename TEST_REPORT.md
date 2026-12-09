@@ -122,3 +122,14 @@
   - `/api/schemes` urgency buckets (`sortBy=deadline`): `approaching=1` (`pm-kisan`), `upcoming=1` (`pm-surya-ghar`), `rolling=67`, `past=8`, `dated=2` (`77` schemes accounted cleanly).
   - Citizen Shortlist persistence (`POST /api/shortlist/{id}`, `PUT /api/shortlist`, `GET`, `DELETE`, `401` when unauthenticated) verified end-to-end.
   - EN/HI/OR UTF-8 chat (`eligible=7`, `needInfo=19`, `topNeedMissing=[1, 1, 1, 1]`, `cashINR=10000`), combined checklist PDF (`984` extracted chars, zero `????`), What-If evaluation, and feedback (`201`) all passed.
+
+## 16. Critical Correctness, Trust, UX Rebuild & Novelty Features Verification (2026-12-10)
+- **Core Service (`mvn verify`):** `78` unit tests (including strict `ELIGIBLE` zero-partial-rule invariant & near-miss tests in `RuleEngineTest` and `RuleTraceAndBenefitStackerTest`) + `1` Testcontainers `CoreServiceIntegrationIT` (Flyway `V6`, `/api/schemes/evaluate-guest`, `/api/transparency`, `/api/reports/error`, `/api/admin/error-reports`, `/api/tracker/{id}`, `/api/export/deadline/{id}.ics`, `/api/household`) -> **BUILD SUCCESS** (`01:01 min`, exit code `0`).
+- **AI Service (`ruff check .` & `pytest -v`):** **All checks passed!**; **23 passed, 1 warning in 11.81s** (verified `course_level="undergraduate"` without false `graduate`, Hinglish/regional numeral extraction, contradiction detector, citation filtering, and security checks).
+- **Frontend (`npm run lint && npm run build`):** Zero ESLint warnings/errors; compiled **12 static routes** (`/` `76.3 kB`, `/schemes` `5.67 kB`, `/how-we-decided` `5.64 kB`, `/intermediary` `4.83 kB`, etc.).
+- **Ingestion & Evaluation Harness:**
+  - `scripts/ingest_all.py`: **89 PDFs -> 89 chunks indexed** in `pgvector` with zero mojibake across all 88 active schemes and chunks.
+  - `scripts/run_eval.py`: Run `06cfd492-68b5-485f-87be-5dbf3ab0dbe8` -> `total_questions: 25`, `retrieval_top5_recall: 1.0`, `eligibility_accuracy: 1.0`, `language_detection_accuracy: 1.0`.
+- **Live Stack E2E Verification (`:3000`, `:8080`, `:8000`):**
+  - Health & catalog: `88` seeded schemes, `89` chunks, `35` offices, `36` States & UTs, all SSR routes (`/` `/schemes` `/offices` `/how-we-decided` `/intermediary` `/login`) `200 OK`, zero `???` across all 88 DB schemes.
+  - College student guest audit (`/api/chat/guest`): `course_level="undergraduate"` (no `education_level="graduate"`), `ayushman-bharat-pmjay=NEED_INFO`, `pm-vidyalaxmi=NEED_INFO`, zero partial `ELIGIBLE` items, top-5 `NEED_INFO` scholarship intent ranking, profile contradiction warning detected (`STUDENT_EDUCATION_AMBIGUITY`), EN/HI/OR/Hinglish UTF-8 extraction passed, Guest What-If `nearMisses` verified (`Missed by ₹15,000 above income ceiling`), `/api/reports/error` -> `/api/admin/error-reports`, `.ics` export, and single/combined Checklist PDF exports all passed (`ALL E2E LIVE CHECKS PASSED!`).

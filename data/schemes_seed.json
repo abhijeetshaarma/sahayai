@@ -42,7 +42,8 @@
           "value": 250000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "cm-kisan-odisha",
@@ -95,7 +96,8 @@
           "value": 200000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "pmfby",
@@ -135,7 +137,8 @@
           "value": 0
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "pm-kmy",
@@ -183,7 +186,8 @@
           "value": 5
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "kisan-credit-card",
@@ -231,7 +235,8 @@
           "value": 0
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "balaram-odisha",
@@ -279,7 +284,8 @@
           "value": 1
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "pm-vidyalaxmi",
@@ -314,14 +320,32 @@
           "value": "student"
         },
         {
-          "field": "education_level",
-          "op": "in",
-          "value": [
-            "higher_secondary",
-            "graduate",
-            "postgraduate",
-            "iti_diploma"
+          "any": [
+            {
+              "field": "course_level",
+              "op": "in",
+              "value": [
+                "undergraduate",
+                "postgraduate",
+                "diploma_iti"
+              ]
+            },
+            {
+              "field": "education_level",
+              "op": "in",
+              "value": [
+                "higher_secondary",
+                "graduate",
+                "postgraduate",
+                "iti_diploma"
+              ]
+            }
           ]
+        },
+        {
+          "field": "notified_institution",
+          "op": "eq",
+          "value": true
         },
         {
           "field": "annual_income",
@@ -329,7 +353,9 @@
           "value": 800000
         }
       ]
-    }
+    },
+    "source_circular": "MoE PM-Vidyalaxmi Central Sector Guideline Nov 2024",
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "nsp-post-matric-sc",
@@ -375,17 +401,33 @@
           "value": 250000
         },
         {
-          "field": "education_level",
-          "op": "in",
-          "value": [
-            "higher_secondary",
-            "graduate",
-            "postgraduate",
-            "iti_diploma"
+          "any": [
+            {
+              "field": "education_level",
+              "op": "in",
+              "value": [
+                "higher_secondary",
+                "graduate",
+                "postgraduate",
+                "iti_diploma"
+              ]
+            },
+            {
+              "field": "course_level",
+              "op": "in",
+              "value": [
+                "higher_secondary",
+                "undergraduate",
+                "postgraduate",
+                "diploma_iti"
+              ]
+            }
           ]
         }
       ]
-    }
+    },
+    "source_circular": "MSJE NSP Post-Matric SC Revised Norms 2024-25",
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "nsp-post-matric-st",
@@ -441,7 +483,8 @@
           ]
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "gopabandhu-sikhya-odisha",
@@ -496,7 +539,8 @@
           ]
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "krushi-vidya-nidhi-odisha",
@@ -550,7 +594,8 @@
           ]
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "subhadra-yojana-odisha",
@@ -602,7 +647,8 @@
           "value": 250000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "lakhpati-didi",
@@ -650,7 +696,8 @@
           "value": 300000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "pmmvy",
@@ -685,6 +732,11 @@
           "value": "female"
         },
         {
+          "field": "pregnant_lactating",
+          "op": "eq",
+          "value": true
+        },
+        {
           "field": "age",
           "op": "between",
           "value": [
@@ -698,7 +750,9 @@
           "value": 800000
         }
       ]
-    }
+    },
+    "source_circular": "WCD Mission Shakti PMMVY 2.0 Guidelines",
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "pmuy-ujjwala",
@@ -743,7 +797,8 @@
           "value": 200000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "mamata-odisha",
@@ -783,6 +838,11 @@
           "value": "female"
         },
         {
+          "field": "pregnant_lactating",
+          "op": "eq",
+          "value": true
+        },
+        {
           "field": "age",
           "op": "gte",
           "value": 19
@@ -793,7 +853,8 @@
           "value": 250000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "madhubabu-widow-odisha",
@@ -844,7 +905,8 @@
           "value": 120000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "ignoa-pension",
@@ -884,7 +946,8 @@
           "value": 120000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "madhu-babu-old-age-odisha",
@@ -929,7 +992,8 @@
           "value": 120000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "rashtriya-vayoshri",
@@ -969,7 +1033,8 @@
           "value": 180000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "baristha-tirtha-odisha",
@@ -1017,7 +1082,8 @@
           "value": 300000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "scss-senior",
@@ -1048,7 +1114,8 @@
       "field": "age",
       "op": "gte",
       "value": 60
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "ayushman-bharat-pmjay",
@@ -1077,9 +1144,18 @@
     "rule": {
       "any": [
         {
-          "field": "annual_income",
-          "op": "lte",
-          "value": 250000
+          "all": [
+            {
+              "field": "secc_bpl_eligible",
+              "op": "eq",
+              "value": true
+            },
+            {
+              "field": "annual_income",
+              "op": "lte",
+              "value": 250000
+            }
+          ]
         },
         {
           "field": "age",
@@ -1087,7 +1163,9 @@
           "value": 70
         }
       ]
-    }
+    },
+    "source_circular": "NHA PM-JAY SECC & Vaya Vandana Circular 2024",
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "gbsky-odisha",
@@ -1126,7 +1204,8 @@
           "value": 250000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "janani-suraksha-yojana",
@@ -1161,6 +1240,11 @@
           "value": "female"
         },
         {
+          "field": "pregnant_lactating",
+          "op": "eq",
+          "value": true
+        },
+        {
           "field": "age",
           "op": "between",
           "value": [
@@ -1174,7 +1258,8 @@
           "value": 200000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "adip-disability-health",
@@ -1213,7 +1298,8 @@
           "value": 360000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "niramaya-odisha",
@@ -1251,7 +1337,8 @@
           "value": 500000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "pmay-gramin",
@@ -1302,7 +1389,8 @@
           "value": 2.5
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "pmay-urban",
@@ -1352,7 +1440,8 @@
           "value": "farmer"
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "antyodaya-gruha-odisha",
@@ -1392,7 +1481,8 @@
           "value": 180000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "basundhara-odisha",
@@ -1437,7 +1527,8 @@
           "value": 0.1
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "pm-mudra",
@@ -1482,7 +1573,8 @@
           ]
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "pm-vishwakarma",
@@ -1523,7 +1615,8 @@
           "value": "artisan"
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "pm-svanidhi",
@@ -1571,7 +1664,8 @@
           "value": 300000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "pmegp",
@@ -1627,7 +1721,8 @@
           ]
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "swayam-odisha",
@@ -1684,7 +1779,8 @@
           "value": 200000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "pm-surya-ghar",
@@ -1724,7 +1820,8 @@
           "value": 1200000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "atal-pension-yojana",
@@ -1766,7 +1863,8 @@
           "value": 500000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "pm-shram-yogi-maandhan",
@@ -1817,7 +1915,8 @@
           "value": 180000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "nsp-obc-pre-post-matric",
@@ -1865,7 +1964,8 @@
           "value": 250000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "annadata-sukhibhava-ap",
@@ -1911,7 +2011,8 @@
           "value": 300000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "atma-nirbhar-krishi-arunachal",
@@ -1950,7 +2051,8 @@
           "value": "farmer"
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "orunodoi-assam",
@@ -1996,7 +2098,8 @@
           "value": 200000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "bihar-student-credit-card",
@@ -2044,7 +2147,8 @@
           ]
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "mahtari-vandana-cg",
@@ -2097,7 +2201,8 @@
           "value": 250000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "griha-aadhar-goa",
@@ -2142,7 +2247,8 @@
           "value": 300000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "namo-lakshmi-gujarat",
@@ -2194,7 +2300,8 @@
           "value": 600000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "lado-lakshmi-haryana",
@@ -2244,7 +2351,8 @@
           "value": 180000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "pyari-behna-himachal",
@@ -2292,7 +2400,8 @@
           ]
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "maiya-samman-jharkhand",
@@ -2345,7 +2454,8 @@
           "value": 250000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "gruha-lakshmi-karnataka",
@@ -2391,7 +2501,8 @@
           "value": 300000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "yuva-nidhi-karnataka",
@@ -2442,7 +2553,8 @@
           ]
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "karunya-arogya-kerala",
@@ -2483,7 +2595,8 @@
           "value": 300000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "ladli-behna-mp",
@@ -2535,7 +2648,8 @@
           "value": 250000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "ladki-bahin-maharashtra",
@@ -2590,7 +2704,8 @@
           "value": 250000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "mjp-shetkari-maharashtra",
@@ -2636,7 +2751,8 @@
           "value": 0
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "cmht-manipur",
@@ -2675,7 +2791,8 @@
           "value": 250000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "focus-farmer-meghalaya",
@@ -2714,7 +2831,8 @@
           "value": "farmer"
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "bana-kaih-mizoram",
@@ -2758,7 +2876,8 @@
           ]
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "cmhis-nagaland",
@@ -2791,7 +2910,8 @@
           "value": "Nagaland"
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "ashirwad-shagun-punjab",
@@ -2843,7 +2963,8 @@
           "value": 100000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "cm-kisan-rajasthan",
@@ -2887,7 +3008,8 @@
           "value": 0
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "aama-yojana-sikkim",
@@ -2934,7 +3056,8 @@
           ]
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "kalaignar-magalir-urimai-tn",
@@ -2985,7 +3108,8 @@
           "value": 250000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "rythu-bharosa-telangana",
@@ -3031,7 +3155,8 @@
           "value": 0
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "cm-jan-arogya-tripura",
@@ -3066,7 +3191,8 @@
           "value": "Tripura"
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "kanya-sumangala-up",
@@ -3111,7 +3237,8 @@
           "value": 300000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "gaura-devi-uttarakhand",
@@ -3156,7 +3283,8 @@
           "value": 150000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "lakshmir-bhandar-wb",
@@ -3206,7 +3334,8 @@
           ]
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "an-islands-farmer-fisheries",
@@ -3248,7 +3377,8 @@
           ]
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "chandigarh-senior-pension",
@@ -3293,7 +3423,8 @@
           "value": 150000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "dnhdd-saraswati-sadhana",
@@ -3332,7 +3463,8 @@
           "value": "student"
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "mahila-samridhi-delhi",
@@ -3382,7 +3514,8 @@
           "value": 300000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "ladli-beti-jk",
@@ -3429,7 +3562,8 @@
           "value": 100000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "ladakh-greenhouse-subsidy",
@@ -3468,7 +3602,8 @@
           "value": "farmer"
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "lakshadweep-coconut-livelihood",
@@ -3513,7 +3648,8 @@
           ]
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
   },
   {
     "slug": "kamarajar-financial-assistance-puducherry",
@@ -3560,6 +3696,610 @@
           "value": 450000
         }
       ]
-    }
+    },
+    "last_verified": "2026-12-01"
+  },
+  {
+    "slug": "pmjay-vaya-vandana-70plus",
+    "name": {
+      "en": "Ayushman Bharat Vaya Vandana Card (70+ Senior Citizens)",
+      "hi": "आयुष्मान भारत वय वंदना कार्ड (70+ वरिष्ठ नागरिक)",
+      "or": "ଆୟୁଷ୍ମାନ ଭାରତ ବୟ ବନ୍ଦନା କାର୍ଡ (୭୦+ ବରିଷ୍ଠ ନାଗରିକ)"
+    },
+    "category": "health",
+    "level": "CENTRAL",
+    "state": null,
+    "benefits": {
+      "en": "Rs. 5,00,000 per family per year cashless hospitalization cover exclusively for senior citizens aged 70 years and above regardless of family income.",
+      "hi": "70 वर्ष व उससे अधिक आयु के सभी वरिष्ठ नागरिकों के लिए बिना किसी आय सीमा के प्रति परिवार 5,00,000 रुपये प्रति वर्ष का कैशलेस अस्पताल उपचार कवच।",
+      "or": "୭୦ ବର୍ଷ କିମ୍ବା ତା’ଠାରୁ ଅଧିକ ବୟସର ସମସ୍ତ ବରିଷ୍ଠ ନାଗରିକଙ୍କ ପାଇଁ କୌଣସି ଆୟ ସୀମା ବିନା ପ୍ରତି ପରିବାର ୫,୦୦,୦୦୦ ଟଙ୍କାର ବାର୍ଷିକ କ୍ୟାଶଲେସ୍ ଚିକିତ୍ସା ସୁରକ୍ଷା।"
+    },
+    "documents_required": [
+      "Aadhaar Card",
+      "Age Proof / Birth Certificate",
+      "Mobile Number"
+    ],
+    "deadline": null,
+    "apply_url": "https://beneficiary.nha.gov.in/",
+    "source_url": "https://nha.gov.in/",
+    "active": true,
+    "last_verified": "2026-12-01",
+    "source_circular": "MoHFW Vaya Vandana 70+ Universal Extension Oct 2024",
+    "rule": {
+      "all": [
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 70
+        }
+      ]
+    },
+    "details": "Under the Ayushman Vaya Vandana Card launched in October 2024, every citizen aged 70 years and above is eligible for a dedicated Rs. 5 lakh annual family top-up cover at empanelled PM-JAY hospitals without any income cutoff."
+  },
+  {
+    "slug": "pm-yasasvi-obc-ebc-dnt",
+    "name": {
+      "en": "PM YASASVI Scholarship Scheme (OBC / EBC / DNT Students)",
+      "hi": "पीएम यशस्वी छात्रवृत्ति योजना (OBC / EBC / DNT छात्र)",
+      "or": "ପିଏମ୍ ଯଶସ୍ୱୀ ଛାତ୍ରବୃତ୍ତି ଯୋଜନା (OBC / EBC / DNT ଛାତ୍ର)"
+    },
+    "category": "student",
+    "level": "CENTRAL",
+    "state": null,
+    "benefits": {
+      "en": "Pre-Matric (Rs. 4,000/yr) and Post-Matric / Top-Class college scholarship up to Rs. 1,25,000/yr tuition and living allowance for OBC, EBC, and DNT students.",
+      "hi": "ओबीसी, ईबीसी और डीएनटी छात्रों को प्री-मैट्रिक (4,000 रुपये/वर्ष) तथा टॉप-क्लास कॉलेज अध्ययन हेतु 1,25,000 रुपये/वर्ष तक ट्यूशन व निर्वाह छात्रवृत्ति।",
+      "or": "OBC, EBC ଏବଂ DNT ଛାତ୍ରଛାତ୍ରୀଙ୍କୁ ପ୍ରି-ମ୍ୟାଟ୍ରିକ୍ (୪,୦୦୦ ଟଙ୍କା/ବର୍ଷ) ଏବଂ ଟପ୍-କ୍ଲାସ୍ କଲେଜ ଶିକ୍ଷା ପାଇଁ ବାର୍ଷିକ ୧,୨୫,୦୦୦ ଟଙ୍କା ପର୍ଯ୍ୟନ୍ତ ଶିକ୍ଷା ଓ ରହଣି ସହାୟତା।"
+    },
+    "documents_required": [
+      "Aadhaar Card",
+      "OBC / EBC / DNT Category Certificate",
+      "Income Certificate",
+      "School or College Bonafide / Marksheet",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://scholarships.gov.in/",
+    "source_url": "https://socialjustice.gov.in/",
+    "active": true,
+    "last_verified": "2026-12-01",
+    "source_circular": "MSJE PM-YASASVI Revised Scheme Guidelines 2024-25",
+    "rule": {
+      "all": [
+        {
+          "field": "occupation",
+          "op": "eq",
+          "value": "student"
+        },
+        {
+          "field": "social_category",
+          "op": "in",
+          "value": [
+            "OBC",
+            "EWS"
+          ]
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 250000
+        },
+        {
+          "any": [
+            {
+              "field": "course_level",
+              "op": "in",
+              "value": [
+                "school",
+                "higher_secondary",
+                "undergraduate"
+              ]
+            },
+            {
+              "field": "education_level",
+              "op": "in",
+              "value": [
+                "secondary",
+                "higher_secondary",
+                "graduate"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "details": "PM YASASVI provides annual financial assistance to meritorious OBC, EBC, and DNT students studying in Class 9-12 and notified Top-Class institutions whose annual family income does not exceed Rs. 2.50 lakh."
+  },
+  {
+    "slug": "nsp-minority-post-matric",
+    "name": {
+      "en": "NSP Post-Matric & Merit-cum-Means Scholarship (Minority Communities)",
+      "hi": "एनएसपी अल्पसंख्यक पोस्ट-मैट्रिक एवं मेरिट-कम-मीन्स छात्रवृत्ति (NSP)",
+      "or": "ଏନଏସପି ସଂଖ୍ୟାଲଘୁ ପୋଷ୍ଟ-ମ୍ୟାଟ୍ରିକ୍ ଓ ମେରିଟ୍-କମ୍-ମିନ୍ସ ଛାତ୍ରବୃତ୍ତି (NSP)"
+    },
+    "category": "student",
+    "level": "CENTRAL",
+    "state": null,
+    "benefits": {
+      "en": "Annual admission/tuition fee reimbursement and maintenance allowance (Rs. 3,000 to Rs. 20,000/yr) for students pursuing higher secondary, UG, PG, or technical courses.",
+      "hi": "अल्पसंख्यक वर्ग के छात्रों को उच्चतर माध्यमिक, स्नातक व तकनीकी शिक्षा हेतु प्रवेश व ट्यूशन शुल्क प्रतिपूर्ति तथा 3,000 से 20,000 रुपये/वर्ष भरण-पोषण भत्ता।",
+      "or": "ସଂଖ୍ୟାଲଘୁ ଛାତ୍ରଛାତ୍ରୀଙ୍କୁ ଉଚ୍ଚ ମାଧ୍ୟମିକ, ସ୍ନାତକ ଓ ବୈଷୟିକ ପାଠ୍ୟକ୍ରମ ପାଇଁ ଟ୍ୟୁସନ୍ ଫି ଫେରସ୍ତ ଏବଂ ବାର୍ଷିକ ୩,୦୦୦ ରୁ ୨୦,୦୦୦ ଟଙ୍କା ସହାୟତା।"
+    },
+    "documents_required": [
+      "Aadhaar Card",
+      "Minority Community Self-Declaration / Certificate",
+      "Income Certificate",
+      "Bonafide Student Certificate / Previous Marksheets",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://scholarships.gov.in/",
+    "source_url": "https://minorityaffairs.gov.in/",
+    "active": true,
+    "last_verified": "2026-12-01",
+    "source_circular": "MoMA Post-Matric Scholarship Guidelines (NSP)",
+    "rule": {
+      "all": [
+        {
+          "field": "occupation",
+          "op": "eq",
+          "value": "student"
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 200000
+        },
+        {
+          "any": [
+            {
+              "field": "course_level",
+              "op": "in",
+              "value": [
+                "higher_secondary",
+                "undergraduate",
+                "postgraduate",
+                "diploma_iti"
+              ]
+            },
+            {
+              "field": "education_level",
+              "op": "in",
+              "value": [
+                "higher_secondary",
+                "graduate",
+                "postgraduate",
+                "iti_diploma"
+              ]
+            }
+          ]
+        },
+        {
+          "field": "minority_community",
+          "op": "eq",
+          "value": true
+        }
+      ]
+    },
+    "details": "National Scholarship Portal scheme by the Ministry of Minority Affairs supporting notified minority community students pursuing higher secondary, diploma, degree, or postgraduate courses."
+  },
+  {
+    "slug": "ignwp-widow-pension",
+    "name": {
+      "en": "Indira Gandhi National Widow Pension Scheme (IGNWPS)",
+      "hi": "इंदिरा गांधी राष्ट्रीय विधवा पेंशन योजना (IGNWPS)",
+      "or": "ଇନ୍ଦିରା ଗାନ୍ଧୀ ଜାତୀୟ ବିଧବା ପେନସନ୍ ଯୋଜନା (IGNWPS)"
+    },
+    "category": "widow",
+    "level": "CENTRAL",
+    "state": null,
+    "benefits": {
+      "en": "Monthly pension of Rs. 300/month (Rs. 500/month at age 80+) Central share, topped up by state widow pension (Rs. 1,000–Rs. 3,000/month total in most states).",
+      "hi": "बीपीएल श्रेणी की विधवा महिलाओं (40-79 वर्ष) को केंद्र सरकार की 300-500 रुपये प्रतिमाह पेंशन एवं राज्य अंशदान सहित 1,000 से 3,000 रुपये प्रतिमाह सहायता।",
+      "or": "ବିପିଏଲ୍ ବିଧବା ମହିଳାଙ୍କୁ (୪୦-୭୯ ବର୍ଷ) କେନ୍ଦ୍ର ଅଂଶ ୩୦୦-୫୦୦ ଟଙ୍କା ଏବଂ ରାଜ୍ୟ ଅଂଶ ସହିତ ମୋଟ ୧,୦୦୦ ରୁ ୩,୦୦୦ ଟଙ୍କା ମାସିକ ପେନସନ୍।"
+    },
+    "documents_required": [
+      "Aadhaar Card",
+      "Husband Death Certificate",
+      "Ration Card / BPL Certificate",
+      "Age Proof",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://nsap.nic.in/",
+    "source_url": "https://nsap.nic.in/",
+    "active": true,
+    "last_verified": "2026-12-01",
+    "source_circular": "MoRD NSAP IGNWPS Operational Norms",
+    "rule": {
+      "all": [
+        {
+          "field": "gender",
+          "op": "eq",
+          "value": "female"
+        },
+        {
+          "field": "marital_status",
+          "op": "eq",
+          "value": "widowed"
+        },
+        {
+          "field": "age",
+          "op": "between",
+          "value": [
+            40,
+            79
+          ]
+        },
+        {
+          "field": "secc_bpl_eligible",
+          "op": "eq",
+          "value": true
+        }
+      ]
+    },
+    "details": "Under NSAP IGNWPS, widows aged 40-79 belonging to BPL households receive direct bank transfer monthly pension support across India."
+  },
+  {
+    "slug": "igndp-disability-pension",
+    "name": {
+      "en": "Indira Gandhi National Disability Pension Scheme (IGNDPS)",
+      "hi": "इंदिरा गांधी राष्ट्रीय दिव्यांगजन पेंशन योजना (IGNDPS)",
+      "or": "ଇନ୍ଦିରା ଗାନ୍ଧୀ ଜାତୀୟ ଦିବ୍ୟାଙ୍ଗ ପେନସନ୍ ଯୋଜନା (IGNDPS)"
+    },
+    "category": "disability",
+    "level": "CENTRAL",
+    "state": null,
+    "benefits": {
+      "en": "Central assistance pension of Rs. 300/month (Rs. 500/month at age 80+) for BPL citizens with severe or multiple disabilities (>= 80%), topped up by state grants.",
+      "hi": "गंभीर या बहु-दिव्यांगता (80% व अधिक) वाले बीपीएल नागरिकों को 300-500 रुपये प्रतिमाह केंद्रीय पेंशन एवं राज्य टॉप-अप सहायता।",
+      "or": "ଗୁରୁତର ଦିବ୍ୟାଙ୍ଗତା (୮୦% କିମ୍ବା ଅଧିକ) ଥିବା ବିପିଏଲ୍ ନାଗରିକଙ୍କୁ ମାସିକ ୩୦୦-୫୦୦ ଟଙ୍କା କେନ୍ଦ୍ରୀୟ ପେନସନ୍ ଏବଂ ରାଜ୍ୟ ସହାୟତା।"
+    },
+    "documents_required": [
+      "Aadhaar Card",
+      "Disability (UDID) Certificate",
+      "BPL / Ration Card",
+      "Age Proof",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://nsap.nic.in/",
+    "source_url": "https://nsap.nic.in/",
+    "active": true,
+    "last_verified": "2026-12-01",
+    "source_circular": "MoRD NSAP IGNDPS Operational Norms",
+    "rule": {
+      "all": [
+        {
+          "field": "disability",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "field": "age",
+          "op": "between",
+          "value": [
+            18,
+            79
+          ]
+        },
+        {
+          "field": "secc_bpl_eligible",
+          "op": "eq",
+          "value": true
+        }
+      ]
+    },
+    "details": "NSAP IGNDPS provides monthly social security pension directly into bank accounts of eligible persons aged 18+ with severe or multiple disabilities from BPL families."
+  },
+  {
+    "slug": "pm-sym-shram-yogi",
+    "name": {
+      "en": "Pradhan Mantri Shram Yogi Maandhan Pension Yojana (PM-SYM)",
+      "hi": "प्रधानमंत्री श्रम योगी मानधन पेंशन योजना (PM-SYM)",
+      "or": "ପ୍ରଧାନମନ୍ତ୍ରୀ ଶ୍ରମ ଯୋଗୀ ମାନଧନ ପେନସନ୍ ଯୋଜନା (PM-SYM)"
+    },
+    "category": "worker",
+    "level": "CENTRAL",
+    "state": null,
+    "benefits": {
+      "en": "Assured minimum monthly pension of Rs. 3,000/month after attaining age 60 for unorganized sector workers with equal matching government contribution.",
+      "hi": "असंगठित क्षेत्र के श्रमिकों को 60 वर्ष की आयु पूर्ण करने पर केंद्र सरकार के समतुल्य योगदान से न्यूनतम 3,000 रुपये प्रतिमाह सुनिश्चित आजीवन पेंशन।",
+      "or": "ଅସଙ୍ଗଠିତ କ୍ଷେତ୍ରର ଶ୍ରମିକଙ୍କୁ ୬୦ ବର୍ଷ ବୟସ ପରେ ସରକାରଙ୍କ ସମାନ ଅଂଶଦାନ ସହିତ ସର୍ବନିମ୍ନ ମାସିକ ୩,୦୦୦ ଟଙ୍କା ନିଶ୍ଚିତ ପେନସନ୍।"
+    },
+    "documents_required": [
+      "Aadhaar Card",
+      "Savings Bank Account / Jan Dhan Passbook",
+      "e-Shram Card / Mobile Number"
+    ],
+    "deadline": null,
+    "apply_url": "https://maandhan.in/",
+    "source_url": "https://labour.gov.in/",
+    "active": true,
+    "last_verified": "2026-12-01",
+    "source_circular": "MoL&E PM-SYM Contributory Pension Scheme",
+    "rule": {
+      "all": [
+        {
+          "field": "occupation",
+          "op": "in",
+          "value": [
+            "labourer",
+            "artisan",
+            "self_employed"
+          ]
+        },
+        {
+          "field": "age",
+          "op": "between",
+          "value": [
+            18,
+            40
+          ]
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 180000
+        }
+      ]
+    },
+    "details": "Voluntary and contributory pension scheme administered by Ministry of Labour & Employment via LIC and CSCs for unorganized workers earning <= Rs. 15,000/month (Rs. 1,80,000/yr)."
+  },
+  {
+    "slug": "esic-bocw-unorganised-welfare",
+    "name": {
+      "en": "e-Shram & Building / Construction Workers (BOCW) Welfare Benefits",
+      "hi": "ई-श्रम एवं भवन व निर्माण श्रमिक (BOCW) कल्याण सहायता",
+      "or": "ଇ-ଶ୍ରମ ଏବଂ ନିର୍ମାଣ ଶ୍ରମିକ (BOCW) କଲ୍ୟାଣ ଯୋଜନା"
+    },
+    "category": "worker",
+    "level": "CENTRAL",
+    "state": null,
+    "benefits": {
+      "en": "Accidental death/disability cover (Rs. 2 lakh PM-SBY), maternity benefit, tool/bicycle assistance, and educational scholarship for registered construction & unorganized workers.",
+      "hi": "पंजीकृत असंगठित व निर्माण श्रमिकों को 2 लाख रुपये दुर्घटना बीमा, मातृत्व सहायता, औजार/साइकिल अनुदान व बच्चों की छात्रवृत्ति।",
+      "or": "ପଞ୍ଜୀକୃତ ନିର୍ମାଣ ଓ ଅସଙ୍ଗଠିତ ଶ୍ରମିକଙ୍କୁ ୨ ଲକ୍ଷ ଟଙ୍କାର ଦୁର୍ଘଟଣା ବୀମା, ମାତୃତ୍ୱ ସହାୟତା, ଯନ୍ତ୍ରପାତି ଅନୁଦାନ ଓ ଶିକ୍ଷା ବୃତ୍ତି।"
+    },
+    "documents_required": [
+      "Aadhaar Card",
+      "Bank Passbook",
+      "e-Shram / BOCW Work Registration Certificate",
+      "Mobile Number"
+    ],
+    "deadline": null,
+    "apply_url": "https://eshram.gov.in/",
+    "source_url": "https://eshram.gov.in/",
+    "active": true,
+    "last_verified": "2026-12-01",
+    "source_circular": "MoL&E e-Shram & BOCW Convergence Circular",
+    "rule": {
+      "all": [
+        {
+          "field": "occupation",
+          "op": "in",
+          "value": [
+            "labourer",
+            "artisan"
+          ]
+        },
+        {
+          "field": "age",
+          "op": "between",
+          "value": [
+            16,
+            59
+          ]
+        }
+      ]
+    },
+    "details": "Unorganized and construction workers aged 16-59 can register on e-Shram / State BOCW Boards via CSCs to claim social security, safety, and education allowances."
+  },
+  {
+    "slug": "pmkvy-4-skilling",
+    "name": {
+      "en": "Pradhan Mantri Kaushal Vikas Yojana 4.0 (PMKVY 4.0 Skill Training)",
+      "hi": "प्रधानमंत्री कौशल विकास योजना 4.0 (PMKVY 4.0 निःशुल्क प्रशिक्षण)",
+      "or": "ପ୍ରଧାନମନ୍ତ୍ରୀ କୌଶଳ ବିକାଶ ଯୋଜନା ୪.୦ (PMKVY 4.0 ପ୍ରଶିକ୍ଷଣ)"
+    },
+    "category": "skilling",
+    "level": "CENTRAL",
+    "state": null,
+    "benefits": {
+      "en": "100% free NSQF-certified short-term industry skill training (AI, EV, Healthcare, Drones, Crafts) with NCVET certification and placement support for youth aged 15-45.",
+      "hi": "15-45 वर्ष के युवाओं को AI, EV, स्वास्थ्य व ड्रोन जैसे क्षेत्रों में 100% निःशुल्क NSQF प्रमाणित कौशल प्रशिक्षण और रोजगार/प्लेसमेंट सहायता।",
+      "or": "୧୫-୪୫ ବର୍ଷର ଯୁବକଯୁବତୀଙ୍କୁ AI, EV, ସ୍ୱାସ୍ଥ୍ୟ ଓ ଡ୍ରୋନ୍ କ୍ଷେତ୍ରରେ ୧୦୦% ମାଗଣା NSQF ଦକ୍ଷତା ପ୍ରଶିକ୍ଷଣ ଓ ନିଯୁକ୍ତି ସହାୟତା।"
+    },
+    "documents_required": [
+      "Aadhaar Card",
+      "Bank Passbook",
+      "Previous School / College Marksheet",
+      "Passport-size Photograph"
+    ],
+    "deadline": null,
+    "apply_url": "https://www.skillindiadigital.gov.in/",
+    "source_url": "https://www.msde.gov.in/",
+    "active": true,
+    "last_verified": "2026-12-01",
+    "source_circular": "MSDE PMKVY 4.0 Operational Framework",
+    "rule": {
+      "all": [
+        {
+          "field": "occupation",
+          "op": "in",
+          "value": [
+            "unemployed",
+            "student",
+            "self_employed",
+            "labourer"
+          ]
+        },
+        {
+          "field": "age",
+          "op": "between",
+          "value": [
+            15,
+            45
+          ]
+        }
+      ]
+    },
+    "details": "Flagship skill training scheme of Ministry of Skill Development & Entrepreneurship delivered through Skill India Digital Hub with free assessment and NSQF certificates."
+  },
+  {
+    "slug": "naps-apprenticeship-stipend",
+    "name": {
+      "en": "National Apprenticeship Promotion Scheme (NAPS-2 Monthly Stipend)",
+      "hi": "राष्ट्रीय शिक्षुता प्रोत्साहन योजना (NAPS-2 स्टाइपेंड सहायता)",
+      "or": "ଜାତୀୟ ଶିକ୍ଷାନବିଶ ପ୍ରୋତ୍ସାହନ ଯୋଜନା (NAPS-2 ଷ୍ଟାଇପେଣ୍ଡ)"
+    },
+    "category": "skilling",
+    "level": "CENTRAL",
+    "state": null,
+    "benefits": {
+      "en": "On-the-job industrial training stipend of Rs. 5,000-Rs. 9,000/month with 25% Government DBT share (up to Rs. 1,500/month directly to apprentice bank account).",
+      "hi": "18-28 वर्ष के युवाओं को ऑन-द-जॉब औद्योगिक प्रशिक्षण के दौरान 5,000-9,000 रुपये प्रतिमाह स्टाइपेंड एवं 1,500 रुपये तक सीधे डीबीटी सरकारी अंशदान।",
+      "or": "୧୮-୨୮ ବର୍ଷର ଯୁବକଯୁବତୀଙ୍କୁ ଶିଳ୍ପ ପ୍ରଶିକ୍ଷଣ ସମୟରେ ମାସିକ ୫,୦୦୦-୯,୦୦୦ ଟଙ୍କା ଷ୍ଟାଇପେଣ୍ଡ ଏବଂ ୧,୫୦୦ ଟଙ୍କା ପର୍ଯ୍ୟନ୍ତ ସିଧାସଳଖ DBT ସହାୟତା।"
+    },
+    "documents_required": [
+      "Aadhaar Card",
+      "Bank Passbook",
+      "Educational / ITI Marksheet",
+      "Passport-size Photograph"
+    ],
+    "deadline": null,
+    "apply_url": "https://www.apprenticeshipindia.gov.in/",
+    "source_url": "https://www.msde.gov.in/",
+    "active": true,
+    "last_verified": "2026-12-01",
+    "source_circular": "MSDE NAPS-2 DBT Apprenticeship Circular",
+    "rule": {
+      "all": [
+        {
+          "field": "occupation",
+          "op": "in",
+          "value": [
+            "unemployed",
+            "student"
+          ]
+        },
+        {
+          "field": "age",
+          "op": "between",
+          "value": [
+            18,
+            28
+          ]
+        }
+      ]
+    },
+    "details": "Promotes hands-on apprenticeship training for youth aged 18-28 with direct bank transfer stipend support."
+  },
+  {
+    "slug": "smile-transgender-welfare",
+    "name": {
+      "en": "SMILE Scheme for Transgender Persons (Livelihood, Health & Garima Greh)",
+      "hi": "स्माइल (SMILE) ट्रांसजेंडर कल्याण एवं गरिमा गृह योजना",
+      "or": "ସ୍ମାଇଲ୍ (SMILE) କିନ୍ନର କଲ୍ୟାଣ ଏବଂ ଗରିମା ଗୃହ ଯୋଜନା"
+    },
+    "category": "transgender",
+    "level": "CENTRAL",
+    "state": null,
+    "benefits": {
+      "en": "Comprehensive rehabilitation including Rs. 5 lakh PM-JAY TG Plus health insurance, skill training stipend (Rs. 1,000/month), scholarships, and Garima Greh shelter support.",
+      "hi": "ट्रांसजेंडर व्यक्तियों को 5 लाख रुपये तक आयुष्मान TG प्लस स्वास्थ्य बीमा, कौशल प्रशिक्षण भत्ता (1,000 रुपये/माह), छात्रवृत्ति व गरिमा गृह आश्रय।",
+      "or": "କିନ୍ନର ନାଗରିକଙ୍କୁ ୫ ଲକ୍ଷ ଟଙ୍କାର ଆୟୁଷ୍ମାନ TG ପ୍ଲସ୍ ସ୍ୱାସ୍ଥ୍ୟ ବୀମା, ଦକ୍ଷତା ପ୍ରଶିକ୍ଷଣ ଭତ୍ତା, ଛାତ୍ରବୃତ୍ତି ଏବଂ ଗରିମା ଗୃହ ଆଶ୍ରୟ ସହାୟତା।"
+    },
+    "documents_required": [
+      "Transgender Identity Card / Certificate (National Portal)",
+      "Aadhaar Card",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://transgender.dosje.gov.in/",
+    "source_url": "https://socialjustice.gov.in/",
+    "active": true,
+    "last_verified": "2026-12-01",
+    "source_circular": "MSJE SMILE Transgender Sub-Scheme Guidelines",
+    "rule": {
+      "all": [
+        {
+          "field": "gender",
+          "op": "eq",
+          "value": "other"
+        },
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 18
+        }
+      ]
+    },
+    "details": "Central Sector umbrella scheme by the Ministry of Social Justice & Empowerment providing TG Certificate holders scholarships, skilling, Ayushman TG Plus cover, and Garima Greh shelter."
+  },
+  {
+    "slug": "pmss-ex-servicemen-scholarship",
+    "name": {
+      "en": "Prime Minister's Scholarship Scheme (PMSS - Ex-Servicemen Dependents)",
+      "hi": "प्रधानमंत्री छात्रवृत्ति योजना (भूतपूर्व सैनिक आश्रित - PMSS)",
+      "or": "ପ୍ରଧାନମନ୍ତ୍ରୀ ଛାତ୍ରବୃତ୍ତି ଯୋଜନା (ପୂର୍ବତନ ସୈନିକ ଆଶ୍ରିତ - PMSS)"
+    },
+    "category": "ex_servicemen",
+    "level": "CENTRAL",
+    "state": null,
+    "benefits": {
+      "en": "Annual scholarship of Rs. 36,000/year (girls) and Rs. 30,000/year (boys) for wards/widows of Ex-Servicemen pursuing professional/technical degree courses.",
+      "hi": "भूतपूर्व सैनिकों व कोस्ट गार्ड कर्मियों के आश्रित छात्रों को व्यावसायिक डिग्री हेतु 30,000-36,000 रुपये प्रतिवर्ष छात्रवृत्ति।",
+      "or": "ପୂର୍ବତନ ସୈନିକଙ୍କ ଆଶ୍ରିତ ଛାତ୍ରଛାତ୍ରୀଙ୍କୁ ବୈଷୟିକ ଡିଗ୍ରୀ ପାଠ୍ୟକ୍ରମ ପାଇଁ ବାର୍ଷିକ ୩୦,୦୦୦ ରୁ ୩୬,୦୦୦ ଟଙ୍କା ଛାତ୍ରବୃତ୍ତି।"
+    },
+    "documents_required": [
+      "Ex-Serviceman / ESM Dependent Certificate (PPO / Discharge Book)",
+      "Aadhaar Card",
+      "Bonafide Student Certificate / Marksheet",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://ksb.gov.in/",
+    "source_url": "https://ksb.gov.in/",
+    "active": true,
+    "last_verified": "2026-12-01",
+    "source_circular": "Kendriya Sainik Board (MoD) PMSS Guidelines",
+    "rule": {
+      "all": [
+        {
+          "field": "occupation",
+          "op": "eq",
+          "value": "student"
+        },
+        {
+          "field": "ex_servicemen_dependent",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "any": [
+            {
+              "field": "course_level",
+              "op": "in",
+              "value": [
+                "undergraduate",
+                "postgraduate",
+                "diploma_iti"
+              ]
+            },
+            {
+              "field": "education_level",
+              "op": "in",
+              "value": [
+                "graduate",
+                "postgraduate",
+                "iti_diploma"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "details": "Administered by Kendriya Sainik Board (Ministry of Defence) supporting wards and widows of Armed Forces & Coast Guard ex-servicemen in recognized professional degree courses."
   }
 ]

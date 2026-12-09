@@ -76,8 +76,8 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/internal/**"
                         ).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/schemes/**", "/api/offices/**", "/api/export/checklist/**", "/api/profile/schema", "/api/languages", "/api/states").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/export/checklist").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/schemes/**", "/api/offices/**", "/api/export/checklist/**", "/api/export/deadline/**", "/api/profile/schema", "/api/languages", "/api/states", "/api/transparency").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/export/checklist", "/api/chat/guest", "/api/schemes/evaluate-guest", "/api/reports/error").permitAll()
                         .requestMatchers("/api/webhooks/messaging/**").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()

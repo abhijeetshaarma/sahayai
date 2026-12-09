@@ -3,6 +3,7 @@ package com.sahayai.core.chat;
 import com.sahayai.core.auth.UserPrincipal;
 import com.sahayai.core.chat.ChatService.ChatRequest;
 import com.sahayai.core.chat.ChatService.ChatResponse;
+import com.sahayai.core.chat.ChatService.GuestChatRequest;
 import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -26,6 +27,11 @@ public class ChatController {
             @Valid @RequestBody ChatRequest request
     ) {
         return chatService.handleChat(principal.userId(), request);
+    }
+
+    @PostMapping("/guest")
+    public ChatResponse sendGuestMessage(@Valid @RequestBody GuestChatRequest request) {
+        return chatService.handleGuestChat(request);
     }
 
     @GetMapping("/conversations")

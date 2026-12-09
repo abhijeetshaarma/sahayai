@@ -226,6 +226,8 @@ public class SchemeService {
                 s.getDeadline(),
                 s.getApplyUrl(),
                 s.getSourceUrl(),
+                s.getLastVerified(),
+                s.getSourceCircular(),
                 s.isActive(),
                 sr.map(SchemeRule::getRule).orElse(null),
                 sr.map(SchemeRule::getVersion).orElse(null)

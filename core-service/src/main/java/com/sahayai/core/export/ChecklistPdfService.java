@@ -158,23 +158,32 @@ public class ChecklistPdfService {
         }
         String reqLower = requiredDoc.trim().toLowerCase(Locale.ROOT);
         String reqPrimary = reqLower.replaceAll("\\([^)]*\\)", " ").replaceAll("\\s+", " ").trim();
+        String[] reqAlternatives = reqPrimary.split("\\s*/\\s*|\\s+\\bor\\b\\s+");
         for (String checked : checkedDocs) {
             if (checked == null || checked.isBlank()) {
                 continue;
             }
             String chkLower = checked.trim().toLowerCase(Locale.ROOT);
             String chkPrimary = chkLower.replaceAll("\\([^)]*\\)", " ").replaceAll("\\s+", " ").trim();
-            if (reqLower.equals(chkLower)
-                    || reqPrimary.equals(chkPrimary)
-                    || (!chkPrimary.isEmpty() && reqPrimary.contains(chkPrimary))
-                    || (!reqPrimary.isEmpty() && chkPrimary.contains(reqPrimary))) {
+            if (reqLower.equals(chkLower) || reqPrimary.equals(chkPrimary)) {
                 return true;
             }
-            for (List<String> group : CANONICAL_DOC_ALIASES) {
-                boolean reqInGroup = group.stream().anyMatch(reqPrimary::contains);
-                boolean chkInGroup = group.stream().anyMatch(chkPrimary::contains);
-                if (reqInGroup && chkInGroup) {
+            for (String alt : reqAlternatives) {
+                String altTrim = alt.trim();
+                if (altTrim.isEmpty()) {
+                    continue;
+                }
+                if (altTrim.equals(chkPrimary)
+                        || (!chkPrimary.isEmpty() && altTrim.contains(chkPrimary))
+                        || chkPrimary.contains(altTrim)) {
                     return true;
+                }
+                for (List<String> group : CANONICAL_DOC_ALIASES) {
+                    boolean reqInGroup = group.stream().anyMatch(altTrim::contains);
+                    boolean chkInGroup = group.stream().anyMatch(chkPrimary::contains);
+                    if (reqInGroup && chkInGroup) {
+                        return true;
+                    }
                 }
             }
         }

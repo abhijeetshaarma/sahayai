@@ -117,3 +117,50 @@ def hybrid_search(query: str, limit: int = 6, rrf_k: int = 60) -> list[Retrieved
         )
         for cid in ranked_ids
     ]
+
+
+def fetch_chunks_for_slugs(slugs: list[str], limit_per_slug: int = 1) -> list[RetrievedChunk]:
+    """Fetch authoritative PDF chunks directly for evaluated top schemes when vector hits omit them."""
+    if not slugs:
+        return []
+    clean_slugs = [s for s in slugs if s]
+    if not clean_slugs:
+        return []
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT dc.id, dc.scheme_id::text, s.slug, s.name, dc.source_file, dc.page, dc.section, dc.lang,
+                       dc.content
+                FROM document_chunks dc
+                JOIN schemes s ON s.id = dc.scheme_id
+                WHERE s.slug = ANY(%s)
+                  AND dc.source_file NOT ILIKE '%%scanned-sample%%'
+                ORDER BY dc.page NULLS LAST, dc.id ASC
+                """,
+                (clean_slugs,),
+            )
+            rows = cur.fetchall()
+    by_slug: dict[str, list[RetrievedChunk]] = {}
+    for r in rows:
+        sl = r[2]
+        bucket = by_slug.setdefault(sl, [])
+        if len(bucket) < limit_per_slug:
+            bucket.append(
+                RetrievedChunk(
+                    chunk_id=r[0],
+                    scheme_id=r[1],
+                    slug=sl,
+                    scheme_name=r[3],
+                    source_file=r[4],
+                    page=r[5],
+                    section=r[6],
+                    lang=r[7],
+                    content=r[8],
+                    score=1.0,
+                )
+            )
+    ordered: list[RetrievedChunk] = []
+    for sl in clean_slugs:
+        ordered.extend(by_slug.get(sl, []))
+    return ordered

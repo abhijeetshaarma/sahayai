@@ -11,8 +11,10 @@ import {
 } from "@/lib/api";
 import { DocumentReadinessWidget } from "@/components/DocumentReadinessWidget";
 import {
+  AlertOctagon,
   AlertTriangle,
   BookOpenCheck,
+  CalendarCheck2,
   CheckCircle2,
   ExternalLink,
   FileDown,
@@ -29,6 +31,7 @@ interface RuleProofDrawerProps {
   benefitBreakdown?: SchemeBenefitBreakdown | null;
   checkedDocs?: string[];
   onToggleDoc?: (docLabel: string, currentlyChecked: boolean) => void;
+  onReportError?: (scheme: EligibilityItem) => void;
   onClose: () => void;
 }
 
@@ -39,6 +42,7 @@ export function RuleProofDrawer({
   benefitBreakdown,
   checkedDocs = [],
   onToggleDoc,
+  onReportError,
   onClose,
 }: RuleProofDrawerProps) {
   const [citations, setCitations] = useState<SchemeCitationItem[]>([]);
@@ -67,9 +71,9 @@ export function RuleProofDrawer({
 
   const statusBadge =
     scheme.status === "ELIGIBLE"
-      ? { label: "Eligible", cls: "bg-emerald-100 text-emerald-800 border-emerald-200" }
+      ? { label: "Confirmed Eligible", cls: "bg-emerald-100 text-emerald-800 border-emerald-200" }
       : scheme.status === "NEED_INFO"
-      ? { label: "Need Info", cls: "bg-amber-100 text-amber-800 border-amber-200" }
+      ? { label: "Needs Info", cls: "bg-amber-100 text-amber-800 border-amber-200" }
       : { label: "Not Eligible", cls: "bg-rose-100 text-rose-800 border-rose-200" };
 
   return (
@@ -77,7 +81,7 @@ export function RuleProofDrawer({
       className="fixed inset-0 z-50 flex justify-end bg-slate-900/45 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
-      aria-label={`Rule Proof for ${title}`}
+      aria-label={`How We Decided for ${title}`}
     >
       <div className="flex h-full w-full max-w-xl flex-col bg-white shadow-2xl">
         <div className="flex items-start justify-between border-b border-slate-200 px-5 py-4">
@@ -85,7 +89,7 @@ export function RuleProofDrawer({
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
                 <Scale className="h-3 w-3 text-emerald-600" />
-                Glass-Box Rule Audit Trail
+                How We Decided &amp; Sources
               </span>
               <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusBadge.cls}`}>
                 {statusBadge.label}
@@ -98,11 +102,26 @@ export function RuleProofDrawer({
               <span className="font-medium capitalize">{scheme.category.replaceAll("_", " ")}</span>
               {scheme.deadline ? ` · Due ${scheme.deadline}` : ""}
             </p>
+            {(scheme.lastVerified || scheme.sourceCircular) && (
+              <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+                {scheme.lastVerified && (
+                  <span className="inline-flex items-center gap-1 rounded bg-emerald-50 px-2 py-0.5 font-medium text-emerald-800">
+                    <CalendarCheck2 className="h-3 w-3" />
+                    Last verified: {scheme.lastVerified}
+                  </span>
+                )}
+                {scheme.sourceCircular && (
+                  <span className="rounded bg-slate-100 px-2 py-0.5 font-medium text-slate-700">
+                    Circular: {scheme.sourceCircular}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close rule proof drawer"
+            aria-label="Close How We Decided drawer"
             className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
           >
             <X className="h-5 w-5" />
@@ -214,7 +233,7 @@ export function RuleProofDrawer({
           <div>
             <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-700">
               <FileText className="h-4 w-4 text-emerald-600" />
-              Official PDF Citations & Document Chunks
+              Official PDF Citations &amp; Document Chunks
             </h3>
 
             {loadingCitations ? (
@@ -286,6 +305,16 @@ export function RuleProofDrawer({
                 <ExternalLink className="h-3.5 w-3.5" />
                 Apply Portal
               </a>
+            )}
+            {onReportError && (
+              <button
+                type="button"
+                onClick={() => onReportError(scheme)}
+                className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 font-medium text-rose-700 ring-1 ring-rose-200 hover:bg-rose-50"
+              >
+                <AlertOctagon className="h-3.5 w-3.5" />
+                Report Error
+              </button>
             )}
           </div>
           <a
