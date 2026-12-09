@@ -483,4 +483,39 @@ class RuleEngineTest {
         assertThat(ev.value()).isEqualTo(TruthValue.UNKNOWN);
         assertThat(ev.missingFields()).containsExactly("state");
     }
+
+    @Test void abPmjayNeverMarksUnverifiedLowIncomeStudentEligible() {
+        var abRule = Map.<String, Object>of("any", List.of(
+                Map.of("all", List.of(
+                        Map.of("field", "secc_bpl_eligible", "op", "eq", "value", true),
+                        Map.of("field", "annual_income", "op", "lte", "value", 250000)
+                )),
+                Map.of("field", "age", "op", "gte", "value", 70)
+        ));
+        RuleNode node = parser.parse(abRule);
+        // Student with Rs 1.5L income, no SECC verification, unknown age -> NEED_INFO
+        var studentEval = node.evaluate(Map.of("occupation", "student", "annual_income", 150000));
+        assertThat(studentEval.value().toEligibilityStatus()).isEqualTo(EligibilityStatus.NEED_INFO);
+        assertThat(studentEval.missingFields()).contains("secc_bpl_eligible", "age");
+
+        // Age 72 senior -> ELIGIBLE and trace emits ONLY the 1/1 satisfied branch (zero UNKNOWN leaks)
+        var seniorEval = node.evaluate(Map.of("age", 72, "annual_income", 500000));
+        assertThat(seniorEval.value().toEligibilityStatus()).isEqualTo(EligibilityStatus.ELIGIBLE);
+        var seniorTrace = node.trace(Map.of("age", 72, "annual_income", 500000));
+        assertThat(seniorTrace).hasSize(1);
+        assertThat(seniorTrace).allMatch(t -> t.status() == TruthValue.TRUE);
+    }
+
+    @Test void profileContradictionsDetectStudentVsGraduateAmbiguity() {
+        var warnings = com.sahayai.core.profile.ProfileFieldRegistry.detectProfileContradictions(
+                Map.of("occupation", "student", "education_level", "graduate")
+        );
+        assertThat(warnings).hasSize(1);
+        assertThat(warnings.getFirst().get("code")).isEqualTo("STUDENT_EDUCATION_AMBIGUITY");
+
+        var resolved = com.sahayai.core.profile.ProfileFieldRegistry.detectProfileContradictions(
+                Map.of("occupation", "student", "education_level", "graduate", "course_level", "postgraduate")
+        );
+        assertThat(resolved).isEmpty();
+    }
 }

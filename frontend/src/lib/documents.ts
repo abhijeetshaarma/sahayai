@@ -58,25 +58,38 @@ function normalizePrimaryDocText(doc: string): string {
     .trim();
 }
 
+export function splitDocAlternatives(rawDoc: string): string[] {
+  const primary = normalizePrimaryDocText(rawDoc);
+  return primary
+    .split(/\s*\/\s*|\s+\bor\b\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 export function isDocumentReady(requiredDoc: string, checkedDocs: string[]): boolean {
   if (!requiredDoc || !checkedDocs || checkedDocs.length === 0) return false;
   const reqLower = requiredDoc.trim().toLowerCase();
   const reqPrimary = normalizePrimaryDocText(requiredDoc);
+  const alternatives = splitDocAlternatives(requiredDoc);
   for (const checked of checkedDocs) {
     const chkLower = checked.trim().toLowerCase();
     if (!chkLower) continue;
     const chkPrimary = normalizePrimaryDocText(checked);
-    if (
-      reqLower === chkLower ||
-      reqPrimary === chkPrimary ||
-      (chkPrimary && reqPrimary.includes(chkPrimary)) ||
-      (reqPrimary && chkPrimary.includes(reqPrimary))
-    ) {
+    if (reqLower === chkLower || reqPrimary === chkPrimary) {
       return true;
     }
-    for (const group of DOC_ALIAS_GROUPS) {
-      if (group.some((kw) => reqPrimary.includes(kw)) && group.some((kw) => chkPrimary.includes(kw))) {
+    for (const alt of alternatives) {
+      if (
+        alt === chkPrimary ||
+        (chkPrimary && alt.includes(chkPrimary)) ||
+        (alt && chkPrimary.includes(alt))
+      ) {
         return true;
+      }
+      for (const group of DOC_ALIAS_GROUPS) {
+        if (group.some((kw) => alt.includes(kw)) && group.some((kw) => chkPrimary.includes(kw))) {
+          return true;
+        }
       }
     }
   }
@@ -282,15 +295,28 @@ export function formatProfilePill(key: string, rawVal: unknown): { label: string
       const num = Number(rawVal);
       if (!Number.isNaN(num)) {
         if (num > 0 && (num % 1000 === 999 || num % 100000 === 99999)) {
-          return { label: "Income", value: `< ₹${(num + 1).toLocaleString("en-IN")}` };
+          return { label: "Family annual income", value: `< ₹${(num + 1).toLocaleString("en-IN")}/yr` };
         }
-        return { label: "Income", value: `₹${num.toLocaleString("en-IN")}` };
+        return { label: "Family annual income", value: `₹${num.toLocaleString("en-IN")}/yr` };
       }
-      return { label: "Income", value: str };
+      return { label: "Family annual income", value: str };
     }
+    case "course_level":
+      return {
+        label: "Course level",
+        value: str.replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+      };
+    case "notified_institution":
+      return { label: "Notified institution", value: rawVal === true || str === "true" ? "Yes" : "No" };
+    case "secc_bpl_eligible":
+      return { label: "BPL / SECC card", value: rawVal === true || str === "true" ? "Yes" : "No" };
+    case "pregnant_lactating":
+      return { label: "Pregnant / lactating", value: rawVal === true || str === "true" ? "Yes" : "No" };
+    case "ex_servicemen_dependent":
+      return { label: "ESM dependent", value: rawVal === true || str === "true" ? "Yes" : "No" };
     case "education_level":
       return {
-        label: "Education",
+        label: "Completed education",
         value: EDUCATION_LABELS[str] || str.replaceAll("_", " "),
       };
     case "land_acres":
@@ -890,3 +916,119 @@ export async function syncShortlistWithServer(): Promise<SavedShortlistItem[]> {
     return local;
   }
 }
+
+
+export interface StructuredDocumentGuide {
+  rawLabel: string;
+  isAlternativeGroup: boolean;
+  alternatives: string[];
+  isReady: boolean;
+  isDigiLockerSupported: boolean;
+  whereToGet: string;
+  estimatedCostTime: string;
+  rejectionRiskHint: string;
+}
+
+export function getDocumentGuidance(rawDoc: string, checkedDocs: string[]): StructuredDocumentGuide {
+  const clean = rawDoc.trim();
+  const hasAlternatives = /\s*\/\s*|\s+\bor\b\s+/i.test(clean.replace(/\([^)]*\)/g, ""));
+  const alternatives = clean
+    .replace(/\([^)]*\)/g, "")
+    .split(/\s*\/\s*|\s+\bor\b\s+/i)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const low = clean.toLowerCase();
+
+  let whereToGet = "Tehsildar / CSC / Local Civic Office";
+  let estimatedCostTime = "Rs 0-50 · 3-7 days";
+  let rejectionRiskHint = "Ensure exact spelling match between Aadhaar and certificate.";
+  let isDigiLockerSupported = false;
+
+  if (low.includes("aadhaar")) {
+    whereToGet = "UIDAI / Nearest Aadhaar Seva Kendra or CSC";
+    estimatedCostTime = "Free / Rs 50 update · Immediate";
+    rejectionRiskHint = "Aadhaar name/DoB must match bank passbook & school/land records.";
+    isDigiLockerSupported = true;
+  } else if (low.includes("income")) {
+    whereToGet = "State e-District Portal / Tehsildar / CSC";
+    estimatedCostTime = "Rs 20-50 · 7-15 days";
+    rejectionRiskHint = "Income certificates older than 6-12 months are frequently rejected.";
+    isDigiLockerSupported = true;
+  } else if (low.includes("caste") || low.includes("tribe") || low.includes("sc") || low.includes("st") || low.includes("obc")) {
+    whereToGet = "Sub-Divisional Magistrate / Tehsildar / e-District";
+    estimatedCostTime = "Rs 20-50 · 10-15 days";
+    rejectionRiskHint = "Must be issued by competent state authority with barcode/QR verification.";
+    isDigiLockerSupported = true;
+  } else if (low.includes("land") || low.includes("patta") || low.includes("ror") || low.includes("khatauni")) {
+    whereToGet = "Bhulekh / Revenue Inspector / Tehsil Office";
+    estimatedCostTime = "Rs 20 · 1-5 days";
+    rejectionRiskHint = "Joint khata holdings require consent/share split verification.";
+  } else if (low.includes("bank") || low.includes("passbook") || low.includes("ifsc")) {
+    whereToGet = "Your Bank Branch / Post Office (IPPB)";
+    estimatedCostTime = "Free · 1-3 days";
+    rejectionRiskHint = "Enable NPCI/DBT Aadhaar mapper seeding at bank to prevent failed DBT transfers.";
+  } else if (low.includes("ration") || low.includes("bpl") || low.includes("secc")) {
+    whereToGet = "NFSA State Food Portal / Block Supply Office / CSC";
+    estimatedCostTime = "Free · 7-14 days";
+    rejectionRiskHint = "Verify e-KYC of all family members on NFSA portal.";
+    isDigiLockerSupported = true;
+  } else if (low.includes("bonafide") || low.includes("admission") || low.includes("marksheet")) {
+    whereToGet = "College/School Principal or DigiLocker Academic Bank";
+    estimatedCostTime = "Free · 1-3 days";
+    rejectionRiskHint = "Institution must confirm current academic year enrollment on NSP/portal.";
+    isDigiLockerSupported = true;
+  } else if (low.includes("disability") || low.includes("udid")) {
+    whereToGet = "District Medical Board / Swavlamban UDID Portal";
+    estimatedCostTime = "Free · 15-30 days";
+    rejectionRiskHint = "Upload valid UDID card showing >= 40% (or >= 80% for IGNDPS) disability.";
+    isDigiLockerSupported = true;
+  }
+
+  return {
+    rawLabel: clean,
+    isAlternativeGroup: hasAlternatives && alternatives.length > 1,
+    alternatives,
+    isReady: isDocumentReady(clean, checkedDocs),
+    isDigiLockerSupported,
+    whereToGet,
+    estimatedCostTime,
+    rejectionRiskHint,
+  };
+}
+
+export const DIGILOCKER_STORAGE_KEY = "sahayai_digilocker_docs_v1";
+
+export function importDigiLockerSampleDocs(currentChecked: string[]): string[] {
+  const sampleDigiDocs = ["Aadhaar Card", "Income Certificate", "Caste / Category Certificate", "Previous Marksheets"];
+  const merged = Array.from(new Set([...currentChecked, ...sampleDigiDocs]));
+  if (typeof window !== "undefined") {
+    localStorage.setItem(DIGILOCKER_STORAGE_KEY, JSON.stringify(sampleDigiDocs));
+  }
+  saveCheckedDocuments(merged);
+  return merged;
+}
+
+export type AppTrackerStatus = "NOT_STARTED" | "APPLIED" | "APPROVED" | "REJECTED";
+
+export const TRACKER_STORAGE_KEY = "sahayai_trackers_v1";
+
+export function loadLocalTrackers(): Record<string, AppTrackerStatus> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = localStorage.getItem(TRACKER_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveLocalTracker(schemeId: string, status: AppTrackerStatus): Record<string, AppTrackerStatus> {
+  const cur = loadLocalTrackers();
+  cur[schemeId] = status;
+  if (typeof window !== "undefined") {
+    localStorage.setItem(TRACKER_STORAGE_KEY, JSON.stringify(cur));
+  }
+  return cur;
+}
+
+export const GUEST_HOUSEHOLD_STORAGE_KEY = "sahayai_guest_household_v1";

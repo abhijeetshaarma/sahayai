@@ -78,7 +78,7 @@ public class SchemeSeedLoader implements ApplicationRunner {
         }
 
         List<SeedEntry> entries = objectMapper.readValue(
-                Files.readString(seedPath),
+                Files.readString(seedPath, java.nio.charset.StandardCharsets.UTF_8),
                 new TypeReference<List<SeedEntry>>() {}
         );
         int inserted = 0;
@@ -113,6 +113,13 @@ public class SchemeSeedLoader implements ApplicationRunner {
                     existing.setDeadline(deadlineDate);
                     changed = true;
                 }
+                if ((existing.getSourceCircular() == null || existing.getSourceCircular().isBlank())
+                        && entry.sourceCircular() != null && !entry.sourceCircular().isBlank()) {
+                    existing.setSourceCircular(entry.sourceCircular());
+                    changed = true;
+                }
+                if (existing.getName() != null && existing.getName().values().stream().anyMatch(v -> v != null && v.contains("???"))) { existing.setName(entry.name()); changed = true; }
+                if (existing.getBenefits() != null && existing.getBenefits().values().stream().anyMatch(v -> v != null && v.contains("???"))) { existing.setBenefits(entry.benefits() != null ? entry.benefits() : Map.of()); changed = true; }
                 if (changed) {
                     existing.setUpdatedAt(Instant.now());
                     schemeRepository.save(existing);
@@ -120,6 +127,9 @@ public class SchemeSeedLoader implements ApplicationRunner {
                 }
                 continue;
             }
+            LocalDate verifiedDate = (entry.lastVerified() != null && !entry.lastVerified().isBlank())
+                    ? LocalDate.parse(entry.lastVerified())
+                    : LocalDate.of(2026, 12, 1);
             Scheme saved = schemeRepository.save(Scheme.builder()
                     .slug(entry.slug())
                     .name(entry.name())
@@ -131,6 +141,8 @@ public class SchemeSeedLoader implements ApplicationRunner {
                     .deadline(deadlineDate)
                     .applyUrl(entry.applyUrl())
                     .sourceUrl(entry.sourceUrl())
+                    .lastVerified(verifiedDate)
+                    .sourceCircular(entry.sourceCircular())
                     .active(entry.active() == null || entry.active())
                     .updatedAt(Instant.now())
                     .build());
@@ -160,6 +172,8 @@ public class SchemeSeedLoader implements ApplicationRunner {
             String deadline,
             @JsonProperty("apply_url") @JsonAlias("applyUrl") String applyUrl,
             @JsonProperty("source_url") @JsonAlias("sourceUrl") String sourceUrl,
+            @JsonProperty("last_verified") @JsonAlias("lastVerified") String lastVerified,
+            @JsonProperty("source_circular") @JsonAlias("sourceCircular") String sourceCircular,
             Boolean active,
             Map<String, Object> rule
     ) {

@@ -23,11 +23,26 @@ public class BenefitStackerService {
             long annualCashInr,
             long oneTimeGrantInr,
             long healthCoverInr,
+            long estimatedInterestSavingsInr,
+            long maxLoanInr,
+            double interestSubsidyPct,
             String displayValue,
             String conflictGroup,
             boolean approximate,
             String note
     ) {
+        private SchemeBenefitMeta(
+                BenefitType benefitType,
+                long annualCashInr,
+                long oneTimeGrantInr,
+                long healthCoverInr,
+                String displayValue,
+                String conflictGroup,
+                boolean approximate,
+                String note
+        ) {
+            this(benefitType, annualCashInr, oneTimeGrantInr, healthCoverInr, 0L, 0L, 0.0, displayValue, conflictGroup, approximate, note);
+        }
     }
 
     public record SchemeBenefitBreakdown(
@@ -36,6 +51,9 @@ public class BenefitStackerService {
             long annualCashInr,
             long oneTimeGrantInr,
             long healthCoverInr,
+            long estimatedInterestSavingsInr,
+            long maxLoanInr,
+            double interestSubsidyPct,
             String displayValue,
             String conflictGroup,
             boolean excludedFromStack,
@@ -43,6 +61,22 @@ public class BenefitStackerService {
             boolean approximate,
             String note
     ) {
+        public SchemeBenefitBreakdown(
+                String slug,
+                String benefitType,
+                long annualCashInr,
+                long oneTimeGrantInr,
+                long healthCoverInr,
+                String displayValue,
+                String conflictGroup,
+                boolean excludedFromStack,
+                List<String> conflictWithSlugs,
+                boolean approximate,
+                String note
+        ) {
+            this(slug, benefitType, annualCashInr, oneTimeGrantInr, healthCoverInr, 0L, 0L, 0.0,
+                    displayValue, conflictGroup, excludedFromStack, conflictWithSlugs, approximate, note);
+        }
     }
 
     public record ConflictGroupWarning(
@@ -62,12 +96,29 @@ public class BenefitStackerService {
             long rawAnnualDirectCashBeforeDeductionInr,
             long estimatedOneTimeGrantsInr,
             long estimatedHealthCoverInr,
+            long estimatedInterestSavingsInr,
+            int loanSchemesCount,
             int eligibleCount,
             int quantifiedSchemesCount,
             List<ConflictGroupWarning> conflicts,
             List<SchemeBenefitBreakdown> schemeBreakdowns,
             String disclaimer
     ) {
+        public BenefitStackSummary(
+                long estimatedAnnualDirectCashInr,
+                long rawAnnualDirectCashBeforeDeductionInr,
+                long estimatedOneTimeGrantsInr,
+                long estimatedHealthCoverInr,
+                int eligibleCount,
+                int quantifiedSchemesCount,
+                List<ConflictGroupWarning> conflicts,
+                List<SchemeBenefitBreakdown> schemeBreakdowns,
+                String disclaimer
+        ) {
+            this(estimatedAnnualDirectCashInr, rawAnnualDirectCashBeforeDeductionInr,
+                    estimatedOneTimeGrantsInr, estimatedHealthCoverInr, 0L, 0,
+                    eligibleCount, quantifiedSchemesCount, conflicts, schemeBreakdowns, disclaimer);
+        }
     }
 
     private static final Pattern LAKH_PATTERN = Pattern.compile("(?i)(?:rs\\.?|₹|inr)\\s*([0-9]+(?:\\.[0-9]+)?)\\s*lakh");
@@ -108,9 +159,9 @@ public class BenefitStackerService {
     public BenefitStackSummary summarize(List<EvaluationResult> results) {
         if (results == null || results.isEmpty()) {
             return new BenefitStackSummary(
-                    0L, 0L, 0L, 0L, 0, 0,
+                    0L, 0L, 0L, 0L, 0L, 0, 0, 0,
                     List.of(), List.of(),
-                    "Indicative deterministic estimate based on official scheme benefit caps."
+                    "Indicative estimate separating recurring cash, grants, family health cover ceilings, and loan interest savings."
             );
         }
 
@@ -179,6 +230,8 @@ public class BenefitStackerService {
         long stackedAnnualCash = 0L;
         long stackedOneTime = 0L;
         long stackedHealthCover = 0L;
+        long stackedInterestSavings = 0L;
+        int loanSchemesCount = 0;
         int quantified = 0;
         List<SchemeBenefitBreakdown> breakdowns = new ArrayList<>(eligible.size());
 
@@ -188,13 +241,17 @@ public class BenefitStackerService {
             boolean excluded = excludedSlugs.contains(slug);
 
             rawAnnualCash += m.annualCashInr();
-            if (m.annualCashInr() > 0 || m.oneTimeGrantInr() > 0 || m.healthCoverInr() > 0) {
+            if (m.benefitType() == BenefitType.CREDIT_SUPPORT || m.maxLoanInr() > 0) {
+                loanSchemesCount++;
+            }
+            if (m.annualCashInr() > 0 || m.oneTimeGrantInr() > 0 || m.healthCoverInr() > 0 || m.estimatedInterestSavingsInr() > 0) {
                 quantified++;
             }
             if (!excluded) {
                 stackedAnnualCash += m.annualCashInr();
                 stackedOneTime += m.oneTimeGrantInr();
                 stackedHealthCover = Math.max(stackedHealthCover, m.healthCoverInr());
+                stackedInterestSavings += m.estimatedInterestSavingsInr();
             }
 
             breakdowns.add(new SchemeBenefitBreakdown(
@@ -203,6 +260,9 @@ public class BenefitStackerService {
                     m.annualCashInr(),
                     m.oneTimeGrantInr(),
                     m.healthCoverInr(),
+                    m.estimatedInterestSavingsInr(),
+                    m.maxLoanInr(),
+                    m.interestSubsidyPct(),
                     m.displayValue(),
                     m.conflictGroup(),
                     excluded,
@@ -214,19 +274,25 @@ public class BenefitStackerService {
 
         return new BenefitStackSummary(
                 stackedAnnualCash,
-                rawAnnualCash,
+                rawAnnualDirectCashBeforeDeductionInr(rawAnnualCash),
                 stackedOneTime,
                 stackedHealthCover,
+                stackedInterestSavings,
+                loanSchemesCount,
                 eligible.size(),
                 quantified,
                 List.copyOf(conflictWarnings),
                 List.copyOf(breakdowns),
-                "Estimated values reflect indicative official DBT, scholarship, and pension payouts. One-time grants, health insurance limits, and credit ceilings are separated from recurring annual cash so benefits are never inflated."
+                "Separated buckets: recurring annual cash/scholarships, one-time grants, per-family annual health insurance ceilings, and estimated loan interest savings (credit limits are not free cash)."
         );
     }
 
     private static long financialScore(SchemeBenefitMeta m) {
         return (m.annualCashInr() * 10L) + m.oneTimeGrantInr() + (m.healthCoverInr() / 10L);
+    }
+
+    private static long rawAnnualDirectCashBeforeDeductionInr(long val) {
+        return val;
     }
 
     public SchemeBenefitBreakdown estimateForScheme(String slug, String category, Map<String, String> benefits) {
@@ -237,6 +303,9 @@ public class BenefitStackerService {
                 m.annualCashInr(),
                 m.oneTimeGrantInr(),
                 m.healthCoverInr(),
+                m.estimatedInterestSavingsInr(),
+                m.maxLoanInr(),
+                m.interestSubsidyPct(),
                 m.displayValue(),
                 m.conflictGroup(),
                 false,
@@ -323,7 +392,7 @@ public class BenefitStackerService {
         m.put("focus-farmer-meghalaya", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 5000L, 0L, 0L, "₹5,000/yr", null, true, "Direct household farmer cash transfer"));
         m.put("pmfby", new SchemeBenefitMeta(BenefitType.IN_KIND, 0L, 0L, 0L, "Subsidized crop insurance", null, true, "Premium capped at 1.5%-2% for food crops"));
         m.put("pm-kmy", new SchemeBenefitMeta(BenefitType.DEFERRED_PENSION, 0L, 0L, 0L, "₹3,000/mo pension at 60", "CONTRIBUTORY_PENSION", true, "Deferred contributory pension after age 60"));
-        m.put("kisan-credit-card", new SchemeBenefitMeta(BenefitType.CREDIT_SUPPORT, 0L, 0L, 0L, "4% interest crop credit", null, true, "Subsidized short-term working capital"));
+        m.put("kisan-credit-card", new SchemeBenefitMeta(BenefitType.CREDIT_SUPPORT, 0L, 0L, 0L, 9000L, 300000L, 3.0, "4% interest crop credit", null, true, "3% prompt-repayment interest subvention up to ₹3L"));
         m.put("balaram-odisha", new SchemeBenefitMeta(BenefitType.CREDIT_SUPPORT, 0L, 0L, 0L, "Credit up to ₹1.6L (JLG)", null, true, "Collateral-free agricultural credit"));
         m.put("atma-nirbhar-krishi-arunachal", new SchemeBenefitMeta(BenefitType.IN_KIND, 0L, 0L, 0L, "45% farm capital subsidy", null, true, "Project-based back-ended subsidy"));
         m.put("an-islands-farmer-fisheries", new SchemeBenefitMeta(BenefitType.IN_KIND, 0L, 0L, 0L, "50% fisheries/farm subsidy", null, true, "Capital equipment subsidy"));
@@ -331,8 +400,11 @@ public class BenefitStackerService {
         m.put("lakshadweep-coconut-livelihood", new SchemeBenefitMeta(BenefitType.IN_KIND, 0L, 0L, 0L, "Subsidized inputs & fuel", null, true, "Coconut/fisheries input support"));
 
         // Students & Scholarships
-        m.put("pm-vidyalaxmi", new SchemeBenefitMeta(BenefitType.CREDIT_SUPPORT, 0L, 0L, 0L, "3% interest subvention loan", null, true, "Collateral-free higher education loan"));
-        m.put("bihar-student-credit-card", new SchemeBenefitMeta(BenefitType.CREDIT_SUPPORT, 0L, 0L, 0L, "Education loan up to ₹4L (4%)", null, true, "Concessional higher-education loan"));
+        m.put("pm-vidyalaxmi", new SchemeBenefitMeta(BenefitType.CREDIT_SUPPORT, 0L, 0L, 0L, 82500L, 1000000L, 3.0, "3% interest subvention (loan up to ₹10L)", null, true, "3% interest subvention during moratorium on up to ₹10L loan (excludes full-tuition fee waivers)"));
+        m.put("bihar-student-credit-card", new SchemeBenefitMeta(BenefitType.CREDIT_SUPPORT, 0L, 0L, 0L, 66000L, 400000L, 6.0, "Education loan up to ₹4L (4%)", null, true, "Concessional 4% higher-education loan saving ~6% p.a. vs market rates"));
+        m.put("pm-yasasvi-obc-ebc-dnt", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 12000L, 0L, 0L, "₹4k–₹1.25L/yr scholarship", "POST_MATRIC_SCHOLARSHIP", true, "OBC/EBC/DNT pre/post-matric scholarship"));
+        m.put("nsp-minority-post-matric", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 10000L, 0L, 0L, "₹3k–₹20k/yr scholarship", "POST_MATRIC_SCHOLARSHIP", true, "Fee + maintenance allowance"));
+        m.put("pmss-ex-servicemen-scholarship", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 30000L, 0L, 0L, "₹30,000–₹36,000/yr", null, false, "Annual scholarship for ESM wards/widows"));
         m.put("nsp-post-matric-sc", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 12000L, 0L, 0L, "~₹12,000/yr + full tuition", "POST_MATRIC_SCHOLARSHIP", true, "Indicative academic allowance + tuition waiver"));
         m.put("nsp-post-matric-st", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 12000L, 0L, 0L, "~₹12,000/yr + tuition", "POST_MATRIC_SCHOLARSHIP", true, "Indicative stipend + compulsory fee waiver"));
         m.put("nsp-obc-pre-post-matric", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 20000L, 0L, 0L, "Up to ₹20,000/yr", "POST_MATRIC_SCHOLARSHIP", true, "Indicative allowance + tuition reimbursement"));
@@ -398,11 +470,19 @@ public class BenefitStackerService {
         // Business, MSME & Workers
         m.put("pm-mudra", new SchemeBenefitMeta(BenefitType.CREDIT_SUPPORT, 0L, 0L, 0L, "Business loan up to ₹20L", "ENTERPRISE_CREDIT_OVERLAP", true, "Collateral-free Shishu/Kishore/Tarun+ credit"));
         m.put("pm-vishwakarma", new SchemeBenefitMeta(BenefitType.LUMP_SUM_GRANT, 0L, 15000L, 0L, "₹15,000 toolkit + ₹500/day", "ENTERPRISE_CREDIT_OVERLAP", true, "Toolkit e-voucher + training stipend + credit"));
-        m.put("pm-svanidhi", new SchemeBenefitMeta(BenefitType.CREDIT_SUPPORT, 0L, 0L, 0L, "Vendor loan up to ₹50,000", "ENTERPRISE_CREDIT_OVERLAP", true, "Working capital with 7% interest subsidy"));
-        m.put("pmegp", new SchemeBenefitMeta(BenefitType.CREDIT_SUPPORT, 0L, 0L, 0L, "15%–35% enterprise subsidy", "ENTERPRISE_CREDIT_OVERLAP", true, "Project-based margin money subsidy"));
-        m.put("swayam-odisha", new SchemeBenefitMeta(BenefitType.CREDIT_SUPPORT, 0L, 0L, 0L, "0% interest loan up to ₹1L", "ENTERPRISE_CREDIT_OVERLAP", true, "Interest-free 4-year youth enterprise loan"));
-        m.put("bana-kaih-mizoram", new SchemeBenefitMeta(BenefitType.CREDIT_SUPPORT, 0L, 0L, 0L, "Subsidized loan up to ₹50L", "ENTERPRISE_CREDIT_OVERLAP", true, "Interest-free / subsidized livelihood loan"));
+        m.put("pm-svanidhi", new SchemeBenefitMeta(BenefitType.CREDIT_SUPPORT, 0L, 0L, 0L, 3500L, 50000L, 7.0, "Vendor loan up to ₹50,000 (7% subsidy)", "ENTERPRISE_CREDIT_OVERLAP", true, "Working capital with 7% interest subsidy"));
+        m.put("pmegp", new SchemeBenefitMeta(BenefitType.CREDIT_SUPPORT, 0L, 0L, 0L, 0L, 2000000L, 0.0, "15%–35% enterprise margin subsidy", "ENTERPRISE_CREDIT_OVERLAP", true, "Project-based margin money subsidy (loan capital excluded from cash)"));
+        m.put("swayam-odisha", new SchemeBenefitMeta(BenefitType.CREDIT_SUPPORT, 0L, 0L, 0L, 15000L, 100000L, 10.0, "0% interest loan up to ₹1L", "ENTERPRISE_CREDIT_OVERLAP", true, "Interest-free 4-year youth enterprise loan"));
+        m.put("bana-kaih-mizoram", new SchemeBenefitMeta(BenefitType.CREDIT_SUPPORT, 0L, 0L, 0L, 0L, 5000000L, 4.0, "Subsidized loan up to ₹50L", "ENTERPRISE_CREDIT_OVERLAP", true, "Interest-free / subsidized livelihood loan"));
         m.put("pm-shram-yogi-maandhan", new SchemeBenefitMeta(BenefitType.DEFERRED_PENSION, 0L, 0L, 0L, "₹3,000/mo pension at 60", "CONTRIBUTORY_PENSION", true, "Deferred contributory worker pension at age 60"));
+        m.put("pmjay-vaya-vandana-70plus", new SchemeBenefitMeta(BenefitType.INSURANCE_COVER, 0L, 0L, 500000L, "₹5,00,000/family/yr cover (70+)", "HEALTH_HOSPITALIZATION_COVER", false, "Universal PM-JAY 70+ family cover"));
+        m.put("ignwp-widow-pension", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 3600L, 0L, 0L, "₹3,600/yr (₹300/mo Central)", "SOCIAL_SECURITY_PENSION", false, "Central NSAP BPL widow pension (often topped up by states)"));
+        m.put("igndp-disability-pension", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 3600L, 0L, 0L, "₹3,600/yr (₹300/mo Central)", "SOCIAL_SECURITY_PENSION", false, "Central NSAP BPL disability pension"));
+        m.put("pm-sym-shram-yogi", new SchemeBenefitMeta(BenefitType.DEFERRED_PENSION, 0L, 0L, 0L, "₹3,000/mo pension at 60", "CONTRIBUTORY_PENSION", true, "Deferred contributory worker pension after age 60"));
+        m.put("esic-bocw-unorganised-welfare", new SchemeBenefitMeta(BenefitType.INSURANCE_COVER, 0L, 0L, 200000L, "₹2,00,000 accident cover + BOCW", null, true, "Accidental insurance + state BOCW benefits"));
+        m.put("pmkvy-4-skilling", new SchemeBenefitMeta(BenefitType.IN_KIND, 0L, 0L, 0L, "Free NSQF skill certification", null, true, "100% free industry training & placement support"));
+        m.put("naps-apprenticeship-stipend", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 18000L, 0L, 0L, "₹18,000/yr govt DBT stipend share", null, true, "₹1,500/mo central DBT share alongside employer stipend"));
+        m.put("smile-transgender-welfare", new SchemeBenefitMeta(BenefitType.INSURANCE_COVER, 12000L, 0L, 500000L, "₹5L TG Plus cover + ₹1k/mo skill stipend", null, true, "PM-JAY TG Plus health cover + skilling & shelter"));
 
         return Map.copyOf(m);
     }

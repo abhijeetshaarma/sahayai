@@ -27,6 +27,8 @@ export interface SchemeItem {
   deadline: string | null;
   applyUrl: string | null;
   sourceUrl: string | null;
+  lastVerified?: string | null;
+  sourceCircular?: string | null;
   active: boolean;
   rule: Record<string, unknown> | null;
   ruleVersion: number | null;
@@ -58,6 +60,9 @@ export interface SchemeBenefitBreakdown {
   annualCashInr: number;
   oneTimeGrantInr: number;
   healthCoverInr: number;
+  estimatedInterestSavingsInr?: number;
+  maxLoanInr?: number;
+  interestSubsidyPct?: number;
   displayValue: string;
   conflictGroup: string | null;
   excludedFromStack: boolean;
@@ -82,11 +87,30 @@ export interface BenefitStackSummary {
   rawAnnualDirectCashBeforeDeductionInr: number;
   estimatedOneTimeGrantsInr: number;
   estimatedHealthCoverInr: number;
+  estimatedInterestSavingsInr?: number;
+  loanSchemesCount?: number;
   eligibleCount: number;
   quantifiedSchemesCount: number;
   conflicts: ConflictGroupWarning[];
   schemeBreakdowns: SchemeBenefitBreakdown[];
   disclaimer: string;
+}
+
+export interface NearMissInsight {
+  slug: string;
+  schemeName: string;
+  category: string;
+  field: string;
+  currentValue: string;
+  targetValue: string;
+  gapSummary: string;
+  whatIfHint: string;
+}
+
+export interface ProfileWarning {
+  code: string;
+  field: string;
+  message: string;
 }
 
 export interface EligibilityItem {
@@ -109,6 +133,11 @@ export interface EligibilityItem {
   totalConditions?: number;
   estimatedBenefitInr?: number;
   benefitDisplayValue?: string | null;
+  confidenceState?: "CONFIRMED" | "LIKELY" | "NEEDS_INFO" | "NOT_ELIGIBLE";
+  intentScore?: number;
+  rankingScore?: number;
+  lastVerified?: string | null;
+  sourceCircular?: string | null;
 }
 
 export interface ChatSource {
@@ -116,13 +145,17 @@ export interface ChatSource {
   page: number | null;
   section: string | null;
   slug: string | null;
+  scheme_name?: Record<string, string> | null;
+  verdict_status?: string | null;
+  source_url?: string | null;
+  last_verified?: string | null;
   score: number;
   snippet?: string;
 }
 
 export interface ChatResponse {
-  conversationId: string;
-  messageId: string;
+  conversationId: string | null;
+  messageId: string | null;
   lang: string;
   answer: string;
   profile: Record<string, unknown>;
@@ -131,6 +164,8 @@ export interface ChatResponse {
   benefitStack?: BenefitStackSummary | null;
   sources: ChatSource[];
   latencyMs: number;
+  profileWarnings?: ProfileWarning[];
+  nearMisses?: NearMissInsight[];
 }
 
 export interface EvaluateProfileResponse {
@@ -138,6 +173,50 @@ export interface EvaluateProfileResponse {
   results: EligibilityItem[];
   nextQuestion: { field?: string; schemesUnlocked?: number } | null;
   benefitStack: BenefitStackSummary;
+  nearMisses?: NearMissInsight[];
+  profileWarnings?: ProfileWarning[];
+}
+
+export interface TransparencyReport {
+  disclaimer: string;
+  privacyModel: string;
+  totalSchemes: number;
+  centralSchemes: number;
+  stateSpecificSchemes: number;
+  statesAndUtsCovered: number;
+  totalChunksIndexed: number;
+  categoryCounts: Record<string, number>;
+  stateCoverage: Array<{
+    state: string;
+    stateSchemes: number;
+    centralSchemes: number;
+    totalAccessible: number;
+  }>;
+  languageCapabilities: Array<{
+    code: string;
+    englishName: string;
+    nativeName: string;
+    script: string;
+    bcp47: string;
+    textSupport: string;
+    sttSupport: "supported" | "limited" | "unavailable";
+    ttsSupport: "browser_pack" | "limited" | "unavailable";
+    note: string;
+  }>;
+  latestEvaluationRuns: Array<{
+    id: string;
+    total_questions: number;
+    retrieval_top5_recall: number;
+    eligibility_accuracy: number;
+    language_detection_accuracy: number;
+    created_at: string;
+  }>;
+  recentRuleProvenance: Array<{
+    slug: string;
+    name: string;
+    lastVerified: string;
+    sourceCircular: string;
+  }>;
 }
 
 function getTokens(): { access: string | null; refresh: string | null } {
@@ -248,7 +327,7 @@ export interface ReminderItem {
   createdAt: string;
 }
 
-export function checklistPdfUrl(schemeId: string, checkedDocs?: string[]): string {
+export function checklistPdfUrl(schemeId: string, checkedDocs: string[] = []): string {
   const base = `${API_BASE}/api/export/checklist/${schemeId}`;
   if (!checkedDocs || checkedDocs.length === 0) {
     return base;
@@ -261,4 +340,8 @@ export function checklistPdfUrl(schemeId: string, checkedDocs?: string[]): strin
   }
   const qs = params.toString();
   return qs ? `${base}?${qs}` : base;
+}
+
+export function deadlineIcsUrl(schemeId: string): string {
+  return `${API_BASE}/api/export/deadline/${schemeId}.ics`;
 }

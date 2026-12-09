@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { SchemeItem, apiFetch, checklistPdfUrl } from "@/lib/api";
+import { SchemeItem, apiFetch, checklistPdfUrl, deadlineIcsUrl } from "@/lib/api";
 import {
   CHECKED_DOCS_EVENT,
   COMPARE_ADD_EVENT,
@@ -23,7 +23,7 @@ import { NearestOfficeDrawer } from "@/components/NearestOfficeDrawer";
 import { DocumentReadinessWidget } from "@/components/DocumentReadinessWidget";
 import { SchemeComparisonBarAndModal } from "@/components/SchemeComparisonModal";
 import { DeadlineStatusBadge } from "@/components/DeadlineStatusBadge";
-import { Bell, Bookmark, Columns3, ExternalLink, FileDown, MapPin } from "lucide-react";
+import { Bell, Bookmark, CalendarCheck2, CalendarPlus, Columns3, ExternalLink, FileDown, MapPin } from "lucide-react";
 
 interface PageResponse {
   content: SchemeItem[];
@@ -138,7 +138,7 @@ export default function SchemesPage() {
     setError(null);
     setNotice(null);
     if (!user) {
-      setError("Please sign in to set deadline email reminders.");
+      setError("Use 'Add .ics' directly, or sign in to schedule server email reminders.");
       return;
     }
     try {
@@ -148,17 +148,17 @@ export default function SchemesPage() {
       });
       setNotice(`Deadline reminder scheduled for "${name}" (view/cancel on Profile).`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to schedule reminder");
+      setError(err instanceof Error ? err.message : "Could not schedule reminder");
     }
   };
 
   return (
-    <div className="space-y-6 pb-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-6 pb-24">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Scheme Directory</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Scheme Catalog</h1>
           <p className="text-sm text-slate-600">
-            Browse curated Central, State & UT welfare schemes, check document readiness, and compare up to 3 schemes side-by-side.
+            Browse curated Central, State &amp; UT welfare schemes, check document readiness, and compare up to 3 schemes side-by-side.
           </p>
         </div>
 
@@ -172,13 +172,19 @@ export default function SchemesPage() {
             className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium"
           >
             <option value="">All Categories</option>
-            <option value="farmer">Farmer</option>
-            <option value="student">Student</option>
-            <option value="women">Women</option>
+            <option value="farmer">Farmer &amp; Agriculture</option>
+            <option value="student">Student &amp; Scholarships</option>
+            <option value="women">Women &amp; Child Welfare</option>
             <option value="senior_citizen">Senior Citizen</option>
-            <option value="health">Health</option>
+            <option value="health">Health &amp; Insurance</option>
             <option value="housing">Housing</option>
-            <option value="business">Small Business</option>
+            <option value="business">MSME &amp; Business Loans</option>
+            <option value="widow">Widow Pension</option>
+            <option value="disability">Persons with Disabilities</option>
+            <option value="worker">Workers &amp; Unorganized Sector</option>
+            <option value="skilling">Skilling &amp; Livelihoods</option>
+            <option value="transgender">Transgender Welfare</option>
+            <option value="ex_servicemen">Ex-Servicemen</option>
           </select>
 
           <select
@@ -202,7 +208,7 @@ export default function SchemesPage() {
             }}
             className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium"
           >
-            <option value="">All States & UTs</option>
+            <option value="">All States &amp; UTs</option>
             {INDIA_STATES_AND_UTS.map((st) => (
               <option key={st} value={st}>
                 {st}
@@ -253,6 +259,7 @@ export default function SchemesPage() {
           {schemes.map((s) => {
             const title = s.name?.[lang] || s.name?.en || s.slug;
             const isCompared = comparedSchemes.some((x) => x.schemeId === s.id);
+            const shortlisted = isSchemeShortlisted(s.id, shortlist);
             return (
               <div
                 key={s.id}
@@ -262,19 +269,25 @@ export default function SchemesPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-emerald-700">
-                        {s.category}
+                        {s.category.replaceAll("_", " ")}
                       </span>
                       <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
                         {s.level}
                         {s.state ? ` · ${s.state}` : " · All India"}
                       </span>
+                      {s.lastVerified && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-500 ring-1 ring-slate-200">
+                          <CalendarCheck2 className="h-3 w-3 text-emerald-600" />
+                          Verified {s.lastVerified}
+                        </span>
+                      )}
                     </div>
                     <DeadlineStatusBadge deadline={s.deadline} />
                   </div>
 
                   <div>
                     <h2 className="text-base font-bold text-slate-900">{title}</h2>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                       {s.benefits?.[lang] || s.benefits?.en}
                     </p>
                   </div>
@@ -289,25 +302,25 @@ export default function SchemesPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-                  <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       data-testid={`shortlist-btn-${s.slug}`}
                       onClick={() => handleToggleShortlist(s)}
-                      className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold ring-1 transition ${
-                        isSchemeShortlisted(s.id, shortlist)
+                      className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold ring-1 transition ${
+                        shortlisted
                           ? "bg-amber-100 text-amber-900 ring-amber-300"
                           : "bg-white text-slate-700 ring-slate-300 hover:bg-amber-50 hover:text-amber-900"
                       }`}
                     >
                       <Bookmark className="h-3.5 w-3.5" />
-                      {isSchemeShortlisted(s.id, shortlist) ? "Saved ✓" : "Save"}
+                      {shortlisted ? "Shortlisted ✓" : "Shortlist"}
                     </button>
                     <button
                       type="button"
                       data-testid={`compare-btn-${s.slug}`}
                       onClick={() => handleToggleCompare(s)}
-                      className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold ring-1 transition ${
+                      className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold ring-1 transition ${
                         isCompared
                           ? "bg-emerald-600 text-white ring-emerald-600"
                           : "bg-white text-slate-700 ring-slate-300 hover:bg-emerald-50 hover:text-emerald-800"
@@ -324,6 +337,14 @@ export default function SchemesPage() {
                     >
                       <FileDown className="h-3.5 w-3.5" />
                       Checklist PDF
+                    </a>
+                    <a
+                      href={deadlineIcsUrl(s.id)}
+                      download
+                      className="inline-flex items-center gap-1 text-xs font-medium text-slate-700 hover:text-emerald-700"
+                    >
+                      <CalendarPlus className="h-3.5 w-3.5 text-emerald-600" />
+                      Add .ics
                     </a>
                     <button
                       type="button"

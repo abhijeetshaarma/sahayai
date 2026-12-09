@@ -49,6 +49,14 @@ public final class AnyNode implements RuleNode {
             boolean negated,
             List<RuleCheckTrace> out
     ) {
+        if (!negated) {
+            for (RuleNode child : children) {
+                if (child.evaluate(profile).value() == TruthValue.TRUE) {
+                    child.collectTrace(profile, "ANY_SATISFIED", false, out);
+                    return;
+                }
+            }
+        }
         for (RuleNode child : children) {
             child.collectTrace(profile, "ANY", negated, out);
         }

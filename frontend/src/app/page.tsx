@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -10,22 +10,28 @@ import {
   ChatResponse,
   ChatSource,
   EligibilityItem,
+  EvaluateProfileResponse,
+  NearMissInsight,
+  ProfileWarning,
   SchemeBenefitBreakdown,
   apiFetch,
   checklistPdfUrl,
+  deadlineIcsUrl,
 } from "@/lib/api";
 import { FIELD_QUESTION_PROMPTS, QUICK_REPLY_CHIPS, getUiText } from "@/lib/i18n";
 import { getLanguageMeta } from "@/lib/languages";
 import { INDIA_STATES_AND_UTS } from "@/lib/states";
 import {
+  AlertOctagon,
+  AlertTriangle,
   ArrowUpDown,
   Bell,
   Bookmark,
   BookOpen,
-  CalendarClock,
+  CalendarCheck2,
+  CalendarPlus,
   CheckCircle2,
   ClipboardList,
-  Coins,
   Columns3,
   FileDown,
   FileSearch,
@@ -35,16 +41,22 @@ import {
   MessageSquarePlus,
   Mic,
   MicOff,
+  MoreHorizontal,
   PackageCheck,
   Printer,
-  Scale,
+  RotateCcw,
   Send,
+  Share2,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   ThumbsDown,
   ThumbsUp,
+  Trash2,
+  TrendingUp,
+  Users,
   Volume2,
+  X,
   XCircle,
 } from "lucide-react";
 import { NearestOfficeDrawer } from "@/components/NearestOfficeDrawer";
@@ -57,24 +69,31 @@ import { ActionPlanDrawer } from "@/components/ActionPlanDrawer";
 import { PrintSummaryModal } from "@/components/PrintSummaryModal";
 import { MasterDocumentKitDrawer } from "@/components/MasterDocumentKitDrawer";
 import { DeadlineStatusBadge } from "@/components/DeadlineStatusBadge";
+import { BatchedFollowupCard } from "@/components/BatchedFollowupCard";
+import { HouseholdDrawer } from "@/components/HouseholdDrawer";
+import { SharePlanModal } from "@/components/SharePlanModal";
+import { ReportIssueModal } from "@/components/ReportIssueModal";
 import {
+  AppTrackerStatus,
   CHECKED_DOCS_EVENT,
   COMPARE_ADD_EVENT,
   ComparableScheme,
   DeadlineUrgencyFilter,
-  OPEN_SHORTLIST_EVENT,
   SHORTLIST_EVENT,
   SavedShortlistItem,
   SchemeSortOrder,
   formatProfilePill,
   fromEligibilityItem,
   getMatchProgress,
+  importDigiLockerSampleDocs,
   isSchemeShortlisted,
   loadCheckedDocuments,
+  loadLocalTrackers,
   loadShortlist,
   matchesDeadlineFilter,
   pushShortlistToggleToServer,
   saveCheckedDocuments,
+  saveLocalTracker,
   sortEligibilityItems,
   toggleDocumentChecked,
   toggleShortlistScheme,
@@ -99,16 +118,19 @@ interface ChatTurn {
   id: string;
   role: "USER" | "ASSISTANT";
   content: string;
-  messageId?: string;
+  messageId?: string | null;
   sources?: ChatSource[];
   eligibility?: EligibilityItem[];
   nextQuestion?: { field: string; schemesUnlocked: number } | null;
   benefitStack?: BenefitStackSummary | null;
+  profileWarnings?: ProfileWarning[];
+  nearMisses?: NearMissInsight[];
   feedbackGiven?: boolean | null;
 }
 
 interface LifeStageCategoryChip {
   id: string;
+  categoryFilter: string;
   label: string;
   queryTemplate: (state: string) => string;
 }
@@ -116,97 +138,181 @@ interface LifeStageCategoryChip {
 const LIFE_STAGE_CHIPS: LifeStageCategoryChip[] = [
   {
     id: "student",
+    categoryFilter: "student",
     label: "Students & Scholarships",
     queryTemplate: (state) =>
       state
-        ? `I am a college student in ${state} with Rs 1.5 lakh annual family income looking for scholarships.`
-        : "I am a college student with Rs 1.5 lakh annual family income looking for scholarships.",
+        ? `I am a college student in ${state} with Rs 1.5 lakh family annual income looking for scholarships.`
+        : "I am a college student with Rs 1.5 lakh family annual income looking for scholarships.",
   },
   {
     id: "farmer",
+    categoryFilter: "farmer",
     label: "Farmers & Agriculture",
     queryTemplate: (state) =>
       state
-        ? `I am a farmer in ${state} with 2 acres of land and Rs 1.2 lakh income.`
-        : "I am a farmer with 2 acres of land and Rs 1.2 lakh annual income.",
+        ? `I am a farmer in ${state} with 2 acres of land and Rs 1.2 lakh family annual income.`
+        : "I am a farmer with 2 acres of land and Rs 1.2 lakh family annual income.",
   },
   {
     id: "women",
+    categoryFilter: "women",
     label: "Women & Child Welfare",
     queryTemplate: (state) =>
       state
-        ? `I am a woman aged 32 in ${state} with Rs 1.8 lakh annual income.`
-        : "I am a woman aged 32 in Maharashtra with Rs 1.8 lakh annual income.",
+        ? `I am a woman aged 32 in ${state} with Rs 1.8 lakh family annual income.`
+        : "I am a woman aged 32 in Maharashtra with Rs 1.8 lakh family annual income.",
   },
   {
     id: "housing",
-    label: "Housing & MSME Loans",
+    categoryFilter: "housing",
+    label: "Housing (PMAY)",
     queryTemplate: (state) =>
       state
-        ? `I live in ${state} in an urban area with Rs 3 lakh income and no pucca house.`
-        : "I live in an urban area with Rs 3 lakh annual income, no pucca house, looking for housing and business schemes.",
+        ? `I live in ${state} and need housing support with Rs 2.2 lakh family annual income.`
+        : "I need PMAY housing support with Rs 2.2 lakh family annual income.",
+  },
+  {
+    id: "msme",
+    categoryFilter: "business",
+    label: "MSME & Self-Employment Loans",
+    queryTemplate: (state) =>
+      state
+        ? `I am self-employed in ${state} looking for Mudra or Vishwakarma business loans.`
+        : "I am self-employed looking for Mudra or Vishwakarma business loans.",
+  },
+  {
+    id: "health",
+    categoryFilter: "health",
+    label: "Health & Insurance",
+    queryTemplate: (state) =>
+      state
+        ? `I live in ${state} with Rs 1.5 lakh family annual income and want health insurance like Ayushman Bharat.`
+        : "I want Ayushman Bharat health coverage for my family with Rs 1.5 lakh annual income.",
   },
   {
     id: "senior",
-    label: "Senior Citizens & Health",
+    categoryFilter: "senior_citizen",
+    label: "Senior Citizens (60+ / 70+)",
     queryTemplate: (state) =>
       state
-        ? `I am a senior citizen aged 65 in ${state} with Rs 1 lakh annual income.`
-        : "I am a senior citizen aged 65 with Rs 1 lakh annual income looking for pension and health cover.",
+        ? `I am a 68 year old senior citizen in ${state} with Rs 1.2 lakh annual family income.`
+        : "I am a 68 year old senior citizen with Rs 1.2 lakh annual family income.",
+  },
+  {
+    id: "pregnant",
+    categoryFilter: "women",
+    label: "Maternity & New Mothers",
+    queryTemplate: (state) =>
+      state
+        ? `I am an expectant mother aged 26 in ${state} with Rs 1.5 lakh family annual income.`
+        : "I am a pregnant woman aged 26 with Rs 1.5 lakh family annual income.",
+  },
+  {
+    id: "widow",
+    categoryFilter: "widow",
+    label: "Widow Support & Pension",
+    queryTemplate: (state) =>
+      state
+        ? `I am a 44 year old widow in ${state} with Rs 1 lakh annual family income.`
+        : "I am a 44 year old widow with Rs 1 lakh annual family income.",
+  },
+  {
+    id: "disability",
+    categoryFilter: "disability",
+    label: "Persons with Disabilities",
+    queryTemplate: (state) =>
+      state
+        ? `I have a disability (UDID) and live in ${state} with Rs 1.4 lakh family annual income.`
+        : "I have a disability (UDID) with Rs 1.4 lakh family annual income.",
+  },
+  {
+    id: "worker",
+    categoryFilter: "worker",
+    label: "Workers & Skilling",
+    queryTemplate: (state) =>
+      state
+        ? `I am an unorganized worker in ${state} with Rs 1.2 lakh family annual income looking for welfare & skilling.`
+        : "I am a daily-wage worker looking for pension and skilling support.",
+  },
+  {
+    id: "exservicemen",
+    categoryFilter: "ex_servicemen",
+    label: "Ex-Servicemen & Others",
+    queryTemplate: (state) =>
+      state
+        ? `I am an ex-serviceman dependent student in ${state} with Rs 3 lakh family annual income.`
+        : "I am an ex-serviceman dependent student with Rs 3 lakh family annual income.",
   },
 ];
 
-export default function ChatPage() {
-  const { user, lang, ready } = useAuth();
+const CORE_PROFILE_KEYS: Array<{ key: string; label: string }> = [
+  { key: "occupation", label: "Occupation" },
+  { key: "annual_income", label: "Family annual income" },
+  { key: "state", label: "State / UT" },
+  { key: "social_category", label: "Category (SC/ST/OBC/Gen)" },
+  { key: "age", label: "Age" },
+  { key: "gender", label: "Gender" },
+];
+
+export default function HomePage() {
+  const { user, lang } = useAuth();
   const t = getUiText(lang);
   const langMeta = getLanguageMeta(lang);
-  const inputRef = useRef<HTMLInputElement | null>(null);
 
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [turns, setTurns] = useState<ChatTurn[]>([]);
-  const [activeTabs, setActiveTabs] = useState<Record<string, EligibilityTab>>({});
   const [input, setInput] = useState("");
   const [stateScope, setStateScope] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [listening, setListening] = useState(false);
   const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
-  const [officeCategory, setOfficeCategory] = useState<{ category: string; title: string } | null>(null);
   const [reminderStatus, setReminderStatus] = useState<string | null>(null);
-  const [profileSnapshot, setProfileSnapshot] = useState<Record<string, unknown>>({});
+  const [listening, setListening] = useState(false);
+  const [activeTabs, setActiveTabs] = useState<Record<string, EligibilityTab>>({});
+  const [tabSortOrder, setTabSortOrder] = useState<SchemeSortOrder>("best_match");
+  const [tabUrgencyFilter, setTabUrgencyFilter] = useState<DeadlineUrgencyFilter>("all");
+  const [selectedIntentCategory, setSelectedIntentCategory] = useState<string>("");
+  const [openOverflowId, setOpenOverflowId] = useState<string | null>(null);
+  const [showProfileEditor, setShowProfileEditor] = useState(false);
 
-  // Coverage strip live metrics
-  const [coverage, setCoverage] = useState<{ schemesCount: number; statesCount: number; chunksCount: number }>({
-    schemesCount: 77,
+  const [officeCategory, setOfficeCategory] = useState<{ category: string; title: string } | null>(null);
+  const [profileSnapshot, setProfileSnapshot] = useState<Record<string, unknown>>({});
+  const [coverage, setCoverage] = useState<{ schemesCount: number; chunksCount: number; statesCount: number }>({
+    schemesCount: 88,
+    chunksCount: 89,
     statesCount: 36,
-    chunksCount: 78,
   });
 
-  // Rule Audit Trail drawer + What-If drawer state
+  const [checkedDocs, setCheckedDocs] = useState<string[]>([]);
+  const [comparedSchemes, setComparedSchemes] = useState<ComparableScheme[]>([]);
+  const [shortlist, setShortlist] = useState<SavedShortlistItem[]>([]);
+  const [trackers, setTrackers] = useState<Record<string, AppTrackerStatus>>({});
+
+  const [whatIfOpen, setWhatIfOpen] = useState(false);
+  const [householdOpen, setHouseholdOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [masterKitOpen, setMasterKitOpen] = useState(false);
+  const [printSummaryOpen, setPrintSummaryOpen] = useState(false);
+  const [reportTarget, setReportTarget] = useState<EligibilityItem | null>(null);
+
+  const [actionPlanState, setActionPlanState] = useState<{
+    scheme: EligibilityItem;
+    breakdown?: SchemeBenefitBreakdown | null;
+  } | null>(null);
   const [ruleProofState, setRuleProofState] = useState<{
     scheme: EligibilityItem;
     sources: ChatSource[];
-    breakdown: SchemeBenefitBreakdown | null;
+    breakdown?: SchemeBenefitBreakdown | null;
   } | null>(null);
-  const [whatIfOpen, setWhatIfOpen] = useState(false);
-  const [checkedDocs, setCheckedDocs] = useState<string[]>([]);
-  const [comparedSchemes, setComparedSchemes] = useState<ComparableScheme[]>([]);
-  const [actionPlanState, setActionPlanState] = useState<{
-    scheme: EligibilityItem;
-    breakdown: SchemeBenefitBreakdown | null;
-  } | null>(null);
-  const [printSummaryOpen, setPrintSummaryOpen] = useState(false);
-  const [masterKitOpen, setMasterKitOpen] = useState(false);
-  const [sortOrder, setSortOrder] = useState<SchemeSortOrder>("best_match");
-  const [deadlineFilter, setDeadlineFilter] = useState<DeadlineUrgencyFilter>("all");
-  const [expandedTurns, setExpandedTurns] = useState<Record<string, boolean>>({});
-  const [shortlist, setShortlist] = useState<SavedShortlistItem[]>([]);
 
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const hasConversation = turns.length > 0;
 
   useEffect(() => {
     setCheckedDocs(loadCheckedDocuments());
     setShortlist(loadShortlist());
+    setTrackers(loadLocalTrackers());
     const syncDocs = () => setCheckedDocs(loadCheckedDocuments());
     const syncShortlist = () => setShortlist(loadShortlist());
     const onAddCompare = (ev: Event) => {
@@ -227,6 +333,7 @@ export default function ChatPage() {
     window.addEventListener("storage", () => {
       syncDocs();
       syncShortlist();
+      setTrackers(loadLocalTrackers());
     });
     return () => {
       window.removeEventListener(CHECKED_DOCS_EVENT, syncDocs);
@@ -234,35 +341,6 @@ export default function ChatPage() {
       window.removeEventListener(COMPARE_ADD_EVENT, onAddCompare);
     };
   }, []);
-
-  const handleToggleDoc = (docLabel: string, currentlyChecked: boolean) => {
-    const updated = toggleDocumentChecked(docLabel, currentlyChecked, checkedDocs);
-    setCheckedDocs(updated);
-    saveCheckedDocuments(updated);
-  };
-
-  const handleToggleShortlist = (item: EligibilityItem, benefitDisplay?: string) => {
-    const { next, added } = toggleShortlistScheme(
-      fromEligibilityItem(item, benefitDisplay),
-      shortlist
-    );
-    setShortlist(next);
-    void pushShortlistToggleToServer(item.schemeId, added);
-  };
-
-  const handleToggleCompare = (item: EligibilityItem, benefitDisplay?: string) => {
-    setError(null);
-    setComparedSchemes((prev) => {
-      if (prev.some((x) => x.schemeId === item.schemeId)) {
-        return prev.filter((x) => x.schemeId !== item.schemeId);
-      }
-      if (prev.length >= 3) {
-        setError("You can compare up to 3 schemes side-by-side. Remove one from the comparison bar to add another.");
-        return prev;
-      }
-      return [...prev, fromEligibilityItem(item, benefitDisplay)];
-    });
-  };
 
   useEffect(() => {
     Promise.allSettled([
@@ -302,15 +380,115 @@ export default function ChatPage() {
       });
   }, [user]);
 
+  const handleToggleDoc = (docLabel: string, currentlyChecked: boolean) => {
+    const updated = toggleDocumentChecked(docLabel, currentlyChecked, checkedDocs);
+    setCheckedDocs(updated);
+    saveCheckedDocuments(updated);
+  };
+
+  const handleToggleShortlist = (item: EligibilityItem, benefitDisplay?: string) => {
+    const { next, added } = toggleShortlistScheme(fromEligibilityItem(item, benefitDisplay), shortlist);
+    setShortlist(next);
+    void pushShortlistToggleToServer(item.schemeId, added);
+  };
+
+  const handleToggleCompare = (item: EligibilityItem, benefitDisplay?: string) => {
+    setError(null);
+    setComparedSchemes((prev) => {
+      if (prev.some((x) => x.schemeId === item.schemeId)) {
+        return prev.filter((x) => x.schemeId !== item.schemeId);
+      }
+      if (prev.length >= 3) {
+        setError("You can compare up to 3 schemes side-by-side. Remove one from the comparison bar to add another.");
+        return prev;
+      }
+      return [...prev, fromEligibilityItem(item, benefitDisplay)];
+    });
+  };
+
+  const reevaluateWithProfile = async (nextProfile: Record<string, unknown>) => {
+    setProfileSnapshot(nextProfile);
+    if (typeof nextProfile.state === "string") {
+      setStateScope(nextProfile.state);
+    } else if (!nextProfile.state) {
+      setStateScope("");
+    }
+    try {
+      const endpoint = user ? "/api/schemes/evaluate" : "/api/schemes/evaluate-guest";
+      const evalData = await apiFetch<EvaluateProfileResponse>(endpoint, {
+        method: "POST",
+        body: JSON.stringify(nextProfile),
+      });
+      if (user) {
+        await apiFetch("/api/profile", {
+          method: "PUT",
+          body: JSON.stringify(nextProfile),
+        }).catch(() => {});
+      }
+      setTurns((prev) => {
+        const lastAssistantIdx = [...prev].reverse().findIndex((t) => t.role === "ASSISTANT");
+        if (lastAssistantIdx < 0) return prev;
+        const targetIdx = prev.length - 1 - lastAssistantIdx;
+        return prev.map((turn, idx) =>
+          idx === targetIdx
+            ? {
+                ...turn,
+                eligibility: evalData.results,
+                benefitStack: evalData.benefitStack,
+                profileWarnings: evalData.profileWarnings || [],
+                nearMisses: evalData.nearMisses || [],
+                nextQuestion:
+                  evalData.nextQuestion?.field && evalData.nextQuestion?.schemesUnlocked
+                    ? {
+                        field: evalData.nextQuestion.field,
+                        schemesUnlocked: evalData.nextQuestion.schemesUnlocked,
+                      }
+                    : null,
+              }
+            : turn
+        );
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not re-evaluate profile");
+    }
+  };
+
+  const handleBatchProfileApply = async (updates: Record<string, unknown>) => {
+    const merged = { ...profileSnapshot, ...updates };
+    if (Object.keys(updates).length > 0) {
+      await reevaluateWithProfile(merged);
+    }
+  };
+
+  const handleRemoveProfileKey = async (key: string) => {
+    const copy = { ...profileSnapshot };
+    delete copy[key];
+    await reevaluateWithProfile(copy);
+  };
+
+  const handleClearGuestData = () => {
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("sahayai_checked_docs_v1");
+      localStorage.removeItem("sahayai_digilocker_docs_v1");
+      localStorage.removeItem("sahayai_shortlist_v1");
+      localStorage.removeItem("sahayai_trackers_v1");
+      localStorage.removeItem("sahayai_guest_household_v1");
+      localStorage.removeItem("sahayai_offline_schemes");
+    }
+    setCheckedDocs([]);
+    setShortlist([]);
+    setTrackers({});
+    setTurns([]);
+    setProfileSnapshot({});
+    setConversationId(null);
+    setReminderStatus("Local session & browser storage cleared (DPDP right-to-erasure).");
+  };
+
   const sendMessage = async (textToSend?: string) => {
     const content = (textToSend ?? input).trim();
     if (!content || loading) return;
     setError(null);
-
-    if (!user) {
-      setError(t.signInPrompt);
-      return;
-    }
+    setOpenOverflowId(null);
 
     const userTurn: ChatTurn = {
       id: `u-${Date.now()}`,
@@ -322,30 +500,43 @@ export default function ChatPage() {
     setLoading(true);
 
     try {
-      const res = await apiFetch<ChatResponse>("/api/chat", {
+      const endpoint = user ? "/api/chat" : "/api/chat/guest";
+      const payload = user
+        ? {
+            conversationId,
+            message: content,
+            lang,
+            state: stateScope || undefined,
+          }
+        : {
+            message: content,
+            lang,
+            state: stateScope || undefined,
+            profile: profileSnapshot,
+          };
+
+      const res = await apiFetch<ChatResponse>(endpoint, {
         method: "POST",
-        body: JSON.stringify({
-          conversationId,
-          message: content,
-          lang,
-          state: stateScope || undefined,
-        }),
+        body: JSON.stringify(payload),
       });
-      setConversationId(res.conversationId);
+      if (res.conversationId) {
+        setConversationId(res.conversationId);
+      }
       const nextProf = res.profile || {};
       setProfileSnapshot(nextProf);
       if (typeof nextProf.state === "string" && nextProf.state) {
         setStateScope(nextProf.state);
       }
+      const turnKey = res.messageId || `a-${Date.now()}`;
       const eligibleCount = (res.eligibility || []).filter((e) => e.status === "ELIGIBLE").length;
       setActiveTabs((prev) => ({
         ...prev,
-        [res.messageId]: eligibleCount > 0 ? "ELIGIBLE" : "NEED_INFO",
+        [turnKey]: eligibleCount > 0 ? "ELIGIBLE" : "NEED_INFO",
       }));
       setTurns((prev) => [
         ...prev,
         {
-          id: res.messageId,
+          id: turnKey,
           role: "ASSISTANT",
           content: res.answer,
           messageId: res.messageId,
@@ -353,11 +544,13 @@ export default function ChatPage() {
           eligibility: res.eligibility,
           nextQuestion: res.nextQuestion,
           benefitStack: res.benefitStack ?? null,
+          profileWarnings: res.profileWarnings || [],
+          nearMisses: res.nearMisses || [],
           feedbackGiven: null,
         },
       ]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to send message");
+      setError(err instanceof Error ? err.message : "Failed to check eligibility");
     } finally {
       setLoading(false);
     }
@@ -377,25 +570,24 @@ export default function ChatPage() {
   };
 
   const handleLifeStageClick = (chip: LifeStageCategoryChip) => {
-    const query = chip.queryTemplate(stateScope);
-    if (user) {
-      void sendMessage(query);
-    } else {
-      setInput(query);
-      inputRef.current?.focus();
-    }
+    setSelectedIntentCategory(chip.categoryFilter);
+    void sendMessage(chip.queryTemplate(stateScope));
   };
 
-  const submitFeedback = async (messageId: string, helpful: boolean) => {
+  const submitFeedback = async (turnId: string, messageId: string | null | undefined, helpful: boolean) => {
+    if (!messageId) {
+      setTurns((prev) =>
+        prev.map((turn) => (turn.id === turnId ? { ...turn, feedbackGiven: helpful } : turn))
+      );
+      return;
+    }
     try {
       await apiFetch("/api/feedback", {
         method: "POST",
         body: JSON.stringify({ messageId, helpful }),
       });
       setTurns((prev) =>
-        prev.map((turn) =>
-          turn.messageId === messageId ? { ...turn, feedbackGiven: helpful } : turn
-        )
+        prev.map((turn) => (turn.id === turnId ? { ...turn, feedbackGiven: helpful } : turn))
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Feedback failed");
@@ -447,7 +639,7 @@ export default function ChatPage() {
       !voices.some((v) => v.lang.toLowerCase().startsWith(langPrefix))
     ) {
       setVoiceNotice(
-        `${langMeta.englishName} (${targetLocale}) TTS voice is not installed in this browser; playing with default fallback voice.`
+        `${langMeta.englishName} (${targetLocale}) TTS voice is not installed in this browser; playing default voice.`
       );
     }
     window.speechSynthesis.speak(utter);
@@ -455,36 +647,109 @@ export default function ChatPage() {
 
   const handleQuickRemind = async (schemeId: string, title: string) => {
     setReminderStatus(null);
+    if (!user) {
+      setReminderStatus(`Saved locally! Download ".ics" calendar invite from ${title}'s action menu or sign in for email reminders.`);
+      return;
+    }
     try {
       await apiFetch("/api/reminders", {
         method: "POST",
         body: JSON.stringify({ schemeId, remindBeforeDays: 7 }),
       });
-      setReminderStatus(`Reminder scheduled for ${title} (manage on Profile page).`);
+      setReminderStatus(`Deadline reminder scheduled for "${title}" (view/cancel on Profile).`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not create reminder");
+      setError(err instanceof Error ? err.message : "Could not schedule reminder");
     }
   };
 
-  const handleResetChat = () => {
-    setTurns([]);
-    setConversationId(null);
-    setActiveTabs({});
-    setError(null);
-    setVoiceNotice(null);
-    setReminderStatus(null);
+  const handleTrackerChange = async (schemeId: string, status: AppTrackerStatus) => {
+    const updated = saveLocalTracker(schemeId, status);
+    setTrackers(updated);
+    if (user) {
+      await apiFetch("/api/tracker", {
+        method: "PUT",
+        body: JSON.stringify({ schemeId, status }),
+      }).catch(() => {});
+    }
   };
 
-  const latestAssistantTurn = [...turns]
-    .reverse()
-    .find((turn) => turn.role === "ASSISTANT" && turn.eligibility);
-  const baselineEligibleCount = latestAssistantTurn?.eligibility
-    ? latestAssistantTurn.eligibility.filter((e) => e.status === "ELIGIBLE").length
-    : 0;
-  const baselineAnnualCashInr =
-    latestAssistantTurn?.benefitStack?.estimatedAnnualDirectCashInr || 0;
+  const latestAssistantTurn = [...turns].reverse().find((t) => t.role === "ASSISTANT") || null;
+  const baselineEligibleCount = (latestAssistantTurn?.eligibility || []).filter((e) => e.status === "ELIGIBLE").length;
+  const baselineAnnualCashInr = latestAssistantTurn?.benefitStack?.estimatedAnnualDirectCashInr || 0;
 
-  const canSend = Boolean(input.trim()) && !loading;
+  const samplePrompts = [
+    {
+      id: "sample-student",
+      label: "I am a college student with Rs 1.5 lakh family annual income looking for scholarships.",
+    },
+    { id: "sample-1", label: t.sample1 },
+    { id: "sample-2", label: t.sample2 },
+    { id: "sample-3", label: t.sample3 },
+    { id: "sample-4", label: t.sample4 },
+  ];
+
+  const understoodEntries = useMemo(
+    () =>
+      Object.entries(profileSnapshot).filter(
+        ([k, v]) =>
+          v !== null &&
+          v !== undefined &&
+          v !== "" &&
+          !k.endsWith("_operator") &&
+          !k.endsWith("_raw_max") &&
+          k !== "verified"
+      ),
+    [profileSnapshot]
+  );
+
+  const missingCoreFields = useMemo(
+    () =>
+      CORE_PROFILE_KEYS.filter(
+        ({ key }) =>
+          profileSnapshot[key] === undefined ||
+          profileSnapshot[key] === null ||
+          profileSnapshot[key] === ""
+      ),
+    [profileSnapshot]
+  );
+
+  const completenessPct = Math.round(
+    ((CORE_PROFILE_KEYS.length - missingCoreFields.length) / CORE_PROFILE_KEYS.length) * 100
+  );
+
+  const renderConfidenceBadge = (item: EligibilityItem) => {
+    const conf = item.confidenceState || (item.status === "ELIGIBLE" ? "CONFIRMED" : item.status === "NEED_INFO" ? "NEEDS_INFO" : "NOT_ELIGIBLE");
+    if (conf === "CONFIRMED") {
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-900">
+          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" />
+          Confirmed
+        </span>
+      );
+    }
+    if (conf === "LIKELY") {
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full bg-teal-100 px-2.5 py-0.5 text-[11px] font-bold text-teal-900">
+          <Sparkles className="h-3.5 w-3.5 text-teal-700" />
+          Likely (Verify 1 item)
+        </span>
+      );
+    }
+    if (conf === "NEEDS_INFO") {
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
+          <HelpCircle className="h-3.5 w-3.5 text-amber-700" />
+          Needs info
+        </span>
+      );
+    }
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-slate-200 px-2.5 py-0.5 text-[11px] font-bold text-slate-800">
+        <XCircle className="h-3.5 w-3.5 text-slate-600" />
+        Not eligible
+      </span>
+    );
+  };
 
   const renderChatInputForm = (compact: boolean) => (
     <form
@@ -492,28 +757,40 @@ export default function ChatPage() {
         e.preventDefault();
         void sendMessage();
       }}
-      className={`flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white ${
-        compact ? "p-2.5" : "p-3"
-      } shadow-sm sm:flex-row sm:items-center`}
+      className={`flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white shadow-sm sm:flex-row sm:items-center ${
+        compact ? "sticky bottom-14 md:bottom-3 z-20 p-2.5 shadow-md" : "p-3 shadow-md ring-1 ring-emerald-100"
+      }`}
     >
-      <div className="flex shrink-0 items-center">
-        <label htmlFor="state-scope-pill" className="sr-only">
-          State or Union Territory Scope
-        </label>
-        <div className="inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50/70 px-2.5 py-1.5 text-xs font-medium text-emerald-900">
-          <MapPin className="h-3.5 w-3.5 shrink-0 text-emerald-700" />
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          data-testid="voice-input-btn"
+          onClick={startVoiceInput}
+          title={listening ? t.voiceStop : `${t.voiceStart} (${langMeta.nativeName})`}
+          aria-label="Speak your situation using microphone"
+          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
+            listening
+              ? "border-rose-300 bg-rose-50 text-rose-700"
+              : "border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100"
+          }`}
+        >
+          {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+          <span>{listening ? t.voiceStop : t.voiceStart}</span>
+        </button>
+
+        <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2 py-2 text-xs">
+          <MapPin className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
           <select
-            id="state-scope-pill"
+            aria-label="Filter schemes by Indian State or Union Territory"
             data-testid="state-scope-selector"
             value={stateScope}
             onChange={(e) => handleStateScopeChange(e.target.value)}
-            className="max-w-[155px] bg-transparent text-xs font-semibold text-emerald-900 outline-none"
-            title="Scope scheme discovery by State / UT"
+            className="max-w-[140px] bg-transparent text-xs font-semibold text-slate-700 outline-none"
           >
-            <option value="">{t.allIndiaState || "All India"}</option>
-            {INDIA_STATES_AND_UTS.map((s) => (
-              <option key={s} value={s}>
-                {s}
+            <option value="">{t.allIndiaState}</option>
+            {INDIA_STATES_AND_UTS.map((st) => (
+              <option key={st} value={st}>
+                {st}
               </option>
             ))}
           </select>
@@ -526,825 +803,960 @@ export default function ChatPage() {
         value={input}
         onChange={(e) => setInput(e.target.value)}
         placeholder={t.chatPlaceholder}
-        className="flex-1 bg-transparent px-2 py-1.5 text-sm text-slate-900 outline-none placeholder:text-slate-400"
+        aria-label="Describe your situation or ask about welfare schemes"
+        className="min-h-[44px] flex-1 bg-transparent px-2.5 text-base text-slate-800 outline-none placeholder:text-sm placeholder:text-slate-400"
       />
 
-      <div className="flex items-center justify-end gap-2">
-        <button
-          type="button"
-          onClick={startVoiceInput}
-          className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition ${
-            listening
-              ? "bg-rose-100 text-rose-700"
-              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-          }`}
-        >
-          {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-          {listening ? t.voiceStop : t.voiceStart}
-        </button>
-        <button
-          type="submit"
-          data-testid="chat-send-btn"
-          disabled={!canSend}
-          className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-emerald-500/40 ${
-            canSend
-              ? "bg-[#059669] text-white shadow-sm hover:bg-[#047857]"
-              : "cursor-not-allowed bg-slate-200 text-slate-500"
-          }`}
-        >
-          <Send className="h-4 w-4" />
-          {loading ? "..." : t.send}
-        </button>
-      </div>
+      <button
+        type="submit"
+        data-testid="send-chat-btn"
+        disabled={loading || !input.trim()}
+        className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl px-5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
+          loading || !input.trim()
+            ? "cursor-not-allowed border border-slate-200 bg-slate-100 text-slate-400"
+            : "bg-[#059669] text-white shadow-xs hover:bg-[#047857]"
+        }`}
+      >
+        <Send className="h-4 w-4" />
+        {t.send}
+      </button>
     </form>
   );
 
   return (
-    <div className="space-y-4">
-      {!hasConversation ? (
+    <div className="space-y-4 pb-24">
+      {/* Compact Hero where Chat Input IS the Hero (collapsed on active chat) */}
+      {!hasConversation && (
         <section
           data-testid="hero-banner"
-          className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-amber-50 p-6 shadow-xs"
+          className="rounded-3xl border border-amber-200/80 bg-gradient-to-br from-emerald-50 via-white to-amber-50/70 p-5 shadow-xs sm:p-7"
         >
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                {t.heroTitle}
-              </h1>
-              <p className="mt-2 max-w-3xl text-sm text-slate-600">{t.heroSub}</p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100/90 px-3 py-1 text-xs font-semibold text-emerald-900">
+              <Sparkles className="h-3.5 w-3.5 text-emerald-700" />
+              {t.tagline} · Deterministic Verification
             </div>
-            <button
-              type="button"
-              onClick={() => setWhatIfOpen(true)}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-semibold text-emerald-800 shadow-2xs transition hover:bg-emerald-50"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              {t.whatIfBtn}
-            </button>
-          </div>
-
-          <div className="mt-4 flex flex-wrap gap-2">
-            {[t.sample1, t.sample2, t.sample3, t.sample4].map((sample, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => {
-                  if (user) {
-                    void sendMessage(sample);
-                  } else {
-                    setInput(sample);
-                    inputRef.current?.focus();
-                  }
-                }}
-                className="rounded-full border border-emerald-200 bg-white px-3 py-1 text-xs font-medium text-emerald-800 transition hover:bg-emerald-50"
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span
+                data-testid="dpdp-guest-badge"
+                className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 font-medium text-slate-700 ring-1 ring-slate-200"
               >
-                {sample}
-              </button>
-            ))}
-          </div>
-        </section>
-      ) : (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200/70 bg-emerald-50/70 px-4 py-2 text-xs">
-          <span className="font-semibold text-emerald-900">{t.activeConsultation}</span>
-          <div className="flex flex-wrap items-center gap-2">
-            {latestAssistantTurn && (
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                Privacy-First Guest Mode (No login needed)
+              </span>
               <button
                 type="button"
-                data-testid="print-summary-top-btn"
-                onClick={() => setPrintSummaryOpen(true)}
-                className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 font-semibold text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50"
+                data-testid="clear-local-data-btn"
+                onClick={handleClearGuestData}
+                className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 font-medium text-slate-600 ring-1 ring-slate-200 hover:bg-rose-50 hover:text-rose-700"
               >
-                <Printer className="h-3.5 w-3.5 text-emerald-600" />
-                Print / Save Summary
+                <Trash2 className="h-3 w-3" />
+                Clear Local Data
               </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setWhatIfOpen(true)}
-              className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 font-semibold text-emerald-800 ring-1 ring-emerald-300 hover:bg-emerald-50"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              {t.whatIfBtn}
-            </button>
-            <button
-              type="button"
-              onClick={handleResetChat}
-              className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
-            >
-              <MessageSquarePlus className="h-3.5 w-3.5" />
-              {t.newChat}
-            </button>
+            </div>
           </div>
-        </div>
-      )}
 
-      {ready && !user && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          <span>{t.signInPrompt}</span>
-          <div className="flex gap-2">
-            <Link
-              href="/login"
-              className="rounded-lg bg-[#059669] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#047857]"
-            >
-              {t.navLogin}
-            </Link>
-            <Link
-              href="/register"
-              className="rounded-lg border border-emerald-600 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
-            >
-              Register
-            </Link>
-          </div>
-        </div>
-      )}
+          <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            {t.heroTitle}
+          </h1>
+          <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-base">
+            {t.heroSub}
+          </p>
 
-      {!hasConversation && (
-        <>
-          {renderChatInputForm(false)}
+          <div className="mt-4">{renderChatInputForm(false)}</div>
 
           {error && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700">
+            <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm text-rose-700">
               {error}
             </div>
           )}
 
-          {/* 3-Column Quick Explore & Live Coverage Strip (pre-chat only) */}
-          <section
+          {/* Sample prompts */}
+          <div className="mt-3 flex flex-wrap gap-2">
+            {samplePrompts.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => void sendMessage(s.label)}
+                className="rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-left text-xs font-medium text-emerald-900 transition hover:bg-emerald-50"
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+
+          {/* 3-Column Trust, Life-Stage Intent Chips (12+ split categories) & 3-Step Flow */}
+          <div
             data-testid="quick-explore-grid"
-            className="grid gap-3 md:grid-cols-3"
+            className="mt-5 grid gap-4 md:grid-cols-3"
           >
-            {/* Column 1: Coverage & Trust Metrics */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-emerald-800">
-                <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                Coverage & Trust Metrics
-              </div>
-              <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-                <div className="rounded-xl bg-emerald-50/70 p-2.5">
-                  <div className="text-lg font-extrabold text-slate-900">
-                    {coverage.statesCount}
-                  </div>
-                  <div className="text-[11px] font-medium text-slate-600">
-                    States & UTs Covered
-                  </div>
+            <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-2xs">
+              <div>
+                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-emerald-700">
+                  <ShieldCheck className="h-4 w-4" />
+                  Coverage &amp; Verification
                 </div>
-                <div className="rounded-xl bg-amber-50/70 p-2.5">
-                  <div className="text-lg font-extrabold text-slate-900">
-                    {coverage.schemesCount}
+                <div className="mt-2.5 grid grid-cols-3 gap-2 text-center">
+                  <div className="rounded-xl bg-emerald-50/80 p-2">
+                    <div className="text-base font-extrabold text-emerald-800">{coverage.statesCount}</div>
+                    <div className="text-[10px] font-medium text-slate-600">States &amp; UTs</div>
                   </div>
-                  <div className="text-[11px] font-medium text-slate-600">
-                    Central + State Schemes
+                  <div className="rounded-xl bg-amber-50/90 p-2">
+                    <div className="text-base font-extrabold text-amber-800">{coverage.schemesCount}+</div>
+                    <div className="text-[10px] font-medium text-slate-600">Schemes</div>
+                  </div>
+                  <div className="rounded-xl bg-slate-100 p-2">
+                    <div className="text-base font-extrabold text-slate-800">22+1</div>
+                    <div className="text-[10px] font-medium text-slate-600">Languages</div>
                   </div>
                 </div>
               </div>
-              <p className="mt-2.5 flex items-center gap-1.5 text-[11px] font-medium text-slate-600">
-                <Scale className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-                100% Deterministic Rule Engine · {coverage.chunksCount} Official PDF Citations
+              <p className="mt-2.5 text-[11px] leading-relaxed text-slate-600">
+                Rule decisions come solely from our audited rule tree + official PDF chunks ({coverage.chunksCount} indexed).{" "}
+                <Link href="/how-we-decided" className="font-semibold text-emerald-700 underline">
+                  Inspect Rule Ledger
+                </Link>
               </p>
             </div>
 
-            {/* Column 2: Browse by Life Stage / Category Chips */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-emerald-800">
-                <Sparkles className="h-4 w-4 text-emerald-600" />
-                Browse by Life Stage
+            <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-2xs md:col-span-2">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-amber-700">
+                  <Sparkles className="h-4 w-4" />
+                  Browse by Life Stage &amp; Intent (12 Categories)
+                </div>
+                <Link
+                  href="/intermediary"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:underline"
+                >
+                  <Users className="h-3.5 w-3.5" />
+                  CSC / Helper Mode →
+                </Link>
               </div>
-              <p className="mt-1 text-[11px] text-slate-500">
-                {stateScope
-                  ? `Scoped to ${stateScope} + Central schemes:`
-                  : "Pick a category to pre-fill or run a check:"}
-              </p>
               <div className="mt-2.5 flex flex-wrap gap-1.5">
                 {LIFE_STAGE_CHIPS.map((chip) => (
                   <button
                     key={chip.id}
                     type="button"
+                    data-testid={`life-stage-${chip.id}`}
                     onClick={() => handleLifeStageClick(chip)}
-                    className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-800 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900"
+                    className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900"
                   >
                     {chip.label}
                   </button>
                 ))}
               </div>
-            </div>
-
-            {/* Column 3: Quick Capability & State Scope Info */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-emerald-800">
-                <Globe className="h-4 w-4 text-emerald-600" />
-                Platform Capabilities
-              </div>
-              <ul className="mt-2.5 space-y-1.5 text-[11px] text-slate-600">
-                <li className="flex items-center gap-1.5">
-                  <BookOpen className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-                  <span>
-                    <strong className="text-slate-800">22 Scheduled Languages + English</strong> voice & script support
-                  </span>
-                </li>
-                <li className="flex items-center gap-1.5">
-                  <Scale className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-                  <span>
-                    <strong className="text-slate-800">Glass-Box Rule Proof</strong> & What-If income simulator
-                  </span>
-                </li>
-                <li className="flex items-center gap-1.5">
-                  <Coins className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-                  <span>
-                    <strong className="text-slate-800">Benefit Stacker</strong> + 1-click Checklist PDF export
-                  </span>
-                </li>
-              </ul>
-              <div className="mt-2.5 flex gap-2 text-[11px] font-semibold">
-                <Link href="/schemes" className="text-emerald-700 hover:underline">
-                  Explore All Schemes →
-                </Link>
-                <Link href="/offices" className="text-slate-600 hover:underline">
-                  Find CSC Offices →
-                </Link>
+              <div className="mt-3 flex flex-wrap items-center gap-4 border-t border-slate-100 pt-2.5 text-[11px] text-slate-600">
+                <span><strong>1.</strong> Describe or speak situation</span>
+                <span><strong>2.</strong> Deterministic rule audit + missing facts</span>
+                <span><strong>3.</strong> Document kit, PDF checklist &amp; official apply link</span>
+                <span className="inline-flex items-center gap-1 text-emerald-700">
+                  <Globe className="h-3 w-3" /> {langMeta.nativeName}
+                </span>
               </div>
             </div>
-          </section>
-        </>
+          </div>
+        </section>
       )}
 
-      {Object.keys(profileSnapshot).length > 0 && hasConversation && (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-700 shadow-2xs">
-          <span className="font-semibold text-slate-900">{t.citizenProfile}</span>
-          {Object.entries(profileSnapshot).map(([k, v]) => {
-            const pill = formatProfilePill(k, v);
-            return (
-              <span
-                key={k}
-                className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-900 ring-1 ring-emerald-200/70"
-              >
-                <span className="text-emerald-700">{pill.label}:</span>
-                <span className="font-semibold">{pill.value}</span>
+      {/* Active consultation header bar */}
+      {hasConversation && (
+        <section className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200/80 bg-emerald-50/70 px-4 py-2.5">
+          <div className="flex items-center gap-2 text-xs font-semibold text-emerald-900">
+            <Sparkles className="h-4 w-4 text-emerald-700" />
+            <span>{t.activeConsultation}</span>
+            {stateScope && (
+              <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] text-emerald-800 ring-1 ring-emerald-200">
+                Scope: {stateScope}
               </span>
-            );
-          })}
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-testid="open-household-btn"
+              onClick={() => setHouseholdOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              <Users className="h-3.5 w-3.5 text-emerald-600" />
+              Family Members
+            </button>
+            <button
+              type="button"
+              data-testid="open-what-if-btn"
+              onClick={() => setWhatIfOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-800 shadow-2xs hover:bg-emerald-50"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              {t.whatIfBtn}
+            </button>
+            <button
+              type="button"
+              data-testid="open-master-doc-kit-btn"
+              onClick={() => setMasterKitOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+            >
+              <PackageCheck className="h-3.5 w-3.5" />
+              Master Doc Kit
+            </button>
+            <button
+              type="button"
+              data-testid="open-print-summary-btn"
+              onClick={() => setPrintSummaryOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              <Printer className="h-3.5 w-3.5 text-emerald-600" />
+              Print Summary
+            </button>
+            <button
+              type="button"
+              data-testid="open-share-plan-btn"
+              onClick={() => setShareOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              <Share2 className="h-3.5 w-3.5 text-emerald-600" />
+              Share Plan
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTurns([]);
+                setConversationId(null);
+                setError(null);
+              }}
+              className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-xs font-medium text-emerald-800 hover:bg-emerald-100"
+            >
+              <MessageSquarePlus className="h-3.5 w-3.5" />
+              {t.newChat}
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* Interactive Extracted Profile Bar (editable pills, completeness meter, contradictions, DigiLocker docs) */}
+      {hasConversation && (
+        <section
+          aria-live="polite"
+          className="space-y-2.5 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs shadow-2xs"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-bold text-slate-800">{t.citizenProfile}</span>
+              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 ring-1 ring-emerald-200">
+                Profile {completenessPct}% complete
+              </span>
+              {missingCoreFields.length > 0 && (
+                <span className="text-[11px] text-amber-800">
+                  Missing:{" "}
+                  {missingCoreFields.slice(0, 3).map((m, i) => (
+                    <button
+                      key={m.key}
+                      type="button"
+                      onClick={() => {
+                        setInput(`My ${m.label.toLowerCase()} is `);
+                        inputRef.current?.focus();
+                      }}
+                      className="mx-0.5 rounded bg-amber-50 px-1.5 py-0.5 font-medium text-amber-900 underline decoration-amber-400 hover:bg-amber-100"
+                    >
+                      ? {m.label}
+                      {i < Math.min(2, missingCoreFields.length - 1) ? "" : ""}
+                    </button>
+                  ))}
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const updated = importDigiLockerSampleDocs(checkedDocs);
+                  setCheckedDocs(updated);
+                  setReminderStatus("Imported verified Aadhaar, Income, Caste & Marksheets from DigiLocker checklist.");
+                }}
+                className="inline-flex items-center gap-1 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1 text-[11px] font-semibold text-sky-900 hover:bg-sky-100"
+              >
+                <CheckCircle2 className="h-3 w-3" />
+                Connect DigiLocker Docs
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowProfileEditor((v) => !v)}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                <RotateCcw className="h-3 w-3" />
+                {showProfileEditor ? "Hide Editor" : "Edit & Confirm"}
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {understoodEntries.map(([k, v]) => {
+              const pill = formatProfilePill(k, v);
+              return (
+                <span
+                  key={k}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/70 px-2.5 py-0.5 text-[11px] font-medium text-emerald-950"
+                >
+                  <span>
+                    {pill.label}: <strong>{pill.value}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={`Remove ${k} from profile`}
+                    onClick={() => void handleRemoveProfileKey(k)}
+                    className="rounded-full p-0.5 text-emerald-700 hover:bg-emerald-200/70"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </span>
+              );
+            })}
+          </div>
+
+          {showProfileEditor && (
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+              <span className="text-[11px] font-semibold text-slate-600">Quick Correct:</span>
+              <button
+                type="button"
+                onClick={() => void reevaluateWithProfile({ ...profileSnapshot, verified: true })}
+                className="rounded-lg bg-[#059669] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#047857]"
+              >
+                Confirm Understood Facts &amp; Refresh
+              </button>
+              <button
+                type="button"
+                onClick={() => setWhatIfOpen(true)}
+                className="rounded-lg border border-slate-300 bg-white px-3 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                Adjust Income / Category / Age Sliders
+              </button>
+            </div>
+          )}
+
+          {latestAssistantTurn?.profileWarnings && latestAssistantTurn.profileWarnings.length > 0 && (
+            <div
+              data-testid="profile-contradiction-warnings"
+              className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950"
+            >
+              <div className="flex items-center gap-1.5 font-bold">
+                <AlertTriangle className="h-4 w-4 text-amber-700" />
+                Please Clarify Profile Consistency:
+              </div>
+              <ul className="mt-1 space-y-0.5 text-[11px]">
+                {latestAssistantTurn.profileWarnings.map((w) => (
+                  <li key={`${w.code}-${w.field}`}>• {w.message}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Loading Skeleton */}
+      {loading && (
+        <div className="animate-pulse space-y-3 rounded-2xl border border-emerald-200 bg-white p-5">
+          <div className="h-4 w-2/3 rounded bg-emerald-100" />
+          <div className="h-3 w-full rounded bg-slate-100" />
+          <div className="grid gap-3 pt-2 md:grid-cols-2">
+            <div className="h-28 rounded-xl bg-slate-100" />
+            <div className="h-28 rounded-xl bg-slate-100" />
+          </div>
         </div>
       )}
 
+      {/* Chat Conversation & Results Workspace */}
       {hasConversation && (
         <div className="space-y-4">
           {turns.map((turn) => {
-            const allEligibility = turn.eligibility || [];
-            const eligibleList = allEligibility.filter((e) => e.status === "ELIGIBLE");
-            const needInfoList = allEligibility.filter((e) => e.status === "NEED_INFO");
-            const notEligibleList = allEligibility.filter((e) => e.status === "NOT_ELIGIBLE");
-            const currentTab: EligibilityTab = activeTabs[turn.id] || "ELIGIBLE";
-
-            const breakdownBySlug: Record<string, SchemeBenefitBreakdown> = {};
-            const benefitValueBySlug: Record<string, number> = {};
-            for (const b of turn.benefitStack?.schemeBreakdowns || []) {
-              breakdownBySlug[b.slug] = b;
-              benefitValueBySlug[b.slug] =
-                b.annualCashInr > 0 ? b.annualCashInr : b.oneTimeGrantInr > 0 ? b.oneTimeGrantInr : b.healthCoverInr;
+            if (turn.role === "USER") {
+              return (
+                <div key={turn.id} className="flex justify-end">
+                  <div className="max-w-2xl rounded-2xl rounded-br-sm bg-emerald-700 px-4 py-2.5 text-sm font-medium text-white shadow-xs">
+                    {turn.content}
+                  </div>
+                </div>
+              );
             }
 
-            const rawVisibleList =
-              currentTab === "ELIGIBLE"
-                ? eligibleList
-                : currentTab === "NEED_INFO"
-                ? needInfoList
-                : notEligibleList;
-            const filteredByDeadline = rawVisibleList.filter((e) =>
-              matchesDeadlineFilter(e.deadline, deadlineFilter)
+            const allEligibility = turn.eligibility || [];
+            const availableCategories = Array.from(new Set(allEligibility.map((e) => e.category)));
+            const categoryScoped = selectedIntentCategory
+              ? allEligibility.filter((e) => e.category === selectedIntentCategory)
+              : allEligibility;
+
+            const eligibleSchemesRaw = categoryScoped.filter((e) => e.status === "ELIGIBLE");
+            const needInfoSchemesRaw = categoryScoped.filter((e) => e.status === "NEED_INFO");
+            const notEligibleSchemesRaw = categoryScoped.filter((e) => e.status === "NOT_ELIGIBLE");
+
+            const breakdownMap: Record<string, SchemeBenefitBreakdown> = {};
+            const breakdownValueMap: Record<string, number> = {};
+            for (const b of turn.benefitStack?.schemeBreakdowns || []) {
+              breakdownMap[b.slug] = b;
+              breakdownValueMap[b.slug] =
+                (b.annualCashInr || 0) +
+                (b.oneTimeGrantInr || 0) +
+                (b.estimatedInterestSavingsInr || 0) +
+                (b.healthCoverInr || 0);
+            }
+
+            const activeTab: EligibilityTab =
+              activeTabs[turn.id] || (eligibleSchemesRaw.length > 0 ? "ELIGIBLE" : "NEED_INFO");
+
+            const rawTabSchemes =
+              activeTab === "ELIGIBLE"
+                ? eligibleSchemesRaw
+                : activeTab === "NEED_INFO"
+                ? needInfoSchemesRaw
+                : notEligibleSchemesRaw;
+
+            const visibleSchemes = sortEligibilityItems(
+              rawTabSchemes.filter((item) => matchesDeadlineFilter(item.deadline, tabUrgencyFilter)),
+              tabSortOrder,
+              breakdownValueMap
             );
-            const visibleList = sortEligibilityItems(filteredByDeadline, sortOrder, benefitValueBySlug);
-            const isTurnExpanded = Boolean(expandedTurns[turn.id]);
-            const displayedList = isTurnExpanded ? visibleList : visibleList.slice(0, 8);
 
             return (
               <div
                 key={turn.id}
-                className={`rounded-2xl p-4 shadow-2xs ${
-                  turn.role === "USER"
-                    ? "ml-auto max-w-2xl bg-emerald-700 text-white"
-                    : "border border-slate-200 bg-white text-slate-800"
-                }`}
+                className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-6"
               >
-                {turn.role === "USER" ? (
-                  <div className="whitespace-pre-wrap text-sm leading-relaxed">{turn.content}</div>
-                ) : (
-                  <div className="prose prose-sm max-w-none text-sm leading-relaxed text-slate-800">
-                    <ReactMarkdown
-                      remarkPlugins={[remarkGfm]}
-                      components={{
-                        p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
-                        strong: ({ children }) => (
-                          <strong className="font-semibold text-slate-950">{children}</strong>
-                        ),
-                        ul: ({ children }) => (
-                          <ul className="my-2 list-disc space-y-1.5 pl-5">{children}</ul>
-                        ),
-                        ol: ({ children }) => (
-                          <ol className="my-2 list-decimal space-y-1.5 pl-5">{children}</ol>
-                        ),
-                        li: ({ children }) => <li className="leading-relaxed">{children}</li>,
-                        h1: ({ children }) => <h3 className="mb-1 text-base font-bold">{children}</h3>,
-                        h2: ({ children }) => <h4 className="mb-1 text-sm font-bold">{children}</h4>,
-                        h3: ({ children }) => <h4 className="mb-1 text-sm font-semibold">{children}</h4>,
-                        a: ({ href, children }) => (
-                          <a
-                            href={href}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="font-medium text-emerald-700 underline"
-                          >
-                            {children}
-                          </a>
-                        ),
-                      }}
+                {/* Concise Summary First + Top Listen Button + Feedback */}
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="prose prose-slate max-w-none flex-1 text-base leading-relaxed prose-p:my-1.5 prose-ul:my-1.5 prose-li:my-0.5 prose-strong:text-slate-900">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{turn.content}</ReactMarkdown>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      data-testid="top-listen-btn"
+                      onClick={() => speakText(turn.content)}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
                     >
-                      {turn.content}
-                    </ReactMarkdown>
+                      <Volume2 className="h-4 w-4 text-emerald-700" />
+                      {t.listenBtn}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void submitFeedback(turn.id, turn.messageId, true)}
+                      aria-label={t.helpfulYes}
+                      className={`rounded-lg p-2 ${
+                        turn.feedbackGiven === true
+                          ? "bg-emerald-100 text-emerald-700"
+                          : "bg-slate-100 text-slate-600 hover:bg-emerald-50"
+                      }`}
+                    >
+                      <ThumbsUp className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void submitFeedback(turn.id, turn.messageId, false)}
+                      aria-label={t.helpfulNo}
+                      className={`rounded-lg p-2 ${
+                        turn.feedbackGiven === false
+                          ? "bg-rose-100 text-rose-700"
+                          : "bg-slate-100 text-slate-600 hover:bg-rose-50"
+                      }`}
+                    >
+                      <ThumbsDown className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Separated Benefit Stacker Banner (Cash / Grants / Loans+Slider / Health Limit) */}
+                {turn.benefitStack && turn.benefitStack.eligibleCount > 0 && (
+                  <BenefitStackerBanner stack={turn.benefitStack} />
+                )}
+
+                {/* Counterfactual Near-Miss Insights */}
+                {turn.nearMisses && turn.nearMisses.length > 0 && (
+                  <div
+                    data-testid="near-miss-insights"
+                    className="rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-950"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-bold">
+                        <TrendingUp className="h-4 w-4 text-amber-700" />
+                        Almost Eligible (&ldquo;Near-Miss&rdquo; Threshold Insights)
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setWhatIfOpen(true)}
+                        className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-900 ring-1 ring-amber-300 hover:bg-amber-100"
+                      >
+                        Test in What-If Simulator →
+                      </button>
+                    </div>
+                    <ul className="mt-1.5 space-y-1 text-xs text-amber-900">
+                      {turn.nearMisses.slice(0, 3).map((nm) => (
+                        <li key={`${nm.slug}-${nm.field}`}>
+                          • <strong>{nm.schemeName}:</strong> {nm.gapSummary} —{" "}
+                          <span className="italic">{nm.whatIfHint}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 )}
 
-                {turn.role === "ASSISTANT" && (
-                  <div className="mt-4 space-y-3 border-t border-slate-100 pt-3">
-                    {allEligibility.length > 0 && (
-                      <div className="space-y-3">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex flex-wrap gap-2 text-xs font-semibold">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setActiveTabs((prev) => ({ ...prev, [turn.id]: "ELIGIBLE" }))
-                              }
-                              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition ${
-                                currentTab === "ELIGIBLE"
-                                  ? "bg-emerald-600 text-white shadow-2xs"
-                                  : "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
-                              }`}
-                            >
-                              <CheckCircle2 className="h-3.5 w-3.5" />
-                              {t.eligible}: {eligibleList.length}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setActiveTabs((prev) => ({ ...prev, [turn.id]: "NEED_INFO" }))
-                              }
-                              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition ${
-                                currentTab === "NEED_INFO"
-                                  ? "bg-amber-600 text-white shadow-2xs"
-                                  : "bg-amber-100 text-amber-800 hover:bg-amber-200"
-                              }`}
-                            >
-                              <HelpCircle className="h-3.5 w-3.5" />
-                              {t.needInfo}: {needInfoList.length}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setActiveTabs((prev) => ({ ...prev, [turn.id]: "NOT_ELIGIBLE" }))
-                              }
-                              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition ${
-                                currentTab === "NOT_ELIGIBLE"
-                                  ? "bg-slate-700 text-white shadow-2xs"
-                                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                              }`}
-                            >
-                              <XCircle className="h-3.5 w-3.5" />
-                              {t.notEligible}: {notEligibleList.length}
-                            </button>
-                          </div>
+                {/* Batched Missing-Fields Collector + Quick Follow-Up */}
+                {needInfoSchemesRaw.length > 0 && (
+                  <BatchedFollowupCard
+                    profile={profileSnapshot}
+                    needInfoSchemes={needInfoSchemesRaw}
+                    stateScope={stateScope}
+                    onApplyBatch={handleBatchProfileApply}
+                  />
+                )}
 
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <button
-                              type="button"
-                              data-testid="chat-shortlist-btn"
-                              onClick={() => window.dispatchEvent(new Event(OPEN_SHORTLIST_EVENT))}
-                              className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
-                            >
-                              <Bookmark className="h-3.5 w-3.5 text-emerald-700" />
-                              Shortlist ({shortlist.length})
-                            </button>
-                            {(eligibleList.length > 0 || needInfoList.length > 0) && (
-                              <button
-                                type="button"
-                                data-testid="master-doc-kit-btn"
-                                onClick={() => setMasterKitOpen(true)}
-                                className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-100"
-                              >
-                                <PackageCheck className="h-3.5 w-3.5 text-amber-700" />
-                                Master Document Kit
-                              </button>
-                            )}
-                            {rawVisibleList.length > 0 && (
-                              <label className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700">
-                                <CalendarClock className="h-3 w-3 text-emerald-600" />
-                                <select
-                                  aria-label="Filter by deadline urgency"
-                                  data-testid="deadline-urgency-select"
-                                  value={deadlineFilter}
-                                  onChange={(e) =>
-                                    setDeadlineFilter(e.target.value as DeadlineUrgencyFilter)
-                                  }
-                                  className="bg-transparent text-xs font-semibold text-slate-800 outline-none"
-                                >
-                                  <option value="all">Deadlines: All</option>
-                                  <option value="approaching">Approaching (≤ 30d)</option>
-                                  <option value="urgent_and_upcoming">Active Dated</option>
-                                  <option value="rolling">Rolling / Open</option>
-                                  <option value="past">Past / Renewal</option>
-                                </select>
-                              </label>
-                            )}
-                            {visibleList.length > 1 && (
-                              <label className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700">
-                                <ArrowUpDown className="h-3 w-3 text-emerald-600" />
-                                <select
-                                  aria-label="Sort matched schemes"
-                                  data-testid="scheme-sort-select"
-                                  value={sortOrder}
-                                  onChange={(e) => setSortOrder(e.target.value as SchemeSortOrder)}
-                                  className="bg-transparent text-xs font-semibold text-slate-800 outline-none"
-                                >
-                                  <option value="best_match">
-                                    {currentTab === "NEED_INFO"
-                                      ? "Sort: Closest to Eligible"
-                                      : "Sort: Best Match"}
-                                  </option>
-                                  <option value="highest_benefit">Sort: Highest Benefit</option>
-                                  <option value="soonest_deadline">Sort: Soonest Deadline</option>
-                                </select>
-                              </label>
-                            )}
-                            <button
-                              type="button"
-                              data-testid="print-summary-toolbar-btn"
-                              onClick={() => setPrintSummaryOpen(true)}
-                              className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-50"
-                            >
-                              <Printer className="h-3.5 w-3.5 text-emerald-600" />
-                              Print / Save Summary
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setWhatIfOpen(true)}
-                              className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-white px-3 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-50"
-                            >
-                              <SlidersHorizontal className="h-3.5 w-3.5" />
-                              {t.whatIfBtn}
-                            </button>
-                          </div>
-                        </div>
+                {turn.nextQuestion && (
+                  <div className="rounded-xl border border-amber-200 bg-amber-50/90 p-3 text-xs text-amber-950">
+                    <div className="font-semibold">
+                      {(FIELD_QUESTION_PROMPTS[lang]?.[turn.nextQuestion.field] ||
+                        FIELD_QUESTION_PROMPTS.en?.[turn.nextQuestion.field] ||
+                        `Confirm ${turn.nextQuestion.field.replaceAll("_", " ")}`)}{" "}
+                      <span className="font-normal text-amber-800">
+                        (unlocks {turn.nextQuestion.schemesUnlocked} {t.unlocksSchemes})
+                      </span>
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {(
+                        QUICK_REPLY_CHIPS[lang]?.[turn.nextQuestion.field] ||
+                        QUICK_REPLY_CHIPS.en?.[turn.nextQuestion.field] || [
+                          {
+                            label: "Answer now",
+                            reply: `My ${turn.nextQuestion.field.replaceAll("_", " ")} is `,
+                          },
+                        ]
+                      ).map((opt) => (
+                        <button
+                          key={opt.label}
+                          type="button"
+                          onClick={() => {
+                            if (opt.reply.endsWith(" ")) {
+                              setInput(opt.reply);
+                              inputRef.current?.focus();
+                            } else {
+                              void sendMessage(opt.reply);
+                            }
+                          }}
+                          className="rounded-full border border-amber-300 bg-white px-3 py-1 text-xs font-medium text-amber-900 hover:bg-amber-100"
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
-                        {currentTab === "ELIGIBLE" && (
-                          <BenefitStackerBanner stack={turn.benefitStack} />
-                        )}
+                {/* Intent-Aware Category Filter + Status Tabs */}
+                {allEligibility.length > 0 && (
+                  <div className="space-y-3 border-t border-slate-100 pt-3">
+                    {availableCategories.length > 1 && (
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                        <span className="font-semibold text-slate-600">Intent Filter:</span>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedIntentCategory("")}
+                          className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                            selectedIntentCategory === ""
+                              ? "bg-slate-800 text-white"
+                              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                          }`}
+                        >
+                          All Matched ({allEligibility.length})
+                        </button>
+                        {availableCategories.slice(0, 8).map((cat) => (
+                          <button
+                            key={cat}
+                            type="button"
+                            onClick={() => setSelectedIntentCategory(cat)}
+                            className={`rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize ${
+                              selectedIntentCategory === cat
+                                ? "bg-emerald-700 text-white"
+                                : "bg-slate-100 text-slate-700 hover:bg-emerald-50"
+                            }`}
+                          >
+                            {cat.replaceAll("_", " ")}
+                          </button>
+                        ))}
+                      </div>
+                    )}
 
-                        {rawVisibleList.length > 0 && visibleList.length === 0 && (
-                          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
-                            <span>No schemes in this tab match the selected deadline filter.</span>
-                            <button
-                              type="button"
-                              onClick={() => setDeadlineFilter("all")}
-                              className="font-semibold text-emerald-700 hover:underline"
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap gap-2 text-xs font-semibold">
+                        <button
+                          type="button"
+                          data-testid={`tab-eligible-${turn.id}`}
+                          onClick={() => setActiveTabs((p) => ({ ...p, [turn.id]: "ELIGIBLE" }))}
+                          className={`inline-flex min-h-[36px] items-center gap-1 rounded-full px-3.5 py-1 transition ${
+                            activeTab === "ELIGIBLE"
+                              ? "bg-emerald-600 text-white shadow-xs"
+                              : "bg-emerald-100 text-emerald-900 hover:bg-emerald-200"
+                          }`}
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          {t.eligible}: {eligibleSchemesRaw.length}
+                        </button>
+                        <button
+                          type="button"
+                          data-testid={`tab-need-info-${turn.id}`}
+                          onClick={() => setActiveTabs((p) => ({ ...p, [turn.id]: "NEED_INFO" }))}
+                          className={`inline-flex min-h-[36px] items-center gap-1 rounded-full px-3.5 py-1 transition ${
+                            activeTab === "NEED_INFO"
+                              ? "bg-amber-600 text-white shadow-xs"
+                              : "bg-amber-100 text-amber-900 hover:bg-amber-200"
+                          }`}
+                        >
+                          <HelpCircle className="h-3.5 w-3.5" />
+                          {t.needInfo}: {needInfoSchemesRaw.length}
+                        </button>
+                        <button
+                          type="button"
+                          data-testid={`tab-not-eligible-${turn.id}`}
+                          onClick={() => setActiveTabs((p) => ({ ...p, [turn.id]: "NOT_ELIGIBLE" }))}
+                          className={`inline-flex min-h-[36px] items-center gap-1 rounded-full px-3.5 py-1 transition ${
+                            activeTab === "NOT_ELIGIBLE"
+                              ? "bg-slate-700 text-white shadow-xs"
+                              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                          }`}
+                        >
+                          <XCircle className="h-3.5 w-3.5" />
+                          {t.notEligible}: {notEligibleSchemesRaw.length}
+                        </button>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <label className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700">
+                          <ArrowUpDown className="h-3 w-3 text-emerald-600" />
+                          <select
+                            aria-label="Sort matched schemes"
+                            value={tabSortOrder}
+                            onChange={(e) => setTabSortOrder(e.target.value as SchemeSortOrder)}
+                            className="bg-transparent outline-none"
+                          >
+                            <option value="best_match">Unified Match Rank</option>
+                            <option value="highest_benefit">Highest Benefit</option>
+                            <option value="soonest_deadline">Soonest Deadline</option>
+                          </select>
+                        </label>
+                        <select
+                          aria-label="Filter by deadline urgency"
+                          value={tabUrgencyFilter}
+                          onChange={(e) => setTabUrgencyFilter(e.target.value as DeadlineUrgencyFilter)}
+                          className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700 outline-none"
+                        >
+                          <option value="all">All Deadlines</option>
+                          <option value="approaching">Approaching (≤ 30d)</option>
+                          <option value="urgent_and_upcoming">Open / Upcoming</option>
+                          <option value="rolling">Rolling / Open</option>
+                          <option value="past">Past Deadline</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Scheme Cards */}
+                    {visibleSchemes.length === 0 ? (
+                      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+                        No schemes in this tab match the active filter. Try another tab or clear filters.
+                      </div>
+                    ) : (
+                      <div className="grid gap-3 md:grid-cols-2">
+                        {visibleSchemes.slice(0, 10).map((item) => {
+                          const title = item.name?.[lang] || item.name?.en || item.slug;
+                          const benefitText = item.benefits?.[lang] || item.benefits?.en || "";
+                          const br = breakdownMap[item.slug];
+                          const isCompared = comparedSchemes.some((c) => c.schemeId === item.schemeId);
+                          const shortlisted = isSchemeShortlisted(item.schemeId, shortlist);
+                          const matchInfo = getMatchProgress(item);
+                          const overflowKey = `${turn.id}-${item.schemeId}`;
+                          const overflowOpen = openOverflowId === overflowKey;
+                          const trackerVal = trackers[item.schemeId] || "NOT_STARTED";
+
+                          return (
+                            <article
+                              key={item.schemeId}
+                              data-testid={`scheme-card-${item.slug}`}
+                              className="relative flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/40 p-4 shadow-2xs transition hover:border-emerald-300 hover:bg-white"
                             >
-                              Show All Deadlines
-                            </button>
-                          </div>
-                        )}
-
-                        {displayedList.length > 0 && (
-                          <div className="space-y-2.5">
-                          <div className="grid gap-2.5 sm:grid-cols-2">
-                            {displayedList.map((item) => {
-                              const br = breakdownBySlug[item.slug];
-                              const matchProgress = getMatchProgress(item);
-                              const benefitTag = br?.displayValue || item.benefitDisplayValue || null;
-                              return (
-                                <div
-                                  key={item.schemeId}
-                                  className={`flex flex-col justify-between gap-2 rounded-xl border p-3 text-xs ${
-                                    currentTab === "ELIGIBLE"
-                                      ? "border-emerald-200 bg-emerald-50/45"
-                                      : currentTab === "NEED_INFO"
-                                      ? "border-amber-200 bg-amber-50/45"
-                                      : "border-slate-200 bg-slate-50"
-                                  }`}
-                                >
-                                  <div className="min-w-0">
-                                    <div className="flex items-start justify-between gap-2">
-                                      <div className="font-semibold text-slate-900">
-                                        {item.name?.[lang] || item.name?.en || item.slug}
-                                      </div>
-                                      {currentTab === "ELIGIBLE" && br ? (
-                                        <span
-                                          className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                                            br.excludedFromStack
-                                              ? "bg-amber-100 text-amber-900"
-                                              : "bg-white text-emerald-800 ring-1 ring-emerald-200"
-                                          }`}
-                                          title={
-                                            br.excludedFromStack
-                                              ? `Overlaps with ${br.conflictWithSlugs.join(", ")}`
-                                              : br.note
-                                          }
-                                        >
-                                          {br.excludedFromStack ? `Overlap (${br.displayValue})` : br.displayValue}
-                                        </span>
-                                      ) : benefitTag && currentTab === "NEED_INFO" ? (
-                                        <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-700 ring-1 ring-slate-200">
-                                          {benefitTag}
-                                        </span>
-                                      ) : null}
-                                    </div>
-                                    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
-                                      <span>
-                                        {item.level} {item.state ? `· ${item.state}` : "· Central"}
-                                      </span>
-                                      <DeadlineStatusBadge deadline={item.deadline} />
-                                      {currentTab === "ELIGIBLE" && matchProgress.total > 0 && (
-                                        <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">
-                                          {matchProgress.verified}/{matchProgress.total} rules ✓
-                                        </span>
-                                      )}
-                                    </div>
-                                    {currentTab === "NEED_INFO" && (
-                                      <div className="mt-2 rounded-lg border border-amber-200/80 bg-white/80 p-2">
-                                        <div className="flex flex-wrap items-center justify-between gap-1 text-[11px]">
-                                          <span
-                                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                                              matchProgress.missingFieldsCount === 1
-                                                ? "bg-emerald-100 text-emerald-800"
-                                                : "bg-amber-100 text-amber-900"
-                                            }`}
-                                          >
-                                            {matchProgress.headline}
-                                          </span>
-                                          <span className="font-medium text-slate-600">
-                                            {matchProgress.percent}% verified
-                                          </span>
-                                        </div>
-                                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-amber-100">
-                                          <div
-                                            className="h-full bg-emerald-500 transition-all"
-                                            style={{ width: `${matchProgress.percent}%` }}
-                                          />
-                                        </div>
-                                        <div className="mt-1 flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-600">
-                                          <span>{matchProgress.detail}</span>
-                                          {item.missingFields?.[0] && (
-                                            <button
-                                              type="button"
-                                              onClick={() => {
-                                                setInput(`My ${item.missingFields[0].replaceAll("_", " ")} is `);
-                                                inputRef.current?.focus();
-                                              }}
-                                              className="font-semibold text-emerald-700 hover:underline"
-                                            >
-                                              Confirm {item.missingFields[0].replaceAll("_", " ")} →
-                                            </button>
-                                          )}
-                                        </div>
-                                      </div>
-                                    )}
-                                    {currentTab === "NOT_ELIGIBLE" && item.reasons?.length > 0 && (
-                                      <div className="mt-1 text-[11px] text-slate-600">
-                                        {item.reasons[0]}
-                                      </div>
-                                    )}
-                                    {(currentTab === "ELIGIBLE" || currentTab === "NEED_INFO") &&
-                                      item.documentsRequired?.length > 0 && (
-                                        <div className="mt-2">
-                                          <DocumentReadinessWidget
-                                            schemeId={item.schemeId}
-                                            requiredDocs={item.documentsRequired}
-                                            checkedDocs={checkedDocs}
-                                            onToggleDoc={handleToggleDoc}
-                                            compact
-                                          />
-                                        </div>
-                                      )}
-                                  </div>
-
+                              <div className="space-y-2.5">
+                                <div className="flex flex-wrap items-start justify-between gap-2">
                                   <div className="flex flex-wrap items-center gap-1.5">
-                                    {(currentTab === "ELIGIBLE" || currentTab === "NEED_INFO") && (
-                                      <button
-                                        type="button"
-                                        data-testid={`action-plan-btn-${item.slug}`}
-                                        onClick={() =>
-                                          setActionPlanState({
-                                            scheme: item,
-                                            breakdown: br || null,
-                                          })
-                                        }
-                                        className="inline-flex items-center gap-1 rounded-lg bg-[#059669] px-2.5 py-1 font-semibold text-white hover:bg-[#047857]"
-                                      >
-                                        <ClipboardList className="h-3.5 w-3.5" />
-                                        Action Plan
-                                      </button>
+                                    {renderConfidenceBadge(item)}
+                                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                                      {item.level}
+                                      {item.state ? ` · ${item.state}` : " · All India"}
+                                    </span>
+                                    <DeadlineStatusBadge deadline={item.deadline} />
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => speakText(`${title}. ${benefitText}`)}
+                                    aria-label={`Listen to ${title}`}
+                                    title={`Read ${title} aloud`}
+                                    className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700"
+                                  >
+                                    <Volume2 className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+
+                                <div>
+                                  <h3 className="text-base font-bold text-slate-900">{title}</h3>
+                                  <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                                    <span className="capitalize">{item.category.replaceAll("_", " ")}</span>
+                                    <span>·</span>
+                                    <span title={matchInfo.detail}>{matchInfo.headline}</span>
+                                    {item.lastVerified && (
+                                      <span className="inline-flex items-center gap-1 text-emerald-700">
+                                        <CalendarCheck2 className="h-3 w-3" />
+                                        Verified {item.lastVerified}
+                                      </span>
                                     )}
-                                    <button
-                                      type="button"
-                                      data-testid={`shortlist-btn-${item.slug}`}
-                                      onClick={() => handleToggleShortlist(item, br?.displayValue)}
-                                      className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 font-medium ring-1 transition ${
-                                        isSchemeShortlisted(item.schemeId, shortlist)
-                                          ? "bg-amber-100 text-amber-900 ring-amber-300"
-                                          : "bg-white text-slate-700 ring-slate-300 hover:bg-amber-50 hover:text-amber-900"
+                                  </div>
+                                  <p className="mt-1.5 text-sm leading-relaxed text-slate-700">
+                                    {benefitText}
+                                  </p>
+                                </div>
+
+                                {br && (
+                                  <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                                    <span
+                                      className={`rounded-md px-2 py-0.5 font-semibold ${
+                                        br.excludedFromStack
+                                          ? "bg-amber-100 text-amber-900"
+                                          : "bg-emerald-100 text-emerald-900"
                                       }`}
                                     >
-                                      <Bookmark className="h-3.5 w-3.5" />
-                                      {isSchemeShortlisted(item.schemeId, shortlist)
-                                        ? "Saved ✓"
-                                        : "Save"}
-                                    </button>
+                                      {br.excludedFromStack
+                                        ? `Mutual-Exclusive (${br.displayValue})`
+                                        : `Est. Benefit: ${br.displayValue}`}
+                                    </span>
+                                  </div>
+                                )}
+
+                                {/* Inline Rule Check Summary (✓ / ✗ / ?) */}
+                                {item.ruleTrace && item.ruleTrace.length > 0 && (
+                                  <div className="space-y-1 rounded-xl border border-slate-200/80 bg-white p-2.5 text-[11px]">
+                                    {item.ruleTrace.slice(0, 4).map((chk, idx) => (
+                                      <div key={`${chk.field}-${idx}`} className="flex items-start gap-1.5">
+                                        <span
+                                          className={`font-bold ${
+                                            chk.status === "TRUE"
+                                              ? "text-emerald-700"
+                                              : chk.status === "FALSE"
+                                              ? "text-rose-700"
+                                              : "text-amber-700"
+                                          }`}
+                                        >
+                                          {chk.status === "TRUE" ? "✓" : chk.status === "FALSE" ? "✗" : "?"}
+                                        </span>
+                                        <span className="text-slate-700">{chk.summary}</span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+
+                                <DocumentReadinessWidget
+                                  schemeId={item.schemeId}
+                                  requiredDocs={item.documentsRequired}
+                                  checkedDocs={checkedDocs}
+                                  onToggleDoc={handleToggleDoc}
+                                  compact
+                                />
+                              </div>
+
+                              {/* Clean Card Footer: Primary CTA + Shortlist + Tracker + ⋯ Overflow */}
+                              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-2.5">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    data-testid={`action-plan-btn-${item.slug}`}
+                                    onClick={() =>
+                                      setActionPlanState({ scheme: item, breakdown: br || null })
+                                    }
+                                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#059669] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#047857]"
+                                  >
+                                    <ClipboardList className="h-3.5 w-3.5" />
+                                    Start action plan
+                                  </button>
+                                  <button
+                                    type="button"
+                                    data-testid={`shortlist-btn-${item.slug}`}
+                                    onClick={() => handleToggleShortlist(item, br?.displayValue)}
+                                    className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold ring-1 transition ${
+                                      shortlisted
+                                        ? "bg-amber-100 text-amber-900 ring-amber-300"
+                                        : "bg-white text-slate-700 ring-slate-200 hover:bg-amber-50"
+                                    }`}
+                                  >
+                                    <Bookmark className="h-3.5 w-3.5" />
+                                    {shortlisted ? "Shortlisted ✓" : "Shortlist"}
+                                  </button>
+                                </div>
+
+                                <div className="flex items-center gap-1.5">
+                                  <select
+                                    aria-label={`Application status tracker for ${title}`}
+                                    value={trackerVal}
+                                    onChange={(e) =>
+                                      void handleTrackerChange(item.schemeId, e.target.value as AppTrackerStatus)
+                                    }
+                                    className="min-h-[34px] rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 outline-none"
+                                  >
+                                    <option value="NOT_STARTED">Status: Not started</option>
+                                    <option value="APPLIED">Status: Applied</option>
+                                    <option value="APPROVED">Status: Approved</option>
+                                    <option value="REJECTED">Status: Rejected</option>
+                                  </select>
+
+                                  <div className="relative">
                                     <button
                                       type="button"
-                                      data-testid={`compare-btn-${item.slug}`}
-                                      onClick={() => handleToggleCompare(item, br?.displayValue)}
-                                      className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 font-medium ring-1 transition ${
-                                        comparedSchemes.some((x) => x.schemeId === item.schemeId)
-                                          ? "bg-emerald-600 text-white ring-emerald-600"
-                                          : "bg-white text-slate-700 ring-slate-300 hover:bg-emerald-50 hover:text-emerald-900"
-                                      }`}
-                                    >
-                                      <Columns3 className="h-3.5 w-3.5" />
-                                      {comparedSchemes.some((x) => x.schemeId === item.schemeId)
-                                        ? "Compared ✓"
-                                        : "Compare"}
-                                    </button>
-                                    <button
-                                      type="button"
-                                      data-testid={`rule-proof-btn-${item.slug}`}
+                                      data-testid={`overflow-btn-${item.slug}`}
+                                      aria-label={`More actions for ${title}`}
+                                      aria-expanded={overflowOpen}
                                       onClick={() =>
-                                        setRuleProofState({
-                                          scheme: item,
-                                          sources: turn.sources || [],
-                                          breakdown: br || null,
-                                        })
+                                        setOpenOverflowId(overflowOpen ? null : overflowKey)
                                       }
-                                      className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 font-medium text-slate-800 ring-1 ring-slate-300 hover:bg-emerald-50 hover:text-emerald-900"
+                                      className="inline-flex min-h-[34px] items-center rounded-lg border border-slate-200 bg-white px-2 py-1 text-slate-600 hover:bg-slate-100"
                                     >
-                                      <FileSearch className="h-3.5 w-3.5 text-emerald-600" />
-                                      {t.viewRuleProof}
+                                      <MoreHorizontal className="h-4 w-4" />
                                     </button>
-                                    {currentTab === "ELIGIBLE" && (
-                                      <>
+                                    {overflowOpen && (
+                                      <div className="absolute bottom-10 right-0 z-30 w-52 space-y-1 rounded-xl border border-slate-200 bg-white p-1.5 text-xs shadow-xl">
                                         <button
                                           type="button"
-                                          onClick={() =>
-                                            setOfficeCategory({
-                                              category: item.category,
-                                              title: item.name?.[lang] || item.name?.en || item.slug,
-                                            })
-                                          }
-                                          className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
+                                          onClick={() => {
+                                            setOpenOverflowId(null);
+                                            setRuleProofState({
+                                              scheme: item,
+                                              sources: turn.sources || [],
+                                              breakdown: br || null,
+                                            });
+                                          }}
+                                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left font-medium text-slate-700 hover:bg-emerald-50"
+                                        >
+                                          <FileSearch className="h-3.5 w-3.5 text-emerald-600" />
+                                          {t.viewRuleProof}
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setOpenOverflowId(null);
+                                            handleToggleCompare(item, br?.displayValue);
+                                          }}
+                                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left font-medium text-slate-700 hover:bg-emerald-50"
+                                        >
+                                          <Columns3 className="h-3.5 w-3.5 text-emerald-600" />
+                                          {isCompared ? "Remove from Compare" : "Compare Side-by-Side"}
+                                        </button>
+                                        <a
+                                          href={checklistPdfUrl(item.schemeId, checkedDocs)}
+                                          target="_blank"
+                                          rel="noreferrer"
+                                          onClick={() => setOpenOverflowId(null)}
+                                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 font-medium text-slate-700 hover:bg-emerald-50"
+                                        >
+                                          <FileDown className="h-3.5 w-3.5 text-emerald-600" />
+                                          {t.pdfBtn}
+                                        </a>
+                                        <a
+                                          href={deadlineIcsUrl(item.schemeId)}
+                                          download
+                                          onClick={() => setOpenOverflowId(null)}
+                                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 font-medium text-slate-700 hover:bg-emerald-50"
+                                        >
+                                          <CalendarPlus className="h-3.5 w-3.5 text-emerald-600" />
+                                          Download Deadline (.ics)
+                                        </a>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setOpenOverflowId(null);
+                                            setOfficeCategory({ category: item.category, title });
+                                          }}
+                                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left font-medium text-slate-700 hover:bg-emerald-50"
                                         >
                                           <MapPin className="h-3.5 w-3.5 text-emerald-600" />
                                           {t.officeBtn}
                                         </button>
                                         <button
                                           type="button"
-                                          onClick={() =>
-                                            void handleQuickRemind(
-                                              item.schemeId,
-                                              item.name?.[lang] || item.name?.en || item.slug
-                                            )
-                                          }
-                                          className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 font-medium text-amber-700 ring-1 ring-amber-200 hover:bg-amber-50"
+                                          onClick={() => {
+                                            setOpenOverflowId(null);
+                                            void handleQuickRemind(item.schemeId, title);
+                                          }}
+                                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left font-medium text-amber-800 hover:bg-amber-50"
                                         >
                                           <Bell className="h-3.5 w-3.5" />
                                           {t.remindBtn}
                                         </button>
-                                        <a
-                                          href={checklistPdfUrl(item.schemeId, checkedDocs)}
-                                          target="_blank"
-                                          rel="noreferrer"
-                                          className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 font-medium text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-50"
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setOpenOverflowId(null);
+                                            setReportTarget(item);
+                                          }}
+                                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left font-medium text-rose-700 hover:bg-rose-50"
                                         >
-                                          <FileDown className="h-3.5 w-3.5" />
-                                          {t.pdfBtn}
-                                        </a>
-                                      </>
+                                          <AlertOctagon className="h-3.5 w-3.5" />
+                                          Report an Error
+                                        </button>
+                                      </div>
                                     )}
                                   </div>
                                 </div>
-                              );
-                            })}
-                          </div>
-                          {visibleList.length > 8 && (
-                            <div className="flex justify-center pt-1">
-                              <button
-                                type="button"
-                                data-testid="toggle-show-all-btn"
-                                onClick={() =>
-                                  setExpandedTurns((prev) => ({ ...prev, [turn.id]: !isTurnExpanded }))
-                                }
-                                className="rounded-full border border-slate-200 bg-white px-4 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                              >
-                                {isTurnExpanded
-                                  ? "Show top 8"
-                                  : `Show all ${visibleList.length} ${currentTab === "ELIGIBLE" ? "Eligible" : currentTab === "NEED_INFO" ? "Need Info" : "Not Eligible"} schemes`}
-                              </button>
+                              </div>
+                            </article>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Verdict-Tied Official Sources */}
+                {turn.sources && turn.sources.length > 0 && (
+                  <div
+                    data-testid="official-sources-block"
+                    className="space-y-2 border-t border-slate-100 pt-3 text-xs"
+                  >
+                    <div className="flex items-center gap-1.5 font-bold text-slate-700">
+                      <BookOpen className="h-3.5 w-3.5 text-emerald-600" />
+                      <span>{t.citations} (Tied to Matched Schemes)</span>
+                    </div>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {turn.sources.map((src, idx) => {
+                        const schemeTitle =
+                          src.scheme_name?.[lang] || src.scheme_name?.en || src.slug || src.source_file;
+                        return (
+                          <div
+                            key={`${src.source_file}-${idx}`}
+                            className="rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 text-[11px]"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-1 font-semibold text-slate-800">
+                              <span>{schemeTitle}</span>
+                              {src.verdict_status && (
+                                <span className="rounded bg-white px-1.5 py-0.5 text-[10px] text-emerald-800 ring-1 ring-emerald-200">
+                                  {src.verdict_status}
+                                </span>
+                              )}
                             </div>
-                          )}
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {turn.nextQuestion?.field && (
-                      <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const field = turn.nextQuestion!.field;
-                              setInput(`My ${field.replaceAll("_", " ")} is `);
-                              inputRef.current?.focus();
-                            }}
-                            className="inline-flex items-center gap-1.5 text-left font-semibold text-emerald-900 hover:underline"
-                          >
-                            <Sparkles className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-                            <span>
-                              {FIELD_QUESTION_PROMPTS[lang]?.[turn.nextQuestion.field] ||
-                                FIELD_QUESTION_PROMPTS.en[turn.nextQuestion.field] ||
-                                `Share your ${turn.nextQuestion.field.replaceAll("_", " ")}`}{" "}
-                              <span className="font-normal text-emerald-700">
-                                (+{turn.nextQuestion.schemesUnlocked} {t.unlocksSchemes})
-                              </span>
-                            </span>
-                          </button>
-                        </div>
-                        {(QUICK_REPLY_CHIPS[lang]?.[turn.nextQuestion.field] ||
-                          QUICK_REPLY_CHIPS.en[turn.nextQuestion.field]) && (
-                          <div className="mt-2 flex flex-wrap gap-1.5">
-                            {(
-                              QUICK_REPLY_CHIPS[lang]?.[turn.nextQuestion.field] ||
-                              QUICK_REPLY_CHIPS.en[turn.nextQuestion.field]
-                            ).map((chip) => (
-                              <button
-                                key={chip.label}
-                                type="button"
-                                onClick={() => void sendMessage(chip.reply)}
-                                className="rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-emerald-800 ring-1 ring-emerald-300 transition hover:bg-[#059669] hover:text-white"
+                            <div className="mt-0.5 text-slate-600">
+                              {src.source_file} · Page {src.page ?? "?"}
+                              {src.section ? ` · ${src.section}` : ""}
+                            </div>
+                            {src.source_url && (
+                              <a
+                                href={src.source_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="mt-1 inline-block font-semibold text-emerald-700 underline"
                               >
-                                {chip.label}
-                              </button>
-                            ))}
+                                Verify Official Circular ↗
+                              </a>
+                            )}
                           </div>
-                        )}
-                      </div>
-                    )}
-
-                    {turn.sources && turn.sources.length > 0 && (
-                      <div className="text-xs text-slate-500">
-                        <span className="font-semibold text-slate-700">{t.citations}: </span>
-                        {turn.sources.map((s, i) => (
-                          <span
-                            key={`${s.source_file}-${i}`}
-                            className="mr-1.5 inline-block rounded bg-slate-100 px-2 py-0.5 text-[11px]"
-                          >
-                            {s.source_file} (p.{s.page ?? "?"})
-                          </span>
-                        ))}
-                      </div>
-                    )}
-
-                    <div className="flex flex-wrap items-center gap-2 pt-1">
-                      {turn.messageId && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => submitFeedback(turn.messageId!, true)}
-                            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium ring-1 transition ${
-                              turn.feedbackGiven === true
-                                ? "bg-emerald-600 text-white ring-emerald-600"
-                                : "bg-white text-slate-600 ring-slate-200 hover:bg-slate-50"
-                            }`}
-                          >
-                            <ThumbsUp className="h-3.5 w-3.5" />
-                            {t.helpfulYes}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => submitFeedback(turn.messageId!, false)}
-                            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium ring-1 transition ${
-                              turn.feedbackGiven === false
-                                ? "bg-rose-600 text-white ring-rose-600"
-                                : "bg-white text-slate-600 ring-slate-200 hover:bg-slate-50"
-                            }`}
-                          >
-                            <ThumbsDown className="h-3.5 w-3.5" />
-                            {t.helpfulNo}
-                          </button>
-                        </>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => speakText(turn.content)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
-                      >
-                        <Volume2 className="h-3.5 w-3.5" />
-                        {t.listenBtn}
-                      </button>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
@@ -1425,7 +1837,54 @@ export default function ChatPage() {
         benefitBreakdown={ruleProofState?.breakdown || null}
         checkedDocs={checkedDocs}
         onToggleDoc={handleToggleDoc}
+        onReportError={(scheme) => {
+          setRuleProofState(null);
+          setReportTarget(scheme);
+        }}
         onClose={() => setRuleProofState(null)}
+      />
+
+      <ReportIssueModal
+        open={Boolean(reportTarget)}
+        schemeSlug={reportTarget?.slug || ""}
+        schemeTitle={reportTarget?.name?.[lang] || reportTarget?.name?.en || reportTarget?.slug || ""}
+        onClose={() => setReportTarget(null)}
+      />
+
+      <HouseholdDrawer
+        open={householdOpen}
+        authenticated={Boolean(user)}
+        sharedProfile={profileSnapshot}
+        onSelectResult={(memberLabel, evalData) => {
+          setTurns((prev) => [
+            ...prev,
+            {
+              id: `household-${Date.now()}`,
+              role: "ASSISTANT",
+              content: `**Household Check (${memberLabel}):** ${
+                evalData.results.filter((r) => r.status === "ELIGIBLE").length
+              } confirmed schemes, ${
+                evalData.results.filter((r) => r.status === "NEED_INFO").length
+              } need info.`,
+              eligibility: evalData.results,
+              benefitStack: evalData.benefitStack,
+              nearMisses: evalData.nearMisses || [],
+              profileWarnings: evalData.profileWarnings || [],
+              sources: [],
+            },
+          ]);
+        }}
+        onClose={() => setHouseholdOpen(false)}
+      />
+
+      <SharePlanModal
+        open={shareOpen}
+        lang={lang}
+        profile={profileSnapshot}
+        eligible={(latestAssistantTurn?.eligibility || []).filter((e) => e.status === "ELIGIBLE")}
+        benefitStack={latestAssistantTurn?.benefitStack || null}
+        checkedDocs={checkedDocs}
+        onClose={() => setShareOpen(false)}
       />
 
       <SchemeComparisonBarAndModal
@@ -1466,6 +1925,8 @@ export default function ChatPage() {
                       ...turn,
                       eligibility: evalData.results,
                       benefitStack: evalData.benefitStack,
+                      profileWarnings: evalData.profileWarnings || [],
+                      nearMisses: evalData.nearMisses || [],
                       nextQuestion:
                         evalData.nextQuestion?.field && evalData.nextQuestion?.schemesUnlocked
                           ? {

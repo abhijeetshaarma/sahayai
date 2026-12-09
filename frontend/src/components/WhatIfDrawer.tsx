@@ -18,6 +18,7 @@ import {
   Save,
   SlidersHorizontal,
   Sparkles,
+  TrendingUp,
   X,
   XCircle,
 } from "lucide-react";
@@ -87,12 +88,13 @@ export function WhatIfDrawer({
   }, [open, initialProfile]);
 
   useEffect(() => {
-    if (!open || !isAuthenticated) return;
+    if (!open) return;
     const handle = window.setTimeout(() => {
       setLoading(true);
       setError(null);
       const payload = sanitizeSimProfile(sim);
-      apiFetch<EvaluateProfileResponse>("/api/schemes/evaluate", {
+      const endpoint = isAuthenticated ? "/api/schemes/evaluate" : "/api/schemes/evaluate-guest";
+      apiFetch<EvaluateProfileResponse>(endpoint, {
         method: "POST",
         body: JSON.stringify(payload),
       })
@@ -111,6 +113,7 @@ export function WhatIfDrawer({
   const needInfo = results.filter((r) => r.status === "NEED_INFO");
   const notEligible = results.filter((r) => r.status === "NOT_ELIGIBLE");
   const stack: BenefitStackSummary | undefined = evalRes?.benefitStack;
+  const nearMisses = evalRes?.nearMisses || [];
 
   const breakdownMap: Record<string, SchemeBenefitBreakdown> = {};
   for (const b of stack?.schemeBreakdowns || []) {
@@ -126,20 +129,26 @@ export function WhatIfDrawer({
   const landNum = typeof sim.land_acres === "number" ? sim.land_acres : Number(sim.land_acres || 0);
 
   const handleApplyToProfile = async () => {
-    if (!isAuthenticated) return;
     setSaving(true);
     setError(null);
     setSavedMsg(null);
     try {
       const payload = sanitizeSimProfile(sim);
-      const saved = await apiFetch<Record<string, unknown>>("/api/profile", {
-        method: "PUT",
-        body: JSON.stringify(payload),
-      });
-      if (evalRes && onProfileSaved) {
-        onProfileSaved(saved, evalRes);
+      if (isAuthenticated) {
+        const saved = await apiFetch<Record<string, unknown>>("/api/profile", {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        });
+        if (evalRes && onProfileSaved) {
+          onProfileSaved(saved, evalRes);
+        }
+        setSavedMsg("Simulated attributes saved to your citizen profile.");
+      } else {
+        if (evalRes && onProfileSaved) {
+          onProfileSaved(payload, evalRes);
+        }
+        setSavedMsg("Simulated attributes applied to this guest session.");
       }
-      setSavedMsg("Simulated attributes saved to your citizen profile.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to save profile");
     } finally {
@@ -162,10 +171,10 @@ export function WhatIfDrawer({
               Interactive &ldquo;What-If&rdquo; Profile Simulator
             </div>
             <h2 className="mt-1 text-base font-bold text-slate-900">
-              Test Life & Income Scenarios Deterministically
+              Test Life &amp; Income Scenarios Deterministically
             </h2>
             <p className="text-xs text-slate-500">
-              Adjust any attribute below to see real-time scheme eligibility, next follow-up question, and net benefit stack.
+              Adjust any attribute below to see real-time eligibility, near-miss thresholds, and net benefits.
             </p>
           </div>
           <button
@@ -180,8 +189,8 @@ export function WhatIfDrawer({
 
         <div className="flex-1 space-y-4 overflow-y-auto p-5">
           {!isAuthenticated && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-              Sign in to evaluate simulated profiles live against the deterministic rule engine.
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs text-emerald-900">
+              <strong>Guest Simulator Active:</strong> Changes run live via our stateless rule engine without saving personal data on servers.
             </div>
           )}
 
@@ -219,7 +228,7 @@ export function WhatIfDrawer({
 
             <div className="space-y-1 sm:col-span-2">
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-slate-700">Annual Household Income (₹)</span>
+                <span className="font-semibold text-slate-700">Family Annual Income (₹)</span>
                 <span className="font-bold text-emerald-700">
                   {sim.annual_income !== undefined && sim.annual_income !== ""
                     ? `₹${annualIncomeNum.toLocaleString("en-IN")}`
@@ -346,7 +355,7 @@ export function WhatIfDrawer({
                 <option value="">Unspecified</option>
                 <option value="female">Female</option>
                 <option value="male">Male</option>
-                <option value="other">Other</option>
+                <option value="other">Other / Transgender</option>
               </select>
             </label>
 
@@ -361,6 +370,42 @@ export function WhatIfDrawer({
                   <option value="">Any</option>
                   <option value="urban">Urban</option>
                   <option value="rural">Rural</option>
+                </select>
+              </label>
+
+              <label className="inline-flex items-center gap-1.5 text-slate-700">
+                <span className="font-semibold">SECC/BPL/Ration Card:</span>
+                <select
+                  value={sim.secc_bpl_eligible === undefined ? "" : String(sim.secc_bpl_eligible)}
+                  onChange={(e) =>
+                    setSim((p) => ({
+                      ...p,
+                      secc_bpl_eligible: e.target.value === "" ? undefined : e.target.value === "true",
+                    }))
+                  }
+                  className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
+                >
+                  <option value="">Unverified</option>
+                  <option value="true">Yes</option>
+                  <option value="false">No</option>
+                </select>
+              </label>
+
+              <label className="inline-flex items-center gap-1.5 text-slate-700">
+                <span className="font-semibold">Notified QHEI College:</span>
+                <select
+                  value={sim.notified_institution === undefined ? "" : String(sim.notified_institution)}
+                  onChange={(e) =>
+                    setSim((p) => ({
+                      ...p,
+                      notified_institution: e.target.value === "" ? undefined : e.target.value === "true",
+                    }))
+                  }
+                  className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
+                >
+                  <option value="">Unverified</option>
+                  <option value="true">Yes</option>
+                  <option value="false">No</option>
                 </select>
               </label>
 
@@ -417,7 +462,7 @@ export function WhatIfDrawer({
           {evalRes && (
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="rounded-full bg-slate-100 px-2.5 py-1 font-semibold text-slate-800">
-                {loading ? "Recalculating..." : `${eligible.length} Eligible Schemes`}
+                {loading ? "Recalculating..." : `${eligible.length} Confirmed Schemes`}
               </span>
               {baselineEligibleCount > 0 || baselineAnnualCashInr > 0 ? (
                 <>
@@ -458,6 +503,22 @@ export function WhatIfDrawer({
             </div>
           )}
 
+          {nearMisses.length > 0 && (
+            <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-3 text-xs text-amber-950">
+              <div className="flex items-center gap-1.5 font-bold">
+                <TrendingUp className="h-4 w-4 text-amber-700" />
+                Counterfactual &ldquo;Near-Miss&rdquo; Threshold Insights
+              </div>
+              <ul className="mt-1.5 space-y-1 text-[11px] text-amber-900">
+                {nearMisses.slice(0, 3).map((nm) => (
+                  <li key={`${nm.slug}-${nm.field}`}>
+                    • <strong>{nm.schemeName}:</strong> {nm.gapSummary} ({nm.whatIfHint})
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           <BenefitStackerBanner stack={stack} compact />
 
           {evalRes && (
@@ -471,7 +532,7 @@ export function WhatIfDrawer({
                   }`}
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  Eligible: {eligible.length}
+                  Confirmed: {eligible.length}
                 </button>
                 <button
                   type="button"
@@ -481,7 +542,7 @@ export function WhatIfDrawer({
                   }`}
                 >
                   <HelpCircle className="h-3.5 w-3.5" />
-                  Need Info: {needInfo.length}
+                  Possible / Need Info: {needInfo.length}
                 </button>
                 <button
                   type="button"
@@ -530,7 +591,7 @@ export function WhatIfDrawer({
                         className="inline-flex w-fit items-center gap-1 rounded-lg bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-emerald-50 hover:text-emerald-800"
                       >
                         <FileSearch className="h-3 w-3" />
-                        View Rule Proof
+                        How We Decided
                       </button>
                     </div>
                   );
@@ -551,12 +612,12 @@ export function WhatIfDrawer({
           </button>
           <button
             type="button"
-            disabled={!isAuthenticated || saving}
+            disabled={saving}
             onClick={handleApplyToProfile}
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#059669] px-3.5 py-1.5 font-semibold text-white hover:bg-[#047857] disabled:bg-slate-200 disabled:text-slate-500"
           >
             <Save className="h-3.5 w-3.5" />
-            {saving ? "Saving..." : "Apply to My Profile"}
+            {saving ? "Saving..." : isAuthenticated ? "Apply to My Profile" : "Apply to Guest Session"}
           </button>
         </div>
       </div>

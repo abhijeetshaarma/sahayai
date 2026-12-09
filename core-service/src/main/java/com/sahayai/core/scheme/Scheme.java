@@ -56,6 +56,13 @@ public class Scheme {
     @Column(name = "source_url")
     private String sourceUrl;
 
+    @Column(name = "last_verified", nullable = false)
+    @Builder.Default
+    private LocalDate lastVerified = LocalDate.of(2026, 12, 1);
+
+    @Column(name = "source_circular")
+    private String sourceCircular;
+
     @Column(nullable = false)
     @Builder.Default
     private boolean active = true;
