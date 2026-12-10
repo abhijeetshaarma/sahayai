@@ -120,6 +120,7 @@ public class TransparencyController {
                 .limit(12)
                 .map(s -> {
                     Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("schemeId", s.getId().toString());
                     m.put("slug", s.getSlug());
                     m.put("name", s.getName() != null ? s.getName().getOrDefault("en", s.getSlug()) : s.getSlug());
                     m.put("lastVerified", s.getLastVerified() != null ? s.getLastVerified().toString() : "2026-12-01");

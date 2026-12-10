@@ -1,8 +1,190 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --bg-canvas: #fafaf7;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f8fafc;
+  --bg-muted: #f1f5f9;
+  --border-subtle: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --accent-emerald: #059669;
+  --accent-emerald-hover: #047857;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"],
+.dark {
+  --bg-canvas: #0b1120;
+  --bg-surface: #111827;
+  --bg-elevated: #172033;
+  --bg-muted: #1e293b;
+  --border-subtle: #1e293b;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --accent-emerald: #10b981;
+  --accent-emerald-hover: #059669;
+  color-scheme: dark;
+}
 
 body {
-  background-color: #fafaf7;
-  color: #0f172a;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+/* Semantic surface tokens for WCAG 2.2 AA/AAA Dark Mode parity across all drawers, modals & cards */
+:root[data-theme="dark"] .bg-white,
+:root[data-theme="dark"] .bg-white\/95,
+:root[data-theme="dark"] .bg-white\/90 {
+  background-color: var(--bg-surface) !important;
+}
+
+:root[data-theme="dark"] .bg-slate-50,
+:root[data-theme="dark"] .bg-slate-50\/90,
+:root[data-theme="dark"] .bg-slate-50\/70,
+:root[data-theme="dark"] .bg-slate-50\/60,
+:root[data-theme="dark"] .bg-slate-50\/40 {
+  background-color: var(--bg-elevated) !important;
+}
+
+:root[data-theme="dark"] .bg-slate-100,
+:root[data-theme="dark"] .bg-slate-200 {
+  background-color: var(--bg-muted) !important;
+}
+
+:root[data-theme="dark"] .from-emerald-50 {
+  --tw-gradient-from: #0f2922 !important;
+}
+
+:root[data-theme="dark"] .via-white {
+  --tw-gradient-via: #111827 !important;
+}
+
+:root[data-theme="dark"] .to-amber-50\/70,
+:root[data-theme="dark"] .to-amber-50\/60 {
+  --tw-gradient-to: #1b2234 !important;
+}
+
+:root[data-theme="dark"] .bg-emerald-50,
+:root[data-theme="dark"] .bg-emerald-50\/80,
+:root[data-theme="dark"] .bg-emerald-50\/70,
+:root[data-theme="dark"] .bg-emerald-50\/60,
+:root[data-theme="dark"] .bg-emerald-50\/50,
+:root[data-theme="dark"] .bg-emerald-50\/40 {
+  background-color: rgba(16, 185, 129, 0.14) !important;
+}
+
+:root[data-theme="dark"] .bg-emerald-100,
+:root[data-theme="dark"] .bg-emerald-100\/90 {
+  background-color: rgba(16, 185, 129, 0.22) !important;
+}
+
+:root[data-theme="dark"] .bg-amber-50,
+:root[data-theme="dark"] .bg-amber-50\/90,
+:root[data-theme="dark"] .bg-amber-50\/80,
+:root[data-theme="dark"] .bg-amber-50\/70 {
+  background-color: rgba(245, 158, 11, 0.14) !important;
+}
+
+:root[data-theme="dark"] .bg-amber-100 {
+  background-color: rgba(245, 158, 11, 0.22) !important;
+}
+
+:root[data-theme="dark"] .bg-rose-50,
+:root[data-theme="dark"] .bg-rose-50\/60 {
+  background-color: rgba(244, 63, 94, 0.16) !important;
+}
+
+:root[data-theme="dark"] .bg-sky-50,
+:root[data-theme="dark"] .bg-teal-50 {
+  background-color: rgba(14, 165, 233, 0.16) !important;
+}
+
+:root[data-theme="dark"] .border-slate-100,
+:root[data-theme="dark"] .border-slate-200,
+:root[data-theme="dark"] .border-slate-200\/90,
+:root[data-theme="dark"] .border-slate-200\/80,
+:root[data-theme="dark"] .border-slate-300,
+:root[data-theme="dark"] .border-amber-200\/70,
+:root[data-theme="dark"] .border-amber-200\/80 {
+  border-color: #1e293b !important;
+}
+
+:root[data-theme="dark"] .border-emerald-200,
+:root[data-theme="dark"] .border-emerald-200\/80,
+:root[data-theme="dark"] .border-emerald-300 {
+  border-color: rgba(16, 185, 129, 0.38) !important;
+}
+
+:root[data-theme="dark"] .border-amber-200,
+:root[data-theme="dark"] .border-amber-300 {
+  border-color: rgba(245, 158, 11, 0.38) !important;
+}
+
+:root[data-theme="dark"] .ring-slate-200,
+:root[data-theme="dark"] .ring-slate-300 {
+  --tw-ring-color: #334155 !important;
+}
+
+:root[data-theme="dark"] .text-slate-950,
+:root[data-theme="dark"] .text-slate-900,
+:root[data-theme="dark"] .text-slate-800 {
+  color: var(--text-primary) !important;
+}
+
+:root[data-theme="dark"] .text-slate-700,
+:root[data-theme="dark"] .text-slate-600 {
+  color: var(--text-secondary) !important;
+}
+
+:root[data-theme="dark"] .text-slate-500,
+:root[data-theme="dark"] .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+:root[data-theme="dark"] .text-emerald-950,
+:root[data-theme="dark"] .text-emerald-900,
+:root[data-theme="dark"] .text-emerald-800,
+:root[data-theme="dark"] .text-emerald-700 {
+  color: #6ee7b7 !important;
+}
+
+:root[data-theme="dark"] .text-amber-950,
+:root[data-theme="dark"] .text-amber-900,
+:root[data-theme="dark"] .text-amber-800,
+:root[data-theme="dark"] .text-amber-700 {
+  color: #fcd34d !important;
+}
+
+:root[data-theme="dark"] .text-rose-700,
+:root[data-theme="dark"] .text-rose-800 {
+  color: #fda4af !important;
+}
+
+:root[data-theme="dark"] .text-sky-900,
+:root[data-theme="dark"] .text-teal-900 {
+  color: #7dd3fc !important;
+}
+
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] option {
+  background-color: #111827;
+  color: #f1f5f9;
+}
+
+:root[data-theme="dark"] .prose {
+  color: var(--text-primary) !important;
+}
+
+:root[data-theme="dark"] .prose strong {
+  color: #ffffff !important;
 }
 
 @media print {

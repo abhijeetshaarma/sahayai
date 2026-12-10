@@ -24,9 +24,10 @@ public class ExportController {
     @GetMapping("/checklist/{schemeId}")
     public ResponseEntity<byte[]> downloadSchemeChecklist(
             @PathVariable UUID schemeId,
-            @RequestParam(required = false) List<String> checkedDocs
+            @RequestParam(required = false) List<String> checkedDocs,
+            @RequestParam(required = false, defaultValue = "en") String lang
     ) {
-        byte[] pdf = checklistPdfService.generateChecklistForScheme(schemeId, checkedDocs);
+        byte[] pdf = checklistPdfService.generateChecklistForScheme(schemeId, checkedDocs, lang);
         return pdfResponse(pdf, "sahayai-checklist-" + schemeId + ".pdf");
     }
 
@@ -34,6 +35,7 @@ public class ExportController {
     public ResponseEntity<byte[]> downloadMultiChecklist(@RequestBody JsonNode body) {
         List<UUID> schemeIds = new ArrayList<>();
         List<String> checkedDocs = new ArrayList<>();
+        String lang = "en";
 
         if (body != null && body.isArray()) {
             for (JsonNode n : body) {
@@ -42,6 +44,9 @@ public class ExportController {
                 }
             }
         } else if (body != null && body.isObject()) {
+            if (body.has("lang") && body.get("lang").isTextual()) {
+                lang = body.get("lang").asText();
+            }
             JsonNode idsNode = body.get("schemeIds");
             if (idsNode != null && idsNode.isArray()) {
                 for (JsonNode n : idsNode) {
@@ -60,8 +65,8 @@ public class ExportController {
             }
         }
 
-        byte[] pdf = checklistPdfService.generateChecklistForSchemes(schemeIds, checkedDocs);
-        return pdfResponse(pdf, "sahayai-document-checklist.pdf");
+        byte[] pdf = checklistPdfService.generateChecklistForSchemes(schemeIds, checkedDocs, lang);
+        return pdfResponse(pdf, "sahayai-citizen-kit.pdf");
     }
 
     private ResponseEntity<byte[]> pdfResponse(byte[] pdf, String filename) {

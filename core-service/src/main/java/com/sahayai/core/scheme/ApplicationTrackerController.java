@@ -18,7 +18,9 @@ import java.util.*;
 @RestController
 public class ApplicationTrackerController {
 
-    private static final Set<String> VALID_STATUSES = Set.of("NOT_STARTED", "APPLIED", "APPROVED", "REJECTED");
+    private static final Set<String> VALID_STATUSES = Set.of(
+            "NOT_STARTED", "SAVED", "PREPARING_DOCS", "APPLIED", "UNDER_REVIEW", "APPROVED", "REJECTED"
+    );
 
     private final JdbcTemplate jdbcTemplate;
     private final SchemeRepository schemeRepository;

@@ -10,6 +10,7 @@ import {
   SHORTLIST_EVENT,
   SavedShortlistItem,
   fromSchemeItem,
+  isOfficialGovDomain,
   isSchemeShortlisted,
   loadCheckedDocuments,
   loadShortlist,
@@ -23,7 +24,7 @@ import { NearestOfficeDrawer } from "@/components/NearestOfficeDrawer";
 import { DocumentReadinessWidget } from "@/components/DocumentReadinessWidget";
 import { SchemeComparisonBarAndModal } from "@/components/SchemeComparisonModal";
 import { DeadlineStatusBadge } from "@/components/DeadlineStatusBadge";
-import { Bell, Bookmark, CalendarCheck2, CalendarPlus, Columns3, ExternalLink, FileDown, MapPin } from "lucide-react";
+import { Bell, Bookmark, CalendarCheck2, CalendarPlus, Columns3, ExternalLink, FileDown, MapPin, ShieldCheck } from "lucide-react";
 
 interface PageResponse {
   content: SchemeItem[];
@@ -275,6 +276,12 @@ export default function SchemesPage() {
                         {s.level}
                         {s.state ? ` · ${s.state}` : " · All India"}
                       </span>
+                      {isOfficialGovDomain(s.applyUrl || s.sourceUrl) && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-900">
+                          <ShieldCheck className="h-3 w-3" />
+                          .gov.in
+                        </span>
+                      )}
                       {s.lastVerified && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-500 ring-1 ring-slate-200">
                           <CalendarCheck2 className="h-3 w-3 text-emerald-600" />
@@ -330,7 +337,7 @@ export default function SchemesPage() {
                       {isCompared ? "Compared ✓" : "Compare"}
                     </button>
                     <a
-                      href={checklistPdfUrl(s.id, checkedDocs)}
+                      href={checklistPdfUrl(s.id, checkedDocs, lang)}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline"
