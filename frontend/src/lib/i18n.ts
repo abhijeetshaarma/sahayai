@@ -10,7 +10,7 @@ export const LANG_LABELS: Record<string, string> = {
 
 const BASE_EN: Record<string, string> = {
   brand: "SahayAI",
-  tagline: "Pan-India 22-Language Scheme Finder",
+  tagline: "Pan-India 23-Language Scheme Finder",
   navChat: "Assistant",
   navSchemes: "Schemes",
   navOffices: "Offices",
@@ -23,9 +23,9 @@ const BASE_EN: Record<string, string> = {
   notGovtPortal: "Informational Guide · Not an Official Government Portal",
   heroTitle: "Find Welfare Schemes Matched to Your Situation",
   heroSub:
-    "AI extracts your details, official rules decide eligibility, and you confirm every fact. Supports English & 22 Scheduled Languages.",
+    "AI extracts your details, official rules decide eligibility, and you confirm every fact. Supports 23 Languages (22 Scheduled + EN).",
   chatPlaceholder:
-    "Describe your situation in any language (e.g., I am a college student with Rs 1.5 lakh family annual income, or I am a farmer in Odisha with 2 acres...)",
+    "Describe your age, state, income & occupation in any language...",
   send: "Find Schemes",
   voiceStart: "Speak",
   voiceStop: "Listening...",

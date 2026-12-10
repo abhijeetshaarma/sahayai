@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
 import { getUiText } from "@/lib/i18n";
 import { ALL_LANGUAGES, getLanguageMeta } from "@/lib/languages";
 import {
@@ -30,14 +31,16 @@ import {
   LogOut,
   MapPin,
   MessageSquare,
+  Moon,
   Scale,
   ShieldCheck,
+  Sun,
   UserCheck,
-  Users,
 } from "lucide-react";
 
 export function Navbar() {
   const { user, lang, setLang, logout } = useAuth();
+  const { theme, toggleTheme, fontScale, decreaseFont, increaseFont } = useTheme();
   const pathname = usePathname();
   const t = getUiText(lang);
   const activeLangMeta = getLanguageMeta(lang);
@@ -110,7 +113,6 @@ export function Navbar() {
     { href: "/schemes", label: t.navSchemes },
     { href: "/offices", label: t.navOffices },
     { href: "/how-we-decided", label: "How We Decided" },
-    { href: "/intermediary", label: "CSC Mode" },
     { href: "/profile", label: t.navProfile },
   ];
 
@@ -125,7 +127,7 @@ export function Navbar() {
 
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2.5">
           <div className="flex items-center gap-4">
-            <Link href="/" className="flex items-center gap-2 shrink-0">
+            <Link href="/" className="flex shrink-0 items-center gap-2">
               <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-sm font-bold text-white shadow-sm">
                 S
               </span>
@@ -135,7 +137,7 @@ export function Navbar() {
               </div>
             </Link>
 
-            <nav className="hidden items-center gap-1 md:flex">
+            <nav className="hidden items-center gap-1 md:flex" aria-label="Primary Navigation">
               {navLinks.map((item) => (
                 <Link
                   key={item.href}
@@ -165,7 +167,7 @@ export function Navbar() {
             </nav>
           </div>
 
-          <div ref={dropdownRef} className="relative flex items-center gap-2">
+          <div ref={dropdownRef} className="relative flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               data-testid="navbar-shortlist-btn"
@@ -191,19 +193,63 @@ export function Navbar() {
               </span>
             </button>
 
+            <div
+              data-testid="font-scale-controls"
+              className="hidden items-center overflow-hidden rounded-lg border border-slate-200 bg-white sm:inline-flex"
+              role="group"
+              aria-label="Adjust font size"
+            >
+              <button
+                type="button"
+                onClick={decreaseFont}
+                disabled={fontScale === "sm"}
+                aria-label="Decrease text size"
+                title="Decrease text size"
+                className="min-h-[34px] px-2 text-[11px] font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+              >
+                A-
+              </button>
+              <span className="h-4 w-px bg-slate-200" />
+              <button
+                type="button"
+                onClick={increaseFont}
+                disabled={fontScale === "lg"}
+                aria-label="Increase text size"
+                title="Increase text size"
+                className="min-h-[34px] px-2 text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+              >
+                A+
+              </button>
+            </div>
+
+            <button
+              type="button"
+              data-testid="theme-toggle-btn"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-slate-200 bg-white px-2 text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50/40"
+            >
+              {theme === "dark" ? (
+                <Sun className="h-4 w-4 text-amber-400" />
+              ) : (
+                <Moon className="h-4 w-4 text-slate-700" />
+              )}
+            </button>
+
             <button
               type="button"
               data-testid="unified-language-selector"
               aria-expanded={langMenuOpen}
-              aria-label="Select language from English and 22 Eighth Schedule Indian languages"
+              aria-label="Select language from 23 Languages (22 Scheduled + EN)"
               onClick={() => setLangMenuOpen((o) => !o)}
               className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-emerald-300 hover:bg-emerald-50/40"
-              title="Select from English + all 22 Eighth Schedule Indian languages"
+              title="23 Languages (22 Scheduled + EN)"
             >
               <Globe className="h-3.5 w-3.5 text-emerald-600" />
               <span>{activeLangMeta.nativeName}</span>
-              <span className="hidden rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 sm:inline">
-                22+ Languages
+              <span className="hidden rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 sm:inline">
+                23
               </span>
               <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
             </button>
@@ -211,7 +257,7 @@ export function Navbar() {
             {langMenuOpen && (
               <div className="absolute right-0 top-11 z-50 w-76 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
                 <div className="mb-2 flex items-center justify-between text-[11px] font-semibold text-slate-500">
-                  <span>English + 22 Eighth Schedule Languages</span>
+                  <span>23 Languages (22 Scheduled + EN)</span>
                   <button
                     type="button"
                     onClick={() => setLangMenuOpen(false)}
@@ -273,7 +319,7 @@ export function Navbar() {
             ) : (
               <Link
                 href="/login"
-                className="inline-flex min-h-[36px] items-center rounded-lg bg-[#059669] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#047857]"
+                className="inline-flex min-h-[36px] items-center rounded-lg bg-[#059669] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#047857] dark:bg-[#10b981] dark:text-slate-950"
               >
                 {t.navLogin}
               </Link>
@@ -344,15 +390,6 @@ export function Navbar() {
         >
           <MapPin className="h-4 w-4" />
           <span>{t.navOffices}</span>
-        </Link>
-        <Link
-          href="/intermediary"
-          className={`flex min-h-[44px] flex-col items-center justify-center px-2 text-[10px] font-medium ${
-            pathname === "/intermediary" ? "text-emerald-700" : "text-slate-600"
-          }`}
-        >
-          <Users className="h-4 w-4" />
-          <span>CSC</span>
         </Link>
         <Link
           href="/profile"

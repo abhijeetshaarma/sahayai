@@ -166,13 +166,14 @@ export function computeSchemeReadiness(
 
 export async function downloadCombinedChecklistPdf(
   schemeIds: string[],
-  checkedDocuments: string[]
+  checkedDocuments: string[],
+  lang = "en"
 ): Promise<void> {
   if (!schemeIds || schemeIds.length === 0) return;
   const res = await fetch(`${API_BASE}/api/export/checklist`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ schemeIds, checkedDocuments }),
+    body: JSON.stringify({ schemeIds, checkedDocuments, lang }),
   });
   if (!res.ok) {
     throw new Error(`Checklist PDF download failed (${res.status})`);
@@ -181,7 +182,7 @@ export async function downloadCombinedChecklistPdf(
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "sahayai-document-checklist.pdf";
+  a.download = "sahayai-citizen-kit.pdf";
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -1008,7 +1009,24 @@ export function importDigiLockerSampleDocs(currentChecked: string[]): string[] {
   return merged;
 }
 
-export type AppTrackerStatus = "NOT_STARTED" | "APPLIED" | "APPROVED" | "REJECTED";
+export type AppTrackerStatus =
+  | "NOT_STARTED"
+  | "SAVED"
+  | "PREPARING_DOCS"
+  | "APPLIED"
+  | "UNDER_REVIEW"
+  | "APPROVED"
+  | "REJECTED";
+
+export const TRACKER_STATUS_OPTIONS: Array<{ value: AppTrackerStatus; label: string }> = [
+  { value: "NOT_STARTED", label: "Status: Not started" },
+  { value: "SAVED", label: "Status: Saved" },
+  { value: "PREPARING_DOCS", label: "Status: Preparing Docs" },
+  { value: "APPLIED", label: "Status: Applied" },
+  { value: "UNDER_REVIEW", label: "Status: Under Review" },
+  { value: "APPROVED", label: "Status: Approved" },
+  { value: "REJECTED", label: "Status: Rejected" },
+];
 
 export const TRACKER_STORAGE_KEY = "sahayai_trackers_v1";
 
@@ -1032,3 +1050,148 @@ export function saveLocalTracker(schemeId: string, status: AppTrackerStatus): Re
 }
 
 export const GUEST_HOUSEHOLD_STORAGE_KEY = "sahayai_guest_household_v1";
+
+export function isOfficialGovDomain(url?: string | null): boolean {
+  if (!url) return false;
+  try {
+    const host = new URL(url.trim()).hostname.toLowerCase();
+    return host.endsWith(".gov.in") || host.endsWith(".nic.in") || host === "gov.in";
+  } catch {
+    const low = url.toLowerCase();
+    return low.includes(".gov.in") || low.includes(".nic.in");
+  }
+}
+
+export interface ShortlistConflictItem {
+  groupLabel: string;
+  keptSlug: string;
+  excludedSlug: string;
+  reason: string;
+}
+
+export interface ShortlistSeparatedSummary {
+  annualCashInr: number;
+  oneTimeGrantsInr: number;
+  healthCoverInr: number;
+  estimatedInterestSavingsInr: number;
+  loanSchemesCount: number;
+  conflicts: ShortlistConflictItem[];
+}
+
+const SHORTLIST_OVERLAP_FAMILIES: Array<{
+  label: string;
+  reason: string;
+  slugs: string[];
+}> = [
+  {
+    label: "Health Hospitalization Cover",
+    reason: "Excluded because family hospitalization cover is capped at the highest single non-overlapping policy limit.",
+    slugs: ["ayushman-bharat-pmjay", "pmjay-vaya-vandana-70plus", "gbsky-odisha", "cm-jan-arogya-tripura", "karunya-arogya-kerala", "cmhis-nagaland", "cmht-manipur"],
+  },
+  {
+    label: "Farmer Direct Income Support",
+    reason: "Excluded because central and certain state farmer income transfers apply overlap caps; count the primary benefit ceiling.",
+    slugs: ["pm-kisan", "cm-kisan-odisha", "cm-kisan-rajasthan", "annadata-sukhibhava-ap", "rythu-bharosa-telangana"],
+  },
+  {
+    label: "Post-Matric Scholarship",
+    reason: "Excluded because NSP / Central-State post-matric scholarships prohibit holding two overlapping tuition maintenance grants simultaneously.",
+    slugs: ["nsp-post-matric-sc", "nsp-post-matric-st", "nsp-obc-pre-post-matric", "nsp-minority-post-matric", "pm-yasasvi-obc-ebc-dnt"],
+  },
+  {
+    label: "Maternity Cash Support",
+    reason: "Excluded because overlapping state & central maternity installments adjust against each other.",
+    slugs: ["pmmvy", "mamata-odisha", "janani-suraksha-yojana"],
+  },
+  {
+    label: "Housing Capital Subsidy",
+    reason: "Excluded because a household can claim only one housing construction subsidy (PMAY-U / PMAY-G / state housing).",
+    slugs: ["pmay-urban", "pmay-gramin", "antyodaya-gruha-odisha"],
+  },
+];
+
+const SHORTLIST_LOAN_SLUGS = new Set([
+  "pm-vidyalaxmi",
+  "pm-mudra",
+  "pm-vishwakarma",
+  "pmegp",
+  "pm-svanidhi",
+  "bihar-student-credit-card",
+  "swayam-odisha",
+]);
+
+const SHORTLIST_ONE_TIME_SLUGS = new Set([
+  "pmay-urban",
+  "pmay-gramin",
+  "antyodaya-gruha-odisha",
+  "pm-surya-ghar",
+  "pmuy-ujjwala",
+  "pmmvy",
+  "mamata-odisha",
+  "janani-suraksha-yojana",
+  "pm-vishwakarma",
+  "kanya-sumangala-up",
+  "ashirwad-shagun-punjab",
+  "subhadra-yojana-odisha",
+]);
+
+export function computeShortlistSeparatedBenefits(
+  items: SavedShortlistItem[],
+  loanAmountInr = 400000
+): ShortlistSeparatedSummary {
+  const presentSlugs = new Set(items.map((i) => i.slug));
+  const excludedSlugs = new Set<string>();
+  const conflicts: ShortlistConflictItem[] = [];
+
+  for (const fam of SHORTLIST_OVERLAP_FAMILIES) {
+    const matched = fam.slugs.filter((slug) => presentSlugs.has(slug));
+    if (matched.length > 1) {
+      const keptSlug = matched[0];
+      for (const ex of matched.slice(1)) {
+        excludedSlugs.add(ex);
+        conflicts.push({
+          groupLabel: fam.label,
+          keptSlug,
+          excludedSlug: ex,
+          reason: fam.reason,
+        });
+      }
+    }
+  }
+
+  let annualCashInr = 0;
+  let oneTimeGrantsInr = 0;
+  let healthCoverInr = 0;
+  let loanSchemesCount = 0;
+
+  for (const item of items) {
+    if (excludedSlugs.has(item.slug)) continue;
+    const rawVal =
+      typeof item.estimatedBenefitInr === "number" && item.estimatedBenefitInr > 0
+        ? item.estimatedBenefitInr
+        : parseIndicBenefitAmountInr(item.benefitDisplayValue || item.benefits?.en);
+
+    if (item.category === "health" || item.slug.includes("pmjay") || item.slug.includes("arogya") || item.slug.includes("gbsky")) {
+      healthCoverInr = Math.max(healthCoverInr, rawVal > 0 ? rawVal : 500000);
+    } else if (SHORTLIST_LOAN_SLUGS.has(item.slug)) {
+      loanSchemesCount += 1;
+    } else if (SHORTLIST_ONE_TIME_SLUGS.has(item.slug)) {
+      oneTimeGrantsInr += rawVal;
+    } else {
+      annualCashInr += rawVal;
+    }
+  }
+
+  // Approximate reducing-balance 3% annual interest subvention over 1 year on loan principal
+  const estimatedInterestSavingsInr =
+    loanSchemesCount > 0 ? Math.round(loanAmountInr * 0.03 * Math.min(2, loanSchemesCount)) : 0;
+
+  return {
+    annualCashInr,
+    oneTimeGrantsInr,
+    healthCoverInr,
+    estimatedInterestSavingsInr,
+    loanSchemesCount,
+    conflicts,
+  };
+}

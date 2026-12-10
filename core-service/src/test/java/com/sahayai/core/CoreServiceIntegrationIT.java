@@ -374,9 +374,9 @@ class CoreServiceIntegrationIT {
         mockMvc.perform(put("/api/tracker/" + schemeId)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + citizenAuth.accessToken())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"status\":\"APPLIED\",\"notes\":\"Submitted at CSC\"}"))
+                        .content("{\"status\":\"PREPARING_DOCS\",\"notes\":\"Gathering docs\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("APPLIED"));
+                .andExpect(jsonPath("$.status").value("PREPARING_DOCS"));
 
         mockMvc.perform(get("/api/export/deadline/" + schemeId + ".ics"))
                 .andExpect(status().isOk())

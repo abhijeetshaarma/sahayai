@@ -212,10 +212,13 @@ export interface TransparencyReport {
     created_at: string;
   }>;
   recentRuleProvenance: Array<{
+    schemeId?: string;
     slug: string;
     name: string;
     lastVerified: string;
     sourceCircular: string;
+    applyUrl?: string | null;
+    sourceUrl?: string | null;
   }>;
 }
 
@@ -327,13 +330,13 @@ export interface ReminderItem {
   createdAt: string;
 }
 
-export function checklistPdfUrl(schemeId: string, checkedDocs: string[] = []): string {
+export function checklistPdfUrl(schemeId: string, checkedDocs: string[] = [], lang = "en"): string {
   const base = `${API_BASE}/api/export/checklist/${schemeId}`;
-  if (!checkedDocs || checkedDocs.length === 0) {
-    return base;
-  }
   const params = new URLSearchParams();
-  for (const doc of checkedDocs) {
+  if (lang && lang !== "en") {
+    params.set("lang", lang);
+  }
+  for (const doc of checkedDocs || []) {
     if (doc && doc.trim()) {
       params.append("checkedDocs", doc.trim());
     }

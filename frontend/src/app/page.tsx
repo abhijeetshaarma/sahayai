@@ -33,9 +33,9 @@ import {
   CheckCircle2,
   ClipboardList,
   Columns3,
+  FileCheck2,
   FileDown,
   FileSearch,
-  Globe,
   HelpCircle,
   MapPin,
   MessageSquarePlus,
@@ -45,6 +45,7 @@ import {
   PackageCheck,
   Printer,
   RotateCcw,
+  Scale,
   Send,
   Share2,
   ShieldCheck,
@@ -73,6 +74,7 @@ import { BatchedFollowupCard } from "@/components/BatchedFollowupCard";
 import { HouseholdDrawer } from "@/components/HouseholdDrawer";
 import { SharePlanModal } from "@/components/SharePlanModal";
 import { ReportIssueModal } from "@/components/ReportIssueModal";
+import { RuleLedgerModal } from "@/components/RuleLedgerModal";
 import {
   AppTrackerStatus,
   CHECKED_DOCS_EVENT,
@@ -82,10 +84,12 @@ import {
   SHORTLIST_EVENT,
   SavedShortlistItem,
   SchemeSortOrder,
+  TRACKER_STATUS_OPTIONS,
   formatProfilePill,
   fromEligibilityItem,
   getMatchProgress,
   importDigiLockerSampleDocs,
+  isOfficialGovDomain,
   isSchemeShortlisted,
   loadCheckedDocuments,
   loadLocalTrackers,
@@ -295,6 +299,17 @@ export default function HomePage() {
   const [masterKitOpen, setMasterKitOpen] = useState(false);
   const [printSummaryOpen, setPrintSummaryOpen] = useState(false);
   const [reportTarget, setReportTarget] = useState<EligibilityItem | null>(null);
+  const [ruleLedgerState, setRuleLedgerState] = useState<{ open: boolean; slug: string | null }>({
+    open: false,
+    slug: null,
+  });
+
+  const [quickFormOpen, setQuickFormOpen] = useState(false);
+  const [qfAge, setQfAge] = useState("22");
+  const [qfGender, setQfGender] = useState("female");
+  const [qfCategory, setQfCategory] = useState("GENERAL");
+  const [qfIncome, setQfIncome] = useState("150000");
+  const [qfOccupation, setQfOccupation] = useState("student");
 
   const [actionPlanState, setActionPlanState] = useState<{
     scheme: EligibilityItem;
@@ -484,7 +499,7 @@ export default function HomePage() {
     setReminderStatus("Local session & browser storage cleared (DPDP right-to-erasure).");
   };
 
-  const sendMessage = async (textToSend?: string) => {
+  const sendMessage = async (textToSend?: string, overrideProfile?: Record<string, unknown>) => {
     const content = (textToSend ?? input).trim();
     if (!content || loading) return;
     setError(null);
@@ -512,8 +527,15 @@ export default function HomePage() {
             message: content,
             lang,
             state: stateScope || undefined,
-            profile: profileSnapshot,
+            profile: overrideProfile ?? profileSnapshot,
           };
+
+      if (user && overrideProfile && Object.keys(overrideProfile).length > 0) {
+        await apiFetch("/api/profile", {
+          method: "PUT",
+          body: JSON.stringify(overrideProfile),
+        }).catch(() => {});
+      }
 
       const res = await apiFetch<ChatResponse>(endpoint, {
         method: "POST",
@@ -554,6 +576,23 @@ export default function HomePage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleQuickFormSubmit = async () => {
+    const structured: Record<string, unknown> = {
+      ...profileSnapshot,
+      occupation: qfOccupation,
+      gender: qfGender,
+      social_category: qfCategory,
+      age: Number(qfAge || 25),
+      annual_income: Number(qfIncome || 150000),
+    };
+    if (stateScope) {
+      structured.state = stateScope;
+    }
+    const promptText = `I am a ${structured.age} year old ${qfGender} ${qfOccupation.replaceAll("_", " ")} (${qfCategory})${stateScope ? ` in ${stateScope}` : ""} with Rs ${Number(qfIncome || 150000).toLocaleString("en-IN")} family annual income.`;
+    setQuickFormOpen(false);
+    await sendMessage(promptText, structured);
   };
 
   const handleStateScopeChange = (newState: string) => {
@@ -752,75 +791,193 @@ export default function HomePage() {
   };
 
   const renderChatInputForm = (compact: boolean) => (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        void sendMessage();
-      }}
-      className={`flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white shadow-sm sm:flex-row sm:items-center ${
-        compact ? "sticky bottom-14 md:bottom-3 z-20 p-2.5 shadow-md" : "p-3 shadow-md ring-1 ring-emerald-100"
-      }`}
-    >
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          data-testid="voice-input-btn"
-          onClick={startVoiceInput}
-          title={listening ? t.voiceStop : `${t.voiceStart} (${langMeta.nativeName})`}
-          aria-label="Speak your situation using microphone"
-          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
-            listening
-              ? "border-rose-300 bg-rose-50 text-rose-700"
-              : "border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100"
-          }`}
-        >
-          {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-          <span>{listening ? t.voiceStop : t.voiceStart}</span>
-        </button>
-
-        <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2 py-2 text-xs">
-          <MapPin className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-          <select
-            aria-label="Filter schemes by Indian State or Union Territory"
-            data-testid="state-scope-selector"
-            value={stateScope}
-            onChange={(e) => handleStateScopeChange(e.target.value)}
-            className="max-w-[140px] bg-transparent text-xs font-semibold text-slate-700 outline-none"
-          >
-            <option value="">{t.allIndiaState}</option>
-            {INDIA_STATES_AND_UTS.map((st) => (
-              <option key={st} value={st}>
-                {st}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      <input
-        ref={inputRef}
-        type="text"
-        value={input}
-        onChange={(e) => setInput(e.target.value)}
-        placeholder={t.chatPlaceholder}
-        aria-label="Describe your situation or ask about welfare schemes"
-        className="min-h-[44px] flex-1 bg-transparent px-2.5 text-base text-slate-800 outline-none placeholder:text-sm placeholder:text-slate-400"
-      />
-
-      <button
-        type="submit"
-        data-testid="send-chat-btn"
-        disabled={loading || !input.trim()}
-        className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl px-5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
-          loading || !input.trim()
-            ? "cursor-not-allowed border border-slate-200 bg-slate-100 text-slate-400"
-            : "bg-[#059669] text-white shadow-xs hover:bg-[#047857]"
+    <div className={compact ? "sticky bottom-14 z-20 md:bottom-3" : ""}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void sendMessage();
+        }}
+        className={`flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white shadow-sm sm:flex-row sm:items-center ${
+          compact ? "p-2.5 shadow-md" : "p-3 shadow-md ring-1 ring-emerald-100"
         }`}
       >
-        <Send className="h-4 w-4" />
-        {t.send}
-      </button>
-    </form>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            data-testid="voice-input-btn"
+            onClick={startVoiceInput}
+            title={listening ? t.voiceStop : `${t.voiceStart} (${langMeta.nativeName})`}
+            aria-label="Speak your situation using microphone"
+            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
+              listening
+                ? "border-rose-300 bg-rose-50 text-rose-700"
+                : "border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100"
+            }`}
+          >
+            {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+            <span>{listening ? t.voiceStop : t.voiceStart}</span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="quick-form-toggle-btn"
+            aria-expanded={quickFormOpen}
+            onClick={() => setQuickFormOpen((o) => !o)}
+            className={`inline-flex min-h-[44px] items-center gap-1 rounded-xl border px-3 text-xs font-semibold transition ${
+              quickFormOpen
+                ? "border-emerald-400 bg-emerald-100 text-emerald-900"
+                : "border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50"
+            }`}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5 text-emerald-600" />
+            <span>Quick Form</span>
+          </button>
+
+          <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2 py-2 text-xs">
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+            <select
+              aria-label="Filter schemes by Indian State or Union Territory"
+              data-testid="state-scope-selector"
+              value={stateScope}
+              onChange={(e) => handleStateScopeChange(e.target.value)}
+              className="max-w-[130px] bg-transparent text-xs font-semibold text-slate-700 outline-none"
+            >
+              <option value="">{t.allIndiaState}</option>
+              {INDIA_STATES_AND_UTS.map((st) => (
+                <option key={st} value={st}>
+                  {st}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <input
+          ref={inputRef}
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder={t.chatPlaceholder}
+          aria-label="Describe your situation or ask about welfare schemes"
+          className="min-h-[44px] flex-1 bg-transparent px-2.5 text-base text-slate-800 outline-none placeholder:text-sm placeholder:text-slate-400"
+        />
+
+        <button
+          type="submit"
+          data-testid="send-chat-btn"
+          disabled={loading || !input.trim()}
+          className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl px-5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
+            loading || !input.trim()
+              ? "cursor-not-allowed border border-slate-300 bg-slate-200 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
+              : "bg-[#059669] text-white shadow-xs hover:bg-[#047857] dark:bg-[#10b981] dark:text-slate-950 dark:hover:bg-[#059669]"
+          }`}
+        >
+          <Send className="h-4 w-4" />
+          {t.send}
+        </button>
+      </form>
+
+      {quickFormOpen && (
+        <div
+          data-testid="quick-form-panel"
+          className="mt-2 rounded-2xl border border-emerald-200 bg-white p-4 text-xs shadow-lg"
+        >
+          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <span className="font-bold text-slate-900">
+              Guided 30-Second Quick-Fill (Deterministic Rule Check)
+            </span>
+            <span className="text-[11px] text-slate-500">
+              Scope: {stateScope || "All India"} (change via dropdown above)
+            </span>
+          </div>
+          <div className="grid gap-2.5 sm:grid-cols-5">
+            <label className="space-y-1">
+              <span className="font-semibold text-slate-700">Age</span>
+              <input
+                type="number"
+                min={1}
+                max={110}
+                value={qfAge}
+                onChange={(e) => setQfAge(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500"
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="font-semibold text-slate-700">Gender</span>
+              <select
+                value={qfGender}
+                onChange={(e) => setQfGender(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500"
+              >
+                <option value="female">Female</option>
+                <option value="male">Male</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+            <label className="space-y-1">
+              <span className="font-semibold text-slate-700">Category</span>
+              <select
+                value={qfCategory}
+                onChange={(e) => setQfCategory(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500"
+              >
+                <option value="GENERAL">GENERAL</option>
+                <option value="OBC">OBC</option>
+                <option value="SC">SC</option>
+                <option value="ST">ST</option>
+                <option value="EWS">EWS</option>
+              </select>
+            </label>
+            <label className="space-y-1">
+              <span className="font-semibold text-slate-700">Annual Income (₹)</span>
+              <input
+                type="number"
+                min={0}
+                step={5000}
+                value={qfIncome}
+                onChange={(e) => setQfIncome(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500"
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="font-semibold text-slate-700">Occupation</span>
+              <select
+                value={qfOccupation}
+                onChange={(e) => setQfOccupation(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500"
+              >
+                <option value="student">Student</option>
+                <option value="farmer">Farmer</option>
+                <option value="self_employed">Self-Employed</option>
+                <option value="labourer">Worker / Labourer</option>
+                <option value="salaried">Salaried</option>
+                <option value="unemployed">Unemployed</option>
+                <option value="homemaker">Homemaker</option>
+                <option value="retired">Retired</option>
+              </select>
+            </label>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setQuickFormOpen(false)}
+              className="rounded-lg border border-slate-200 px-3 py-1.5 font-medium text-slate-600 hover:bg-slate-100"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              data-testid="quick-form-submit-btn"
+              disabled={loading}
+              onClick={() => void handleQuickFormSubmit()}
+              className="rounded-lg bg-[#059669] px-4 py-1.5 font-semibold text-white hover:bg-[#047857] dark:bg-[#10b981] dark:text-slate-950"
+            >
+              Run Deterministic Check →
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 
   return (
@@ -885,18 +1042,18 @@ export default function HomePage() {
             ))}
           </div>
 
-          {/* 3-Column Trust, Life-Stage Intent Chips (12+ split categories) & 3-Step Flow */}
+          {/* 3-Column Trust & Audited Sources + Life-Stage Intent Grid (Vertically Balanced) */}
           <div
             data-testid="quick-explore-grid"
-            className="mt-5 grid gap-4 md:grid-cols-3"
+            className="mt-5 grid items-stretch gap-4 md:grid-cols-3"
           >
-            <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-2xs">
-              <div>
+            <div className="flex h-full flex-col justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-2xs">
+              <div className="space-y-3">
                 <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-emerald-700">
                   <ShieldCheck className="h-4 w-4" />
                   Coverage &amp; Verification
                 </div>
-                <div className="mt-2.5 grid grid-cols-3 gap-2 text-center">
+                <div className="grid grid-cols-3 gap-2 text-center">
                   <div className="rounded-xl bg-emerald-50/80 p-2">
                     <div className="text-base font-extrabold text-emerald-800">{coverage.statesCount}</div>
                     <div className="text-[10px] font-medium text-slate-600">States &amp; UTs</div>
@@ -906,53 +1063,88 @@ export default function HomePage() {
                     <div className="text-[10px] font-medium text-slate-600">Schemes</div>
                   </div>
                   <div className="rounded-xl bg-slate-100 p-2">
-                    <div className="text-base font-extrabold text-slate-800">22+1</div>
-                    <div className="text-[10px] font-medium text-slate-600">Languages</div>
+                    <div className="text-base font-extrabold text-slate-800">23</div>
+                    <div className="text-[10px] font-medium text-slate-600">22 Scheduled + EN</div>
+                  </div>
+                </div>
+
+                <div
+                  data-testid="recently-audited-sources"
+                  className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50/80 p-2.5"
+                >
+                  <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-slate-600">
+                    <FileCheck2 className="h-3 w-3 text-emerald-600" />
+                    Recently Audited Official Sources
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5 text-[11px]">
+                    {[
+                      { file: "pm-vidyalaxmi.pdf", slug: "pm-vidyalaxmi" },
+                      { file: "pmay-urban.pdf", slug: "pmay-urban" },
+                      { file: "nsp-post-matric.pdf", slug: "nsp-post-matric-sc" },
+                      { file: "pm-kisan.pdf", slug: "pm-kisan" },
+                    ].map((src) => (
+                      <button
+                        key={src.slug}
+                        type="button"
+                        onClick={() => setRuleLedgerState({ open: true, slug: src.slug })}
+                        className="flex items-center justify-between gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-left font-medium text-slate-700 hover:border-emerald-300 hover:bg-emerald-50"
+                      >
+                        <span className="truncate">{src.file}</span>
+                        <span className="shrink-0 text-[10px] font-bold text-emerald-700">✓</span>
+                      </button>
+                    ))}
                   </div>
                 </div>
               </div>
-              <p className="mt-2.5 text-[11px] leading-relaxed text-slate-600">
-                Rule decisions come solely from our audited rule tree + official PDF chunks ({coverage.chunksCount} indexed).{" "}
-                <Link href="/how-we-decided" className="font-semibold text-emerald-700 underline">
+
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px] text-slate-600">
+                <span>{coverage.chunksCount} official PDF chunks audited</span>
+                <button
+                  type="button"
+                  data-testid="inspect-rule-ledger-btn"
+                  onClick={() => setRuleLedgerState({ open: true, slug: "pm-vidyalaxmi" })}
+                  className="inline-flex items-center gap-1 font-bold text-emerald-700 underline hover:text-emerald-800"
+                >
+                  <Scale className="h-3.5 w-3.5" />
                   Inspect Rule Ledger
-                </Link>
-              </p>
+                </button>
+              </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-2xs md:col-span-2">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-amber-700">
-                  <Sparkles className="h-4 w-4" />
-                  Browse by Life Stage &amp; Intent (12 Categories)
-                </div>
-                <Link
-                  href="/intermediary"
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:underline"
-                >
-                  <Users className="h-3.5 w-3.5" />
-                  CSC / Helper Mode →
-                </Link>
-              </div>
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                {LIFE_STAGE_CHIPS.map((chip) => (
-                  <button
-                    key={chip.id}
-                    type="button"
-                    data-testid={`life-stage-${chip.id}`}
-                    onClick={() => handleLifeStageClick(chip)}
-                    className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900"
+            <div className="flex h-full flex-col justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-2xs md:col-span-2">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-amber-700">
+                    <Sparkles className="h-4 w-4" />
+                    Browse by Life Stage &amp; Intent (12 Categories)
+                  </div>
+                  <Link
+                    href="/intermediary"
+                    data-testid="workspace-csc-toggle"
+                    className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100"
                   >
-                    {chip.label}
-                  </button>
-                ))}
+                    <Users className="h-3.5 w-3.5" />
+                    CSC / Helper Mode →
+                  </Link>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {LIFE_STAGE_CHIPS.map((chip) => (
+                    <button
+                      key={chip.id}
+                      type="button"
+                      data-testid={`life-stage-${chip.id}`}
+                      onClick={() => handleLifeStageClick(chip)}
+                      className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900"
+                    >
+                      {chip.label}
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div className="mt-3 flex flex-wrap items-center gap-4 border-t border-slate-100 pt-2.5 text-[11px] text-slate-600">
-                <span><strong>1.</strong> Describe or speak situation</span>
+              <div className="flex flex-wrap items-center gap-4 border-t border-slate-100 pt-2.5 text-[11px] text-slate-600">
+                <span><strong>1.</strong> Describe, speak, or Quick Form</span>
                 <span><strong>2.</strong> Deterministic rule audit + missing facts</span>
-                <span><strong>3.</strong> Document kit, PDF checklist &amp; official apply link</span>
-                <span className="inline-flex items-center gap-1 text-emerald-700">
-                  <Globe className="h-3 w-3" /> {langMeta.nativeName}
-                </span>
+                <span><strong>3.</strong> Citizen Kit PDF checklist &amp; verified .gov.in link</span>
               </div>
             </div>
           </div>
@@ -1486,6 +1678,12 @@ export default function HomePage() {
                                       {item.state ? ` · ${item.state}` : " · All India"}
                                     </span>
                                     <DeadlineStatusBadge deadline={item.deadline} />
+                                    {isOfficialGovDomain(item.applyUrl || item.sourceUrl) && (
+                                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 ring-1 ring-emerald-200">
+                                        <ShieldCheck className="h-3 w-3" />
+                                        .gov.in
+                                      </span>
+                                    )}
                                   </div>
                                   <button
                                     type="button"
@@ -1601,10 +1799,11 @@ export default function HomePage() {
                                     }
                                     className="min-h-[34px] rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 outline-none"
                                   >
-                                    <option value="NOT_STARTED">Status: Not started</option>
-                                    <option value="APPLIED">Status: Applied</option>
-                                    <option value="APPROVED">Status: Approved</option>
-                                    <option value="REJECTED">Status: Rejected</option>
+                                    {TRACKER_STATUS_OPTIONS.map((opt) => (
+                                      <option key={opt.value} value={opt.value}>
+                                        {opt.label}
+                                      </option>
+                                    ))}
                                   </select>
 
                                   <div className="relative">
@@ -1649,7 +1848,7 @@ export default function HomePage() {
                                           {isCompared ? "Remove from Compare" : "Compare Side-by-Side"}
                                         </button>
                                         <a
-                                          href={checklistPdfUrl(item.schemeId, checkedDocs)}
+                                          href={checklistPdfUrl(item.schemeId, checkedDocs, lang)}
                                           target="_blank"
                                           rel="noreferrer"
                                           onClick={() => setOpenOverflowId(null)}
@@ -1842,6 +2041,14 @@ export default function HomePage() {
           setReportTarget(scheme);
         }}
         onClose={() => setRuleProofState(null)}
+      />
+
+      <RuleLedgerModal
+        open={ruleLedgerState.open}
+        initialSlug={ruleLedgerState.slug}
+        lang={lang}
+        profile={profileSnapshot}
+        onClose={() => setRuleLedgerState({ open: false, slug: null })}
       />
 
       <ReportIssueModal

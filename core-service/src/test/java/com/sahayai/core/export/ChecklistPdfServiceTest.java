@@ -51,8 +51,35 @@ class ChecklistPdfServiceTest {
             assertThat(text).contains("[READY] Bank Passbook");
             assertThat(text).contains("[MISSING] Land Record (RoR / Patta)");
             assertThat(text).contains("[MISSING] Income Certificate");
+            assertThat(text).contains("[Verified .gov.in/.nic.in Domain]");
             assertThat(text).doesNotContain("????");
         }
+    }
+
+    @Test
+    void citizenKitSupportsMultilingualRequestAndGovInVerification() {
+        assertThat(ChecklistPdfService.isOfficialGovDomain("https://pmkisan.gov.in")).isTrue();
+        assertThat(ChecklistPdfService.isOfficialGovDomain("https://scholarships.gov.in/home")).isTrue();
+        assertThat(ChecklistPdfService.isOfficialGovDomain("https://example-unofficial.com")).isFalse();
+
+        SchemeRepository repo = mock(SchemeRepository.class);
+        UUID id = UUID.randomUUID();
+        Scheme scheme = Scheme.builder()
+                .id(id)
+                .slug("pm-vidyalaxmi")
+                .name(Map.of("en", "PM-Vidyalaxmi Education Loan", "hi", "पीएम-विद्यालक्ष्मी शिक्षा ऋण"))
+                .category("student")
+                .level("CENTRAL")
+                .benefits(Map.of("en", "Interest subvention on collateral-free education loans."))
+                .documentsRequired(List.of("Aadhaar Card"))
+                .applyUrl("https://pmvidyalaxmi.co.in/")
+                .sourceCircular("MoE PM-Vidyalaxmi Circular Nov 2024")
+                .build();
+        when(repo.findAllById(List.of(id))).thenReturn(List.of(scheme));
+
+        ChecklistPdfService service = new ChecklistPdfService(repo);
+        byte[] pdfBytes = service.generateChecklistForSchemes(List.of(id), List.of("Aadhaar"), "hi");
+        assertThat(new String(pdfBytes, 0, 5, StandardCharsets.US_ASCII)).isEqualTo("%PDF-");
     }
 
     @Test
