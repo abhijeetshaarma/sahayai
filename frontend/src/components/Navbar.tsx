@@ -40,7 +40,7 @@ import {
 
 export function Navbar() {
   const { user, lang, setLang, logout } = useAuth();
-  const { theme, toggleTheme, fontScale, decreaseFont, increaseFont } = useTheme();
+  const { theme, toggleTheme } = useTheme();
   const pathname = usePathname();
   const t = getUiText(lang);
   const activeLangMeta = getLanguageMeta(lang);
@@ -111,7 +111,6 @@ export function Navbar() {
   const navLinks = [
     { href: "/", label: t.navChat },
     { href: "/schemes", label: t.navSchemes },
-    { href: "/offices", label: t.navOffices },
     { href: "/how-we-decided", label: "How We Decided" },
     { href: "/profile", label: t.navProfile },
   ];
@@ -192,35 +191,6 @@ export function Navbar() {
                 {shortlist.length}
               </span>
             </button>
-
-            <div
-              data-testid="font-scale-controls"
-              className="hidden items-center overflow-hidden rounded-lg border border-slate-200 bg-white sm:inline-flex"
-              role="group"
-              aria-label="Adjust font size"
-            >
-              <button
-                type="button"
-                onClick={decreaseFont}
-                disabled={fontScale === "sm"}
-                aria-label="Decrease text size"
-                title="Decrease text size"
-                className="min-h-[34px] px-2 text-[11px] font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40"
-              >
-                A-
-              </button>
-              <span className="h-4 w-px bg-slate-200" />
-              <button
-                type="button"
-                onClick={increaseFont}
-                disabled={fontScale === "lg"}
-                aria-label="Increase text size"
-                title="Increase text size"
-                className="min-h-[34px] px-2 text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40"
-              >
-                A+
-              </button>
-            </div>
 
             <button
               type="button"

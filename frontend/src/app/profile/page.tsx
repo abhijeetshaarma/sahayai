@@ -3,12 +3,14 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
 import { EligibilityItem, ReminderItem, apiFetch, checklistPdfUrl } from "@/lib/api";
 import { INDIA_STATES_AND_UTS } from "@/lib/states";
-import { Bell, Trash2 } from "lucide-react";
+import { Bell, MapPin, Moon, SlidersHorizontal, Sun, Trash2, Users } from "lucide-react";
 
 export default function ProfilePage() {
   const { user, lang, ready } = useAuth();
+  const { theme, toggleTheme, fontScale, decreaseFont, increaseFont } = useTheme();
   const [profile, setProfile] = useState<Record<string, string>>({});
   const [results, setResults] = useState<EligibilityItem[]>([]);
   const [reminders, setReminders] = useState<ReminderItem[]>([]);
@@ -95,10 +97,150 @@ export default function ProfilePage() {
     }
   };
 
+  const handleClearGuestData = () => {
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("sahayai_checked_docs_v1");
+      localStorage.removeItem("sahayai_digilocker_docs_v1");
+      localStorage.removeItem("sahayai_shortlist_v1");
+      localStorage.removeItem("sahayai_trackers_v1");
+      localStorage.removeItem("sahayai_guest_household_v1");
+      localStorage.removeItem("sahayai_offline_schemes");
+      localStorage.removeItem("sahayai_offline_profile");
+    }
+    setProfile({});
+    setResults([]);
+    setStatusMsg("Local browser profile, checklist & shortlist cleared (DPDP right-to-erasure).");
+  };
+
+  const settingsCard = (
+    <div
+      data-testid="profile-settings-panel"
+      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <SlidersHorizontal className="h-4 w-4 text-emerald-600" />
+          <h2 className="text-base font-bold text-slate-900">
+            Display, Accessibility, Helper Mode &amp; Privacy
+          </h2>
+        </div>
+        <span className="text-xs text-slate-500">
+          Settings moved here to keep the top bar calm &amp; focused
+        </span>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+          <div className="text-xs font-semibold text-slate-700">Text Size (Accessibility)</div>
+          <div
+            data-testid="font-scale-controls"
+            className="inline-flex items-center overflow-hidden rounded-lg border border-slate-300 bg-white"
+            role="group"
+            aria-label="Adjust font size"
+          >
+            <button
+              type="button"
+              onClick={decreaseFont}
+              disabled={fontScale === "sm"}
+              aria-label="Decrease text size"
+              className="min-h-[34px] px-3 text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+            >
+              A-
+            </button>
+            <span className="h-4 w-px bg-slate-200" />
+            <span className="px-2.5 text-[11px] font-medium text-slate-500 uppercase">
+              {fontScale}
+            </span>
+            <span className="h-4 w-px bg-slate-200" />
+            <button
+              type="button"
+              onClick={increaseFont}
+              disabled={fontScale === "lg"}
+              aria-label="Increase text size"
+              className="min-h-[34px] px-3 text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+            >
+              A+
+            </button>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+          <div className="text-xs font-semibold text-slate-700">Color Theme</div>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+          >
+            {theme === "dark" ? (
+              <>
+                <Sun className="h-3.5 w-3.5 text-amber-400" />
+                Switch to Light Mode
+              </>
+            ) : (
+              <>
+                <Moon className="h-3.5 w-3.5 text-slate-700" />
+                Switch to Dark Mode
+              </>
+            )}
+          </button>
+        </div>
+
+        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+          <div className="text-xs font-semibold text-slate-700">CSC Desk &amp; Offices</div>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/intermediary"
+              data-testid="workspace-csc-toggle"
+              className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+            >
+              <Users className="h-3.5 w-3.5" />
+              CSC / Helper Mode
+            </Link>
+            <Link
+              href="/offices"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+            >
+              <MapPin className="h-3.5 w-3.5 text-emerald-600" />
+              Nearest Offices
+            </Link>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+          <div className="text-xs font-semibold text-slate-700">DPDP Privacy Control</div>
+          <button
+            type="button"
+            data-testid="clear-local-data-btn"
+            onClick={handleClearGuestData}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            Clear Local Data
+          </button>
+        </div>
+      </div>
+
+      {statusMsg && !user && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
+          {statusMsg}
+        </div>
+      )}
+    </div>
+  );
+
   if (ready && !user) {
     return (
-      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
-        Please <Link href="/login" className="font-semibold underline">sign in</Link> to manage your citizen profile and deadline reminders.
+      <div className="space-y-6 pb-16">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Settings, Accessibility &amp; Citizen Profile</h1>
+          <p className="text-sm text-slate-600">
+            Customize accessibility and local DPDP privacy controls in Guest Mode, or sign in to sync saved profiles &amp; email reminders.
+          </p>
+        </div>
+        {settingsCard}
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
+          Please <Link href="/login" className="font-semibold underline">sign in</Link> to save persistent citizen profile details and manage scheduled deadline reminders.
+        </div>
       </div>
     );
   }
@@ -108,11 +250,13 @@ export default function ProfilePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Citizen Profile & Reminders</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Citizen Profile, Settings &amp; Reminders</h1>
         <p className="text-sm text-slate-600">
-          Update your profile fields to run deterministic Kleene three-valued eligibility checks.
+          Manage display accessibility, CSC helper mode, and profile fields for deterministic eligibility checks.
         </p>
       </div>
+
+      {settingsCard}
 
       <form onSubmit={handleSaveAndEvaluate} className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:grid-cols-3">
         {[
