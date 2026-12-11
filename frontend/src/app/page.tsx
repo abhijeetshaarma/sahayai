@@ -702,9 +702,30 @@ export default function HomePage() {
   const baselineAnnualCashInr = latestAssistantTurn?.benefitStack?.estimatedAnnualDirectCashInr || 0;
 
   const samplePrompts = [
-    { id: "sample-student", label: t.sample1 },
-    { id: "sample-farmer", label: t.sample2 },
-    { id: "sample-woman", label: t.sample3 },
+    {
+      id: "sample-student",
+      label: t.sample1,
+      query:
+        lang === "en"
+          ? "I am a college student with Rs 1.5 lakh family income looking for scholarships."
+          : t.sample1,
+    },
+    {
+      id: "sample-farmer",
+      label: t.sample2,
+      query:
+        lang === "en"
+          ? "I am a farmer in Odisha with 2 acres land and Rs 1.2 lakh family income."
+          : t.sample2,
+    },
+    {
+      id: "sample-woman",
+      label: t.sample3,
+      query:
+        lang === "en"
+          ? "I am a woman aged 32 in Maharashtra with Rs 1.8 lakh family income."
+          : t.sample3,
+    },
   ];
 
   const understoodEntries = useMemo(
@@ -773,22 +794,23 @@ export default function HomePage() {
   const renderChatInputForm = (compact: boolean) => (
     <div className={compact ? "sticky bottom-14 z-20 md:bottom-3" : ""}>
       <form
+        data-testid="search-bar-form"
         onSubmit={(e) => {
           e.preventDefault();
           void sendMessage();
         }}
-        className={`flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white shadow-sm sm:flex-row sm:items-center ${
-          compact ? "p-2.5 shadow-md" : "p-3 shadow-md ring-1 ring-emerald-100"
+        className={`flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white shadow-sm transition focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-400/70 sm:flex-row sm:items-center ${
+          compact ? "p-2.5 shadow-md" : "p-3 shadow-md ring-1 ring-emerald-100 dark:ring-slate-700"
         }`}
       >
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2 sm:border-r sm:border-slate-200 sm:pr-2 dark:sm:border-slate-700">
           <button
             type="button"
             data-testid="voice-input-btn"
             onClick={startVoiceInput}
             title={listening ? t.voiceStop : `${t.voiceStart} (${langMeta.nativeName})`}
             aria-label="Speak your situation using microphone"
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
+            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition focus-visible:ring-2 focus-visible:ring-emerald-400 ${
               listening
                 ? "border-rose-300 bg-rose-50 text-rose-700"
                 : "border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100"
@@ -798,14 +820,16 @@ export default function HomePage() {
             <span>{listening ? t.voiceStop : t.voiceStart}</span>
           </button>
 
-          <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2 py-2 text-xs">
+          <span className="hidden h-6 w-px bg-slate-200 sm:inline-block dark:bg-slate-700" aria-hidden="true" />
+
+          <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs focus-within:ring-2 focus-within:ring-emerald-400">
             <MapPin className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
             <select
               aria-label="Filter schemes by Indian State or Union Territory"
               data-testid="state-scope-selector"
               value={stateScope}
               onChange={(e) => handleStateScopeChange(e.target.value)}
-              className="max-w-[130px] bg-transparent text-xs font-semibold text-slate-700 outline-none"
+              className="max-w-[130px] bg-transparent text-xs font-semibold text-slate-700 outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
               <option value="">{t.allIndiaState}</option>
               {INDIA_STATES_AND_UTS.map((st) => (
@@ -824,17 +848,17 @@ export default function HomePage() {
           onChange={(e) => setInput(e.target.value)}
           placeholder={t.chatPlaceholder}
           aria-label="Describe your situation or ask about welfare schemes"
-          className="min-h-[44px] flex-1 bg-transparent px-2.5 text-base text-slate-800 outline-none placeholder:text-sm placeholder:text-slate-400"
+          className="min-h-[44px] flex-1 bg-transparent px-2.5 text-base text-slate-900 outline-none placeholder:text-sm placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-emerald-400 dark:text-slate-100 dark:placeholder:text-slate-300"
         />
 
         <button
           type="submit"
           data-testid="send-chat-btn"
           disabled={loading || !input.trim()}
-          className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl px-5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
+          className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl px-5 text-sm font-semibold transition focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 ${
             loading || !input.trim()
-              ? "cursor-not-allowed border border-slate-300 bg-slate-200 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
-              : "bg-[#059669] text-white shadow-xs hover:bg-[#047857] dark:bg-[#10b981] dark:text-slate-950 dark:hover:bg-[#059669]"
+              ? "cursor-not-allowed border border-slate-300 bg-slate-100 text-slate-500 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300"
+              : "bg-[#059669] text-white shadow-xs hover:bg-[#047857] dark:bg-[#10B981] dark:text-[#020617] dark:hover:bg-[#34d399]"
           }`}
         >
           <Send className="h-4 w-4" />
@@ -864,13 +888,13 @@ export default function HomePage() {
         >
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
             <span className="font-bold text-slate-900">
-              Guided 30-Second Quick-Fill (Deterministic Rule Check)
+              Guided 5-Field Quick Form (Deterministic Rule Check)
             </span>
             <span className="text-[11px] text-slate-500">
-              Scope synced with State/UT &amp; deterministic rule engine
+              Scope: {stateScope || "All India"} (synced with State/UT bar above)
             </span>
           </div>
-          <div className="grid gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="grid gap-2.5 sm:grid-cols-5">
             <label className="space-y-1">
               <span className="font-semibold text-slate-700">Age</span>
               <input
@@ -879,7 +903,7 @@ export default function HomePage() {
                 max={110}
                 value={qfAge}
                 onChange={(e) => setQfAge(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500"
+                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-400"
               />
             </label>
             <label className="space-y-1">
@@ -887,27 +911,11 @@ export default function HomePage() {
               <select
                 value={qfGender}
                 onChange={(e) => setQfGender(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500"
+                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
                 <option value="female">Female</option>
                 <option value="male">Male</option>
                 <option value="other">Other</option>
-              </select>
-            </label>
-            <label className="space-y-1">
-              <span className="font-semibold text-slate-700">State / UT</span>
-              <select
-                data-testid="quick-form-state-select"
-                value={stateScope}
-                onChange={(e) => handleStateScopeChange(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500"
-              >
-                <option value="">All India (Central)</option>
-                {INDIA_STATES_AND_UTS.map((st) => (
-                  <option key={st} value={st}>
-                    {st}
-                  </option>
-                ))}
               </select>
             </label>
             <label className="space-y-1">
@@ -1001,14 +1009,18 @@ export default function HomePage() {
             </div>
           )}
 
-          {/* Sample prompts */}
-          <div className="mt-3 flex flex-wrap gap-2">
+          {/* Starter prompt chips — crisp 3-column horizontal row */}
+          <div
+            data-testid="starter-chips-row"
+            className="mt-4 grid grid-cols-1 gap-2 md:grid-cols-3"
+          >
             {samplePrompts.map((s) => (
               <button
                 key={s.id}
                 type="button"
-                onClick={() => void sendMessage(s.label)}
-                className="rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-left text-xs font-medium text-emerald-900 transition hover:bg-emerald-50"
+                data-testid={s.id}
+                onClick={() => void sendMessage(s.query)}
+                className="flex h-full items-center justify-center rounded-xl border border-emerald-200 bg-white px-3 py-2 text-center text-xs font-medium text-emerald-900 transition hover:border-emerald-300 hover:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
                 {s.label}
               </button>
@@ -1020,15 +1032,12 @@ export default function HomePage() {
             data-testid="landing-summary-bar"
             className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white/90 px-4 py-3 text-xs shadow-2xs"
           >
-            <div className="flex flex-wrap items-center gap-2 font-medium text-slate-700">
+            <div className="flex items-center gap-2 font-medium text-slate-700">
               <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" />
               <span>
                 <strong>{coverage.statesCount}</strong> States &amp; UTs ·{" "}
-                <strong>{coverage.schemesCount}</strong> Schemes · <strong>23</strong> Languages
-              </span>
-              <span className="hidden text-slate-400 sm:inline">|</span>
-              <span className="hidden text-slate-500 sm:inline">
-                {coverage.chunksCount} official PDF chunks audited
+                <strong>{coverage.schemesCount}</strong> Schemes · <strong>23</strong> Languages ·{" "}
+                <strong>{coverage.chunksCount}</strong> Audited PDFs
               </span>
             </div>
 
@@ -1037,7 +1046,7 @@ export default function HomePage() {
                 type="button"
                 data-testid="browse-categories-btn"
                 onClick={() => setBrowseCategoriesOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 font-semibold text-slate-800 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 font-semibold text-slate-800 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900 focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
                 <Layers className="h-3.5 w-3.5 text-emerald-600" />
                 Browse 12 Categories
@@ -1046,7 +1055,7 @@ export default function HomePage() {
                 type="button"
                 data-testid="inspect-rule-ledger-btn"
                 onClick={() => setRuleLedgerState({ open: true, slug: "pm-vidyalaxmi" })}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-800 transition hover:bg-emerald-100"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-800 transition hover:bg-emerald-100 focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
                 <Scale className="h-3.5 w-3.5" />
                 Inspect Rule Ledger
@@ -1055,9 +1064,7 @@ export default function HomePage() {
           </div>
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-slate-500">
-            <span>
-              Privacy-first DPDP Guest Mode · Deterministic rule engine with official PDF citations.
-            </span>
+            <span>Privacy-first DPDP Guest Mode</span>
             <div className="flex flex-wrap items-center gap-3">
               <Link href="/offices" className="font-medium text-emerald-700 hover:underline">
                 Nearest CSC &amp; Offices
@@ -1988,10 +1995,19 @@ export default function HomePage() {
           defaultQuery: c.queryTemplate(stateScope),
         }))}
         stateScope={stateScope}
+        lang={lang}
         onSelectCategory={(cat) => {
           setBrowseCategoriesOpen(false);
           setSelectedIntentCategory(cat.categoryFilter);
           setActiveCategoryDrawer(cat);
+        }}
+        onCheckEligibility={(queryText) => {
+          setBrowseCategoriesOpen(false);
+          void sendMessage(queryText);
+        }}
+        onInspectRule={(slug) => {
+          setBrowseCategoriesOpen(false);
+          setRuleLedgerState({ open: true, slug });
         }}
         onClose={() => setBrowseCategoriesOpen(false)}
       />

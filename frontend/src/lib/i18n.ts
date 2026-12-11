@@ -49,9 +49,9 @@ const BASE_EN: Record<string, string> = {
   viewRuleProof: "How We Decided & Sources",
   whatIfBtn: "What-If Simulator",
   allIndiaState: "All India",
-  sample1: "College student, Rs 1.5 lakh family income looking for scholarships",
-  sample2: "Farmer in Odisha with 2 acres land and Rs 1.2 lakh family income",
-  sample3: "Woman aged 32 in Maharashtra with Rs 1.8 lakh family income",
+  sample1: "Student · ₹1.5L family income",
+  sample2: "Odisha farmer · 2 acres, ₹1.2L income",
+  sample3: "Woman, 32 · Maharashtra, ₹1.8L income",
   sample4: "Senior citizen aged 65 with Rs 1 lakh annual family income",
 };
 

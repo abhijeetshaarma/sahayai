@@ -165,3 +165,13 @@
   - `/api/health` (`schemesSeeded: 96`, `chunksIndexed: 97`) and `/health` (`UP`, `chunks_indexed: 97`) healthy.
   - Verified `http://localhost:3000/` SSR HTML contains `landing-summary-bar`, `browse-categories-btn` (`Browse 12 Categories`), `inspect-rule-ledger-btn`, `quick-form-toggle-btn` (`Prefer a guided form? Open Quick Form`), `3` concise starter chips (Student, Farmer, Woman/Family), and NO `featured-schemes-strip`, `quick-explore-grid`, `recently-audited-sources`, or header `font-scale-controls`.
   - Verified `/profile` settings panel (`font-scale-controls`, `workspace-csc-toggle`, `clear-local-data-btn`, `/offices`), `/schemes`, `/how-we-decided` (`DPDP Act 2023`), `/offices`, strict 3-valued student check (`ayushman-bharat-pmjay` not in `ELIGIBLE`), Hindi UTF-8 guest chat (`social_category: SC`), and Checklist PDF export (`%PDF-`).
+
+
+## 20. Final UI/UX & Accessibility Polish Verification (2026-12-12)
+- **Core Service (`mvn verify`):** `80` Surefire unit tests + `1` Testcontainers `CoreServiceIntegrationIT` -> **BUILD SUCCESS** (`49.515 s`, exit code `0`).
+- **AI Service (`ruff check .` & `pytest -v`):** **All checks passed!**; **23 passed, 1 warning in 16.01s**.
+- **Frontend (`npm run lint && npm run build`):** Zero ESLint warnings/errors; production build succeeded cleanly across **12 static routes** (`/` `80.3 kB`, `/profile` `8.12 kB`, `/schemes` `6.02 kB`).
+- **Live Localhost E2E & UI/Accessibility Audit (`:3000`, `:8080`, `:8000`):**
+  - `/api/health` (`96` schemes, `97` chunks) and `/health` (`UP`, `chunks_indexed: 97`) healthy.
+  - Verified SSR HTML + built CSS/JS bundles on `http://localhost:3000/`: `#34d399` `focus-visible` ring styling, `#cbd5e1` dark placeholder contrast, `#10B981` active button token, `search-bar-form` `focus-within:ring-2`, `Switch to Dark Theme` aria/tooltip, Guest Mode `navbar-auth-btn` (`Sign In`), `starter-chips-row` `md:grid-cols-3` with all 3 concise starter chips, deduplicated footer (`36 States & UTs · 96 Schemes · 23 Languages · 97 Audited PDFs` & `Privacy-first DPDP Guest Mode`, zero repeat), `Guided 5-Field Quick Form`, and slide-over drawer triggers (`browse-categories-check-btn` & `rule-ledger-check-eligibility-btn` with `"Check My Eligibility"`).
+  - Live student chat extraction, 5-field deterministic guest evaluation (strict 3-valued check excluding `ayushman-bharat-pmjay`), and `%PDF-` checklist export all passed (`ALL FINAL UI/UX POLISH & LIVE E2E CHECKS PASSED!`).

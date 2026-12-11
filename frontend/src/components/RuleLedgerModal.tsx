@@ -134,12 +134,12 @@ export function RuleLedgerModal({
   return (
     <div
       data-testid="rule-ledger-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex justify-end bg-slate-900/55 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-label="Inspect Rule Ledger and Official Sources"
     >
-      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+      <div className="flex h-full w-full max-w-2xl flex-col overflow-hidden border-l border-slate-200 bg-white shadow-2xl">
         <div className="flex items-start justify-between border-b border-slate-200 px-5 py-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -312,14 +312,14 @@ export function RuleLedgerModal({
             {onRunEligibilityCheck && (activeScheme || evalItem) && (
               <button
                 type="button"
-                data-testid="rule-ledger-test-eligibility-btn"
+                data-testid="rule-ledger-check-eligibility-btn"
                 onClick={() => {
                   onClose();
                   onRunEligibilityCheck(title);
                 }}
-                className="rounded-lg bg-[#059669] px-4 py-1.5 font-semibold text-white hover:bg-[#047857] dark:bg-[#10b981] dark:text-slate-950"
+                className="rounded-lg bg-[#059669] px-4 py-1.5 font-semibold text-white hover:bg-[#047857] focus-visible:ring-2 focus-visible:ring-emerald-400 dark:bg-[#10B981] dark:text-[#020617]"
               >
-                Test Full Eligibility →
+                Check My Eligibility →
               </button>
             )}
             <button
