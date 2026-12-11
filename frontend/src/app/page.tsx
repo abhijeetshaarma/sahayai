@@ -14,6 +14,7 @@ import {
   NearMissInsight,
   ProfileWarning,
   SchemeBenefitBreakdown,
+  TransparencyReport,
   apiFetch,
   checklistPdfUrl,
   deadlineIcsUrl,
@@ -47,6 +48,7 @@ import {
   RotateCcw,
   Scale,
   Send,
+  ChevronDown,
   Share2,
   ShieldCheck,
   SlidersHorizontal,
@@ -284,10 +286,12 @@ export default function HomePage() {
   const [officeCategory, setOfficeCategory] = useState<{ category: string; title: string } | null>(null);
   const [profileSnapshot, setProfileSnapshot] = useState<Record<string, unknown>>({});
   const [coverage, setCoverage] = useState<{ schemesCount: number; chunksCount: number; statesCount: number }>({
-    schemesCount: 96,
-    chunksCount: 97,
+    schemesCount: 135,
+    chunksCount: 136,
     statesCount: 36,
   });
+  const [transparency, setTransparency] = useState<TransparencyReport | null>(null);
+  const [moreToolsOpen, setMoreToolsOpen] = useState(false);
 
   const [checkedDocs, setCheckedDocs] = useState<string[]>([]);
   const [comparedSchemes, setComparedSchemes] = useState<ComparableScheme[]>([]);
@@ -369,7 +373,11 @@ export default function HomePage() {
     Promise.allSettled([
       apiFetch<{ schemesSeeded?: number; chunksIndexed?: number }>("/api/health"),
       apiFetch<string[]>("/api/states"),
-    ]).then(([healthRes, statesRes]) => {
+      apiFetch<TransparencyReport>("/api/transparency"),
+    ]).then(([healthRes, statesRes, trRes]) => {
+      if (trRes.status === "fulfilled") {
+        setTransparency(trRes.value);
+      }
       setCoverage((prev) => ({
         schemesCount:
           healthRes.status === "fulfilled" && typeof healthRes.value.schemesSeeded === "number"
@@ -763,7 +771,7 @@ export default function HomePage() {
       return (
         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-900">
           <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" />
-          Confirmed
+          Confirmed Eligible
         </span>
       );
     }
@@ -771,7 +779,7 @@ export default function HomePage() {
       return (
         <span className="inline-flex items-center gap-1 rounded-full bg-teal-100 px-2.5 py-0.5 text-[11px] font-bold text-teal-900">
           <Sparkles className="h-3.5 w-3.5 text-teal-700" />
-          Likely (Verify 1 item)
+          Almost Eligible · Verify 1 field
         </span>
       );
     }
@@ -779,20 +787,20 @@ export default function HomePage() {
       return (
         <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
           <HelpCircle className="h-3.5 w-3.5 text-amber-700" />
-          Needs info
+          Needs More Info
         </span>
       );
     }
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-slate-200 px-2.5 py-0.5 text-[11px] font-bold text-slate-800">
         <XCircle className="h-3.5 w-3.5 text-slate-600" />
-        Not eligible
+        Not Eligible
       </span>
     );
   };
 
   const renderChatInputForm = (compact: boolean) => (
-    <div className={compact ? "sticky bottom-14 z-20 md:bottom-3" : ""}>
+    <div className={compact ? "sticky bottom-14 z-20 -mx-2 bg-[var(--bg-canvas)]/95 px-2 pb-2 pt-2 backdrop-blur-sm md:bottom-0" : ""}>
       <form
         data-testid="search-bar-form"
         onSubmit={(e) => {
@@ -984,8 +992,10 @@ export default function HomePage() {
     </div>
   );
 
+  const activeStateCoverage = stateScope && transparency?.stateCoverage?.find((s) => s.state === stateScope);
+
   return (
-    <div className="space-y-4 pb-24">
+    <div className="space-y-4 pb-36">
       {/* Compact Hero where Chat Input IS the Hero (collapsed on active chat) */}
       {!hasConversation && (
         <section
@@ -1032,13 +1042,23 @@ export default function HomePage() {
             data-testid="landing-summary-bar"
             className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white/90 px-4 py-3 text-xs shadow-2xs"
           >
-            <div className="flex items-center gap-2 font-medium text-slate-700">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" />
-              <span>
-                <strong>{coverage.statesCount}</strong> States &amp; UTs ·{" "}
-                <strong>{coverage.schemesCount}</strong> Schemes · <strong>23</strong> Languages ·{" "}
-                <strong>{coverage.chunksCount}</strong> Audited PDFs
-              </span>
+            <div className="space-y-0.5 font-medium text-slate-700">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" />
+                <span>
+                  <strong>{coverage.statesCount}</strong> States &amp; UTs ·{" "}
+                  <strong>{coverage.schemesCount}</strong> Schemes · <strong>23</strong> Languages ·{" "}
+                  <strong>{coverage.chunksCount}</strong> Audited PDFs
+                  {activeStateCoverage && (
+                    <span className="ml-1.5 font-semibold text-emerald-800">
+                      ({stateScope}: {activeStateCoverage.stateSchemes} state + {activeStateCoverage.centralSchemes} central = {activeStateCoverage.totalAccessible} accessible)
+                    </span>
+                  )}
+                </span>
+              </div>
+              <p className="pl-6 text-[11px] text-slate-500">
+                Verified catalog updated 2026-12-12; India’s broader central &amp; state welfare landscape spans thousands of schemes.
+              </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -1095,15 +1115,6 @@ export default function HomePage() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              data-testid="open-household-btn"
-              onClick={() => setHouseholdOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              <Users className="h-3.5 w-3.5 text-emerald-600" />
-              Family Members
-            </button>
-            <button
-              type="button"
               data-testid="open-what-if-btn"
               onClick={() => setWhatIfOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-800 shadow-2xs hover:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-emerald-400"
@@ -1120,41 +1131,83 @@ export default function HomePage() {
               <Scale className="h-3.5 w-3.5 text-emerald-600" />
               Rule Ledger
             </button>
+            <div className="relative">
+              <button
+                type="button"
+                data-testid="more-tools-btn"
+                aria-expanded={moreToolsOpen}
+                onClick={() => setMoreToolsOpen((o) => !o)}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-emerald-400"
+              >
+                <span>More Tools</span>
+                <ChevronDown className="h-3.5 w-3.5 text-slate-500" />
+              </button>
+              {moreToolsOpen && (
+                <div
+                  data-testid="more-tools-menu"
+                  className="absolute right-0 top-10 z-30 w-48 space-y-1 rounded-xl border border-slate-200 bg-white p-1.5 text-xs shadow-xl"
+                >
+                  <button
+                    type="button"
+                    data-testid="open-household-btn"
+                    onClick={() => {
+                      setMoreToolsOpen(false);
+                      setHouseholdOpen(true);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left font-medium text-slate-700 hover:bg-emerald-50"
+                  >
+                    <Users className="h-3.5 w-3.5 text-emerald-600" />
+                    Family Members
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="open-master-doc-kit-btn"
+                    onClick={() => {
+                      setMoreToolsOpen(false);
+                      setMasterKitOpen(true);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left font-medium text-amber-900 hover:bg-amber-50"
+                  >
+                    <PackageCheck className="h-3.5 w-3.5 text-amber-700" />
+                    Master Doc Kit
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="open-print-summary-btn"
+                    onClick={() => {
+                      setMoreToolsOpen(false);
+                      setPrintSummaryOpen(true);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left font-medium text-slate-700 hover:bg-emerald-50"
+                  >
+                    <Printer className="h-3.5 w-3.5 text-emerald-600" />
+                    Print Summary
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="open-share-plan-btn"
+                    onClick={() => {
+                      setMoreToolsOpen(false);
+                      setShareOpen(true);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left font-medium text-slate-700 hover:bg-emerald-50"
+                  >
+                    <Share2 className="h-3.5 w-3.5 text-emerald-600" />
+                    Share Plan
+                  </button>
+                </div>
+              )}
+            </div>
             <button
               type="button"
-              data-testid="open-master-doc-kit-btn"
-              onClick={() => setMasterKitOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100"
-            >
-              <PackageCheck className="h-3.5 w-3.5" />
-              Master Doc Kit
-            </button>
-            <button
-              type="button"
-              data-testid="open-print-summary-btn"
-              onClick={() => setPrintSummaryOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              <Printer className="h-3.5 w-3.5 text-emerald-600" />
-              Print Summary
-            </button>
-            <button
-              type="button"
-              data-testid="open-share-plan-btn"
-              onClick={() => setShareOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              <Share2 className="h-3.5 w-3.5 text-emerald-600" />
-              Share Plan
-            </button>
-            <button
-              type="button"
+              data-testid="new-chat-btn"
               onClick={() => {
+                setMoreToolsOpen(false);
                 setTurns([]);
                 setConversationId(null);
                 setError(null);
               }}
-              className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-xs font-medium text-emerald-800 hover:bg-emerald-100"
+              className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-xs font-medium text-emerald-800 hover:bg-emerald-100 focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
               <MessageSquarePlus className="h-3.5 w-3.5" />
               {t.newChat}
@@ -1429,54 +1482,41 @@ export default function HomePage() {
                   </div>
                 )}
 
-                {/* Batched Missing-Fields Collector + Quick Follow-Up */}
-                {needInfoSchemesRaw.length > 0 && (
+                {/* Single Unified Missing-Details & Quick-Unlock Card */}
+                {(needInfoSchemesRaw.length > 0 || turn.nextQuestion) && (
                   <BatchedFollowupCard
                     profile={profileSnapshot}
                     needInfoSchemes={needInfoSchemesRaw}
                     stateScope={stateScope}
                     onApplyBatch={handleBatchProfileApply}
+                    nextQuestion={turn.nextQuestion}
+                    quickQuestionPrompt={
+                      turn.nextQuestion
+                        ? FIELD_QUESTION_PROMPTS[lang]?.[turn.nextQuestion.field] ||
+                          FIELD_QUESTION_PROMPTS.en?.[turn.nextQuestion.field] ||
+                          `Quick tap (${turn.nextQuestion.field.replaceAll("_", " ")}):`
+                        : undefined
+                    }
+                    quickReplyChips={
+                      turn.nextQuestion
+                        ? QUICK_REPLY_CHIPS[lang]?.[turn.nextQuestion.field] ||
+                          QUICK_REPLY_CHIPS.en?.[turn.nextQuestion.field] || [
+                            {
+                              label: "Answer now",
+                              reply: `My ${turn.nextQuestion.field.replaceAll("_", " ")} is `,
+                            },
+                          ]
+                        : undefined
+                    }
+                    onQuickReply={(reply) => {
+                      if (reply.endsWith(" ")) {
+                        setInput(reply);
+                        inputRef.current?.focus();
+                      } else {
+                        void sendMessage(reply);
+                      }
+                    }}
                   />
-                )}
-
-                {turn.nextQuestion && (
-                  <div className="rounded-xl border border-amber-200 bg-amber-50/90 p-3 text-xs text-amber-950">
-                    <div className="font-semibold">
-                      {(FIELD_QUESTION_PROMPTS[lang]?.[turn.nextQuestion.field] ||
-                        FIELD_QUESTION_PROMPTS.en?.[turn.nextQuestion.field] ||
-                        `Confirm ${turn.nextQuestion.field.replaceAll("_", " ")}`)}{" "}
-                      <span className="font-normal text-amber-800">
-                        (unlocks {turn.nextQuestion.schemesUnlocked} {t.unlocksSchemes})
-                      </span>
-                    </div>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {(
-                        QUICK_REPLY_CHIPS[lang]?.[turn.nextQuestion.field] ||
-                        QUICK_REPLY_CHIPS.en?.[turn.nextQuestion.field] || [
-                          {
-                            label: "Answer now",
-                            reply: `My ${turn.nextQuestion.field.replaceAll("_", " ")} is `,
-                          },
-                        ]
-                      ).map((opt) => (
-                        <button
-                          key={opt.label}
-                          type="button"
-                          onClick={() => {
-                            if (opt.reply.endsWith(" ")) {
-                              setInput(opt.reply);
-                              inputRef.current?.focus();
-                            } else {
-                              void sendMessage(opt.reply);
-                            }
-                          }}
-                          className="rounded-full border border-amber-300 bg-white px-3 py-1 text-xs font-medium text-amber-900 hover:bg-amber-100"
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
                 )}
 
                 {/* Intent-Aware Category Filter + Status Tabs */}
@@ -1653,7 +1693,17 @@ export default function HomePage() {
                                 </div>
 
                                 <div>
-                                  <h3 className="text-base font-bold text-slate-900">{title}</h3>
+                                  <h3>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setActionPlanState({ scheme: item, breakdown: br || null })
+                                      }
+                                      className="text-left text-base font-bold text-slate-900 hover:text-emerald-700 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-400"
+                                    >
+                                      {title}
+                                    </button>
+                                  </h3>
                                   <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
                                     <span className="capitalize">{item.category.replaceAll("_", " ")}</span>
                                     <span>·</span>
@@ -1733,7 +1783,7 @@ export default function HomePage() {
                                     className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#059669] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#047857]"
                                   >
                                     <ClipboardList className="h-3.5 w-3.5" />
-                                    Start action plan
+                                    How &amp; Docs Guide
                                   </button>
                                   <button
                                     type="button"

@@ -193,3 +193,15 @@
 - **Frontend (`npm run lint && npm run build`):** Zero ESLint warnings/errors; production build succeeded cleanly across **12 static routes** (`/` `80.9 kB`, `/profile` `8.12 kB`, `/schemes` `6.02 kB`).
 - **Evaluation Harness (`ai-service/scripts/run_eval.py`):** Run `f72203a5-7fc4-4a8b-80a3-d53374615e2d` -> `total_questions: 25`, `retrieval_top5_recall: 1.0`, `eligibility_accuracy: 1.0`, `language_detection_accuracy: 1.0`.
 - **Live Release E2E Verification (`:3000`, `:8080`, `:8000`):** Verified `/actuator/health` (`UP`), `/api/health` (`96` schemes, `97` chunks, `35` offices), `/v3/api-docs` & `/openapi.json`, `/health` (`UP`, `97` chunks), frontend bundle (`iti_diploma`, deduplicated footer copy), `"College student"` (`course_level=undergraduate`, no `graduate` assumption, `< 5 lakhs` -> `499999`, zero `NOT_ELIGIBLE` source leakage, `ayushman-bharat-pmjay` excluded from `ELIGIBLE`), `iti_diploma` What-If guest evaluation (`96` schemes), `%PDF-` checklist export, and authenticated citizen chat + `/api/feedback` (`201`) -> `ALL RELEASE E2E VERIFICATIONS PASSED!`.
+
+## 23. Systematic State-by-State Scheme Ingestion & Results Guide Verification (2026-12-12)
+- **Core Service (`mvn verify`):** `81` Surefire unit tests (`RuleEngineTest`: `59` including `allStatesAndFriendlyRuleTracesEvaluateCleanly`) + `1` Testcontainers `CoreServiceIntegrationIT` (`totalSchemes >= 135`, `stateCoverage = 36`) -> **BUILD SUCCESS** (`50.770 s`, exit code `0`).
+- **AI Service (`ruff check .` & `pytest -v`):** **All checks passed!**; **23 passed, 1 warning in 17.03s**.
+- **Frontend (`npm run lint && npm run build`):** Zero ESLint warnings/errors; production build succeeded cleanly across **12 static routes** (`/` `83.3 kB`, `/schemes` `6.44 kB`, `/profile` `8.12 kB`).
+- **Ingestion & Evaluation Harness:**
+  - `ai-service/scripts/ingest_all.py`: **136 PDFs -> 136 chunks indexed** cleanly in `pgvector` with zero mojibake.
+  - `ai-service/scripts/run_eval.py`: Run `613c479e-0c0e-4d55-b1c4-482f839e9e20` -> `total_questions: 25`, `retrieval_top5_recall: 1.0`, `eligibility_accuracy: 1.0`, `language_detection_accuracy: 1.0`.
+- **Live Localhost Multi-State & UI E2E Verification (`:3000`, `:8080`, `:8000`):**
+  - `/api/health`: `UP` (`schemesSeeded: 135`, `chunksIndexed: 136`, `officesSeeded: 35`); `/api/transparency`: `totalSchemes: 135`, `centralSchemes: 46`, `stateSpecificSchemes: 89`, `statesAndUtsCovered: 36` (`min stateSchemes: 2`, `max: 19`).
+  - Tamil Nadu female UG student check: `pudhumai-penn-tn=ELIGIBLE` with clean rule trace (`['State Domicile: Tamil Nadu', 'Occupation: Student', 'Gender: Female', 'Age: 20 (within [17, 25])']`, zero `∈`/`∉`), plus multi-state evaluations verified across `Kerala` (`life-mission-kerala`, `karunya-arogya-kerala`), `Bihar` (`kanya-utthan-bihar`), `Assam` (`svayem-assam`), `Odisha`, and `Delhi` (`jai-bhim-mukhyamantri-pratibha-delhi`).
+  - Checklist PDF (`24,136` bytes `%PDF-`), `.ics` export (`BEGIN:VCALENDAR`), and SSR checks across `/`, `/schemes`, `/offices`, `/how-we-decided`, `/intermediary` (`200 OK`, zero `?????`) all passed (`ALL LIVE MULTI-STATE, PDF, ICS & UI E2E CHECKS PASSED!`).

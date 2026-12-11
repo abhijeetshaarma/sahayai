@@ -205,9 +205,9 @@ public final class ConditionNode implements RuleNode {
         } else {
             String actualDisplay = formatFieldValue(field, actual);
             if ("between".equals(op) && effective == TruthValue.TRUE && !negated) {
-                summary = label + ": " + actualDisplay + " ∈ " + expectedDisplay;
-            } else if ("in".equals(op) && effective == TruthValue.TRUE && !negated) {
-                summary = label + ": " + actualDisplay + " ∈ " + expectedDisplay;
+                summary = label + ": " + actualDisplay + " (within " + expectedDisplay + ")";
+            } else if (("in".equals(op) || "eq".equals(op)) && effective == TruthValue.TRUE && !negated) {
+                summary = label + ": " + actualDisplay;
             } else if (effective == TruthValue.TRUE) {
                 summary = label + ": " + actualDisplay + " " + symbolForOperator(op, negated) + " " + expectedDisplay;
             } else {
@@ -243,7 +243,7 @@ public final class ConditionNode implements RuleNode {
             case "annual_income" -> "Family Annual Income";
             case "gender" -> "Gender";
             case "social_category" -> "Social Category";
-            case "course_level" -> "Current Course Level";
+            case "course_level" -> "Course Level";
             case "notified_institution" -> "Notified Institution Admission";
             case "secc_bpl_eligible" -> "SECC / BPL / Ration Card";
             case "pregnant_lactating" -> "Pregnant / Lactating Mother";
@@ -276,7 +276,37 @@ public final class ConditionNode implements RuleNode {
         if (val instanceof Boolean b) {
             return b ? "Yes" : "No";
         }
-        return val.toString().replace('_', ' ');
+        return humanizeToken(val.toString());
+    }
+
+    private static String humanizeToken(String raw) {
+        String clean = raw.trim().replace('_', ' ');
+        if (clean.isEmpty()) {
+            return clean;
+        }
+        String low = clean.toLowerCase(Locale.ROOT);
+        if (Set.of("sc", "st", "obc", "ews", "iti", "bpl", "nri").contains(low)) {
+            return low.toUpperCase(Locale.ROOT);
+        }
+        if ("higher secondary".equals(low)) {
+            return "Higher Secondary";
+        }
+        if ("diploma iti".equals(low)) {
+            return "Diploma / ITI";
+        }
+        String[] parts = clean.split("\\s+");
+        StringBuilder sb = new StringBuilder();
+        for (String p : parts) {
+            if (p.isEmpty()) continue;
+            if (sb.length() > 0) sb.append(' ');
+            String pl = p.toLowerCase(Locale.ROOT);
+            if (Set.of("sc", "st", "obc", "ews", "iti").contains(pl)) {
+                sb.append(pl.toUpperCase(Locale.ROOT));
+            } else {
+                sb.append(Character.toUpperCase(p.charAt(0))).append(p.substring(1));
+            }
+        }
+        return sb.toString();
     }
 
     private static String formatCompactInr(BigDecimal amount) {
@@ -314,9 +344,9 @@ public final class ConditionNode implements RuleNode {
                 case "lte" -> ">";
                 case "gt" -> "≤";
                 case "gte" -> "<";
-                case "in" -> "∉";
-                case "not_in" -> "∈";
-                case "between" -> "∉";
+                case "in" -> "not in";
+                case "not_in" -> "in";
+                case "between" -> "outside";
                 default -> "not " + op;
             };
         }
@@ -327,9 +357,9 @@ public final class ConditionNode implements RuleNode {
             case "lte" -> "≤";
             case "gt" -> ">";
             case "gte" -> "≥";
-            case "in" -> "∈";
-            case "not_in" -> "∉";
-            case "between" -> "∈";
+            case "in" -> "in";
+            case "not_in" -> "not in";
+            case "between" -> "within";
             case "exists" -> "present";
             default -> op;
         };

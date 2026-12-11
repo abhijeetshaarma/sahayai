@@ -11,7 +11,7 @@ SahayAI uses a two-backend microservice architecture separating deterministic, t
 [ core-service: Spring Boot 3 (Java 21) ] <-----> [ PostgreSQL 16 + pgvector ]
   - Auth (JWT + Refresh, BCrypt, RBAC)                   ^
   - Citizen Profiles (19 validated fields)               |
-  - Pan-India Scheme Catalog (96 schemes, 36 States/UTs) |
+  - Pan-India Scheme Catalog (135 schemes, 36 States/UTs) |
   - Kleene 3-Valued Rule Engine + Benefit Stacker        |
   - RuleCheckTrace, IntentClassifier & NearMissService   |
   - Guest Eval/Chat, Checklist PDF/Print, Offices (35)   |
@@ -19,7 +19,7 @@ SahayAI uses a two-backend microservice architecture separating deterministic, t
           |  Internal REST (X-Internal-API-Key)          |
           v                                              |
 [ ai-service: FastAPI (Python 3.12) ] -------------------+
-  - Ingestion (PyMuPDF + Tesseract OCR -> 97 PDF chunks)
+  - Ingestion (PyMuPDF + Tesseract OCR -> 136 PDF chunks)
   - Embeddings (intfloat/multilingual-e5-small, 384-d)
   - Hybrid Retrieval (pgvector HNSW + tsvector GIN + RRF)
   - Multi-Script Unicode Language Detection (23 languages)

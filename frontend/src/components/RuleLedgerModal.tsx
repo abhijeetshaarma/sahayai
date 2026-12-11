@@ -68,7 +68,7 @@ export function RuleLedgerModal({
     if (!open) return;
     Promise.allSettled([
       apiFetch<TransparencyReport>("/api/transparency"),
-      apiFetch<{ content: SchemeItem[] }>("/api/schemes?size=100"),
+      apiFetch<{ content: SchemeItem[] }>("/api/schemes?size=200"),
       apiFetch<EvaluateProfileResponse>("/api/schemes/evaluate-guest", {
         method: "POST",
         body: JSON.stringify(profile || {}),

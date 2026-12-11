@@ -5091,5 +5091,2675 @@
       ]
     },
     "details": "Odisha BOCW Board housing grant enabling registered construction workers without permanent pucca houses to build weather-safe pucca homes."
+  },
+  {
+    "slug": "pm-kusum",
+    "name": {
+      "en": "PM-KUSUM Solar Agricultural Pumps Scheme",
+      "hi": "पीएम-कुसुम सौर कृषि पंप योजना",
+      "or": "PM-KUSUM Solar Agricultural Pumps Scheme"
+    },
+    "category": "farmer",
+    "level": "CENTRAL",
+    "state": null,
+    "benefits": {
+      "en": "Central financial assistance (up to 30%-60% subsidy shared with states) for standalone solar irrigation pumps and grid-connected agricultural feeders.",
+      "hi": "Central financial assistance (up to 30%-60% subsidy shared with states) for standalone solar irrigation pumps and grid-connected agricultural feeders.",
+      "or": "Central financial assistance (up to 30%-60% subsidy shared with states) for standalone solar irrigation pumps and grid-connected agricultural feeders."
+    },
+    "benefit_summary": "Central financial assistance (up to 30%-60% subsidy shared with states) for standalone solar irrigation pumps and grid-connected agricultural feeders.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Land Record / Patta (RoR)",
+      "Bank Passbook",
+      "Passport Photograph"
+    ],
+    "deadline": null,
+    "apply_url": "https://pmkusum.mnre.gov.in/",
+    "source_url": "https://pmkusum.mnre.gov.in/",
+    "official_source": "Ministry of New and Renewable Energy (MNRE)",
+    "last_verified": "2026-12-12",
+    "source_circular": "MNRE PM-KUSUM Component A/B/C Guidelines",
+    "active": true,
+    "min_age": 18,
+    "max_age": null,
+    "allowed_states": [
+      "ALL"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": null,
+    "occupation_tags": [
+      "farmer"
+    ],
+    "rule": {
+      "all": [
+        {
+          "field": "occupation",
+          "op": "eq",
+          "value": "farmer"
+        },
+        {
+          "field": "land_acres",
+          "op": "gt",
+          "value": 0
+        },
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 18
+        }
+      ]
+    }
+  },
+  {
+    "slug": "stand-up-india",
+    "name": {
+      "en": "Stand Up India Greenfield Enterprise Loan",
+      "hi": "स्टैंड अप इंडिया उद्यम ऋण योजना",
+      "or": "Stand Up India Greenfield Enterprise Loan"
+    },
+    "category": "business",
+    "level": "CENTRAL",
+    "state": null,
+    "benefits": {
+      "en": "Composite bank loans from Rs 10 lakh to Rs 1 Crore for SC/ST and/or women entrepreneurs launching first-time greenfield manufacturing, services, or trading enterprises.",
+      "hi": "Composite bank loans from Rs 10 lakh to Rs 1 Crore for SC/ST and/or women entrepreneurs launching first-time greenfield manufacturing, services, or trading enterprises.",
+      "or": "Composite bank loans from Rs 10 lakh to Rs 1 Crore for SC/ST and/or women entrepreneurs launching first-time greenfield manufacturing, services, or trading enterprises."
+    },
+    "benefit_summary": "Composite bank loans from Rs 10 lakh to Rs 1 Crore for SC/ST and/or women entrepreneurs launching first-time greenfield manufacturing, services, or trading enterprises.",
+    "documents_required": [
+      "Aadhaar Card",
+      "PAN Card",
+      "Caste / Category Certificate",
+      "Business Project Report",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://www.standupmitra.in/",
+    "source_url": "https://www.standupmitra.in/",
+    "official_source": "Department of Financial Services, Ministry of Finance",
+    "last_verified": "2026-12-12",
+    "source_circular": "DFS Stand-Up India Scheme Guidelines",
+    "active": true,
+    "min_age": 18,
+    "max_age": null,
+    "allowed_states": [
+      "ALL"
+    ],
+    "allowed_categories": [
+      "SC",
+      "ST",
+      "GENERAL",
+      "OBC",
+      "EWS"
+    ],
+    "max_income": null,
+    "occupation_tags": [
+      "self_employed",
+      "unemployed"
+    ],
+    "rule": {
+      "all": [
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 18
+        },
+        {
+          "any": [
+            {
+              "field": "social_category",
+              "op": "in",
+              "value": [
+                "SC",
+                "ST"
+              ]
+            },
+            {
+              "field": "gender",
+              "op": "eq",
+              "value": "female"
+            }
+          ]
+        },
+        {
+          "field": "occupation",
+          "op": "in",
+          "value": [
+            "self_employed",
+            "unemployed",
+            "farmer"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "sukanya-samriddhi-yojana",
+    "name": {
+      "en": "Sukanya Samriddhi Yojana (SSY) Girl Child Account",
+      "hi": "सुकन्या समृद्धि योजना",
+      "or": "Sukanya Samriddhi Yojana (SSY) Girl Child Account"
+    },
+    "category": "women",
+    "level": "CENTRAL",
+    "state": null,
+    "benefits": {
+      "en": "Government-backed high-interest long-term tax-exempt savings account opened for resident girl children under 10 years of age.",
+      "hi": "Government-backed high-interest long-term tax-exempt savings account opened for resident girl children under 10 years of age.",
+      "or": "Government-backed high-interest long-term tax-exempt savings account opened for resident girl children under 10 years of age."
+    },
+    "benefit_summary": "Government-backed high-interest long-term tax-exempt savings account opened for resident girl children under 10 years of age.",
+    "documents_required": [
+      "Girl Child Birth Certificate",
+      "Guardian Aadhaar Card",
+      "Guardian PAN Card",
+      "Address Proof"
+    ],
+    "deadline": null,
+    "apply_url": "https://www.nsiindia.gov.in/",
+    "source_url": "https://www.nsiindia.gov.in/",
+    "official_source": "Ministry of Finance / National Savings Institute",
+    "last_verified": "2026-12-12",
+    "source_circular": "NSI Sukanya Samriddhi Account Rules",
+    "active": true,
+    "min_age": null,
+    "max_age": 9,
+    "allowed_states": [
+      "ALL"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": null,
+    "occupation_tags": [],
+    "rule": {
+      "all": [
+        {
+          "field": "gender",
+          "op": "eq",
+          "value": "female"
+        },
+        {
+          "field": "age",
+          "op": "lt",
+          "value": 10
+        }
+      ]
+    }
+  },
+  {
+    "slug": "pm-matsya-sampada",
+    "name": {
+      "en": "Pradhan Mantri Matsya Sampada Yojana (PMMSY)",
+      "hi": "प्रधानमंत्री मत्स्य संपदा योजना",
+      "or": "Pradhan Mantri Matsya Sampada Yojana (PMMSY)"
+    },
+    "category": "farmer",
+    "level": "CENTRAL",
+    "state": null,
+    "benefits": {
+      "en": "Financial subsidy (40% General, 60% SC/ST/Women) for aquaculture ponds, cold chain, fishing inputs, and livelihood support.",
+      "hi": "Financial subsidy (40% General, 60% SC/ST/Women) for aquaculture ponds, cold chain, fishing inputs, and livelihood support.",
+      "or": "Financial subsidy (40% General, 60% SC/ST/Women) for aquaculture ponds, cold chain, fishing inputs, and livelihood support."
+    },
+    "benefit_summary": "Financial subsidy (40% General, 60% SC/ST/Women) for aquaculture ponds, cold chain, fishing inputs, and livelihood support.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Fisher / Aquaculture ID",
+      "Bank Passbook",
+      "Land / Pond Lease Document"
+    ],
+    "deadline": null,
+    "apply_url": "https://dof.gov.in/pmmsy",
+    "source_url": "https://dof.gov.in/pmmsy",
+    "official_source": "Department of Fisheries, Ministry of Fisheries, Animal Husbandry & Dairying",
+    "last_verified": "2026-12-12",
+    "source_circular": "DoF PMMSY Operational Guidelines",
+    "active": true,
+    "min_age": 18,
+    "max_age": null,
+    "allowed_states": [
+      "ALL"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": null,
+    "occupation_tags": [
+      "farmer",
+      "self_employed",
+      "labourer"
+    ],
+    "rule": {
+      "all": [
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 18
+        },
+        {
+          "field": "occupation",
+          "op": "in",
+          "value": [
+            "farmer",
+            "self_employed",
+            "labourer"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "pm-daksh",
+    "name": {
+      "en": "PM-DAKSH Skilling & Stipend Scheme",
+      "hi": "पीएम-दक्ष कौशल विकास योजना",
+      "or": "PM-DAKSH Skilling & Stipend Scheme"
+    },
+    "category": "skilling",
+    "level": "CENTRAL",
+    "state": null,
+    "benefits": {
+      "en": "Free NSQF-aligned skill training, upskilling, and monthly trainee stipend (Rs 1,000-Rs 1,500) for SC, OBC, EWS, DNT, and Safai Mitra youth aged 18-45.",
+      "hi": "Free NSQF-aligned skill training, upskilling, and monthly trainee stipend (Rs 1,000-Rs 1,500) for SC, OBC, EWS, DNT, and Safai Mitra youth aged 18-45.",
+      "or": "Free NSQF-aligned skill training, upskilling, and monthly trainee stipend (Rs 1,000-Rs 1,500) for SC, OBC, EWS, DNT, and Safai Mitra youth aged 18-45."
+    },
+    "benefit_summary": "Free NSQF-aligned skill training, upskilling, and monthly trainee stipend (Rs 1,000-Rs 1,500) for SC, OBC, EWS, DNT, and Safai Mitra youth aged 18-45.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Caste / Category Certificate",
+      "Income Certificate",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://pmdaksh.dosje.gov.in/",
+    "source_url": "https://pmdaksh.dosje.gov.in/",
+    "official_source": "Ministry of Social Justice and Empowerment (MoSJE)",
+    "last_verified": "2026-12-12",
+    "source_circular": "MoSJE PM-DAKSH Revised Guidelines",
+    "active": true,
+    "min_age": 18,
+    "max_age": 45,
+    "allowed_states": [
+      "ALL"
+    ],
+    "allowed_categories": [
+      "SC",
+      "OBC",
+      "EWS"
+    ],
+    "max_income": 300000,
+    "occupation_tags": [
+      "unemployed",
+      "student",
+      "labourer"
+    ],
+    "rule": {
+      "all": [
+        {
+          "field": "age",
+          "op": "between",
+          "value": [
+            18,
+            45
+          ]
+        },
+        {
+          "field": "social_category",
+          "op": "in",
+          "value": [
+            "SC",
+            "OBC",
+            "EWS"
+          ]
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 300000
+        }
+      ]
+    }
+  },
+  {
+    "slug": "national-overseas-scholarship-sc",
+    "name": {
+      "en": "National Overseas Scholarship for SC Students",
+      "hi": "अनुसूचित जाति छात्रों के लिए राष्ट्रीय प्रवासी छात्रवृत्ति",
+      "or": "National Overseas Scholarship for SC Students"
+    },
+    "category": "student",
+    "level": "CENTRAL",
+    "state": null,
+    "benefits": {
+      "en": "Full tuition fees, annual maintenance allowance ($15,400/yr), visa/airfare, and contingency support for Master's/PhD studies abroad.",
+      "hi": "Full tuition fees, annual maintenance allowance ($15,400/yr), visa/airfare, and contingency support for Master's/PhD studies abroad.",
+      "or": "Full tuition fees, annual maintenance allowance ($15,400/yr), visa/airfare, and contingency support for Master's/PhD studies abroad."
+    },
+    "benefit_summary": "Full tuition fees, annual maintenance allowance ($15,400/yr), visa/airfare, and contingency support for Master's/PhD studies abroad.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Caste / Category Certificate",
+      "Income Certificate",
+      "Foreign University Admission Offer",
+      "Previous Marksheets"
+    ],
+    "deadline": "2026-10-31",
+    "apply_url": "https://nosmsje.gov.in/",
+    "source_url": "https://nosmsje.gov.in/",
+    "official_source": "Ministry of Social Justice and Empowerment (MoSJE)",
+    "last_verified": "2026-12-12",
+    "source_circular": "MoSJE National Overseas Scholarship Scheme",
+    "active": true,
+    "min_age": null,
+    "max_age": 35,
+    "allowed_states": [
+      "ALL"
+    ],
+    "allowed_categories": [
+      "SC"
+    ],
+    "max_income": 800000,
+    "occupation_tags": [
+      "student"
+    ],
+    "rule": {
+      "all": [
+        {
+          "field": "occupation",
+          "op": "eq",
+          "value": "student"
+        },
+        {
+          "field": "social_category",
+          "op": "eq",
+          "value": "SC"
+        },
+        {
+          "field": "age",
+          "op": "lte",
+          "value": 35
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 800000
+        },
+        {
+          "field": "course_level",
+          "op": "in",
+          "value": [
+            "postgraduate",
+            "phd"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "andaman-senior-citizen-pension",
+    "name": {
+      "en": "Andaman & Nicobar UT Old Age & Widow Financial Assistance",
+      "hi": "Andaman & Nicobar UT Old Age & Widow Financial Assistance",
+      "or": "Andaman & Nicobar UT Old Age & Widow Financial Assistance"
+    },
+    "category": "senior_citizen",
+    "level": "STATE",
+    "state": "Andaman and Nicobar Islands",
+    "benefits": {
+      "en": "Monthly social security pension (Rs 2,500/month) for destitute senior citizens, widows, and persons with disabilities residing in Andaman & Nicobar Islands.",
+      "hi": "Monthly social security pension (Rs 2,500/month) for destitute senior citizens, widows, and persons with disabilities residing in Andaman & Nicobar Islands.",
+      "or": "Monthly social security pension (Rs 2,500/month) for destitute senior citizens, widows, and persons with disabilities residing in Andaman & Nicobar Islands."
+    },
+    "benefit_summary": "Monthly social security pension (Rs 2,500/month) for destitute senior citizens, widows, and persons with disabilities residing in Andaman & Nicobar Islands.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Domicile / Residence Certificate",
+      "Age Proof",
+      "Income Certificate",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://andaman.gov.in/",
+    "source_url": "https://andaman.gov.in/",
+    "official_source": "Department of Social Welfare, A&N Administration",
+    "last_verified": "2026-12-12",
+    "source_circular": "A&N Social Welfare Pension Order",
+    "active": true,
+    "min_age": 60,
+    "max_age": null,
+    "allowed_states": [
+      "Andaman and Nicobar Islands"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 150000,
+    "occupation_tags": [],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Andaman and Nicobar Islands"
+        },
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 60
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 150000
+        }
+      ]
+    }
+  },
+  {
+    "slug": "jagananna-vidya-deevena-ap",
+    "name": {
+      "en": "Post-Matric Tuition Fee Reimbursement (Vidya Deevena, AP)",
+      "hi": "Post-Matric Tuition Fee Reimbursement (Vidya Deevena, AP)",
+      "or": "Post-Matric Tuition Fee Reimbursement (Vidya Deevena, AP)"
+    },
+    "category": "student",
+    "level": "STATE",
+    "state": "Andhra Pradesh",
+    "benefits": {
+      "en": "Full post-matric college tuition and exam fee reimbursement credited via JnanaBhumi for ITI, Polytechnic, Degree, and PG students from low-income families.",
+      "hi": "Full post-matric college tuition and exam fee reimbursement credited via JnanaBhumi for ITI, Polytechnic, Degree, and PG students from low-income families.",
+      "or": "Full post-matric college tuition and exam fee reimbursement credited via JnanaBhumi for ITI, Polytechnic, Degree, and PG students from low-income families."
+    },
+    "benefit_summary": "Full post-matric college tuition and exam fee reimbursement credited via JnanaBhumi for ITI, Polytechnic, Degree, and PG students from low-income families.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Income Certificate",
+      "Caste / Category Certificate",
+      "College Admission Receipt",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://jnanabhumi.ap.gov.in/",
+    "source_url": "https://jnanabhumi.ap.gov.in/",
+    "official_source": "Government of Andhra Pradesh — JnanaBhumi",
+    "last_verified": "2026-12-12",
+    "source_circular": "AP Higher Education Fee Reimbursement GO",
+    "active": true,
+    "min_age": 15,
+    "max_age": null,
+    "allowed_states": [
+      "Andhra Pradesh"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 250000,
+    "occupation_tags": [
+      "student"
+    ],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Andhra Pradesh"
+        },
+        {
+          "field": "occupation",
+          "op": "eq",
+          "value": "student"
+        },
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 15
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 250000
+        }
+      ]
+    }
+  },
+  {
+    "slug": "dulari-kanya-arunachal",
+    "name": {
+      "en": "Dulari Kanya Scheme (Arunachal Pradesh)",
+      "hi": "Dulari Kanya Scheme (Arunachal Pradesh)",
+      "or": "Dulari Kanya Scheme (Arunachal Pradesh)"
+    },
+    "category": "women",
+    "level": "STATE",
+    "state": "Arunachal Pradesh",
+    "benefits": {
+      "en": "Rs 20,000 fixed-deposit incentive in the name of girl children born in government hospitals/health centres, encashable at age 18 upon completing Class 10.",
+      "hi": "Rs 20,000 fixed-deposit incentive in the name of girl children born in government hospitals/health centres, encashable at age 18 upon completing Class 10.",
+      "or": "Rs 20,000 fixed-deposit incentive in the name of girl children born in government hospitals/health centres, encashable at age 18 upon completing Class 10."
+    },
+    "benefit_summary": "Rs 20,000 fixed-deposit incentive in the name of girl children born in government hospitals/health centres, encashable at age 18 upon completing Class 10.",
+    "documents_required": [
+      "Birth Certificate",
+      "Institutional Delivery Record",
+      "Parents Aadhaar Card",
+      "Domicile / Residence Certificate",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://www.arunachal.gov.in/",
+    "source_url": "https://www.arunachal.gov.in/",
+    "official_source": "Department of Health & Family Welfare, Arunachal Pradesh",
+    "last_verified": "2026-12-12",
+    "source_circular": "Arunachal Pradesh Dulari Kanya Circular",
+    "active": true,
+    "min_age": null,
+    "max_age": 18,
+    "allowed_states": [
+      "Arunachal Pradesh"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": null,
+    "occupation_tags": [],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Arunachal Pradesh"
+        },
+        {
+          "field": "gender",
+          "op": "eq",
+          "value": "female"
+        },
+        {
+          "field": "age",
+          "op": "lte",
+          "value": 18
+        }
+      ]
+    }
+  },
+  {
+    "slug": "svayem-assam",
+    "name": {
+      "en": "Swami Vivekananda Assam Youth Empowerment (SVAYEM)",
+      "hi": "Swami Vivekananda Assam Youth Empowerment (SVAYEM)",
+      "or": "Swami Vivekananda Assam Youth Empowerment (SVAYEM)"
+    },
+    "category": "business",
+    "level": "STATE",
+    "state": "Assam",
+    "benefits": {
+      "en": "Up to Rs 50,000 seed capital grant per entrepreneur (up to Rs 2 lakh per group) to establish self-employment and micro-enterprises in Assam.",
+      "hi": "Up to Rs 50,000 seed capital grant per entrepreneur (up to Rs 2 lakh per group) to establish self-employment and micro-enterprises in Assam.",
+      "or": "Up to Rs 50,000 seed capital grant per entrepreneur (up to Rs 2 lakh per group) to establish self-employment and micro-enterprises in Assam."
+    },
+    "benefit_summary": "Up to Rs 50,000 seed capital grant per entrepreneur (up to Rs 2 lakh per group) to establish self-employment and micro-enterprises in Assam.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Domicile / Residence Certificate",
+      "Income Certificate",
+      "Business Proposal",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://assam.gov.in/",
+    "source_url": "https://assam.gov.in/",
+    "official_source": "Industries & Commerce Department, Government of Assam",
+    "last_verified": "2026-12-12",
+    "source_circular": "Assam Re-imagined SVAYEM Guidelines",
+    "active": true,
+    "min_age": 18,
+    "max_age": 40,
+    "allowed_states": [
+      "Assam"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 300000,
+    "occupation_tags": [
+      "self_employed",
+      "unemployed"
+    ],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Assam"
+        },
+        {
+          "field": "occupation",
+          "op": "in",
+          "value": [
+            "self_employed",
+            "unemployed"
+          ]
+        },
+        {
+          "field": "age",
+          "op": "between",
+          "value": [
+            18,
+            40
+          ]
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 300000
+        }
+      ]
+    }
+  },
+  {
+    "slug": "kanya-utthan-bihar",
+    "name": {
+      "en": "Mukhyamantri Kanya Utthan Yojana (Bihar)",
+      "hi": "Mukhyamantri Kanya Utthan Yojana (Bihar)",
+      "or": "Mukhyamantri Kanya Utthan Yojana (Bihar)"
+    },
+    "category": "student",
+    "level": "STATE",
+    "state": "Bihar",
+    "benefits": {
+      "en": "Cumulative lifecycle incentives including Rs 25,000 upon Class 12 pass (unmarried girls) and Rs 50,000 upon Graduation from recognized Bihar institutions.",
+      "hi": "Cumulative lifecycle incentives including Rs 25,000 upon Class 12 pass (unmarried girls) and Rs 50,000 upon Graduation from recognized Bihar institutions.",
+      "or": "Cumulative lifecycle incentives including Rs 25,000 upon Class 12 pass (unmarried girls) and Rs 50,000 upon Graduation from recognized Bihar institutions."
+    },
+    "benefit_summary": "Cumulative lifecycle incentives including Rs 25,000 upon Class 12 pass (unmarried girls) and Rs 50,000 upon Graduation from recognized Bihar institutions.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Domicile / Residence Certificate",
+      "Graduation / Class 12 Marksheet",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://medhasoft.bihar.gov.in/",
+    "source_url": "https://medhasoft.bihar.gov.in/",
+    "official_source": "Department of Education, Government of Bihar",
+    "last_verified": "2026-12-12",
+    "source_circular": "Bihar Medhasoft MKUY Notification",
+    "active": true,
+    "min_age": 16,
+    "max_age": 30,
+    "allowed_states": [
+      "Bihar"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": null,
+    "occupation_tags": [
+      "student"
+    ],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Bihar"
+        },
+        {
+          "field": "occupation",
+          "op": "eq",
+          "value": "student"
+        },
+        {
+          "field": "gender",
+          "op": "eq",
+          "value": "female"
+        },
+        {
+          "field": "age",
+          "op": "between",
+          "value": [
+            16,
+            30
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "chandigarh-post-matric-sc-scholarship",
+    "name": {
+      "en": "Chandigarh UT Post-Matric Student Financial Assistance",
+      "hi": "Chandigarh UT Post-Matric Student Financial Assistance",
+      "or": "Chandigarh UT Post-Matric Student Financial Assistance"
+    },
+    "category": "student",
+    "level": "STATE",
+    "state": "Chandigarh",
+    "benefits": {
+      "en": "Maintenance allowance and compulsory tuition fee reimbursement for economically weaker & SC students domiciled in Chandigarh.",
+      "hi": "Maintenance allowance and compulsory tuition fee reimbursement for economically weaker & SC students domiciled in Chandigarh.",
+      "or": "Maintenance allowance and compulsory tuition fee reimbursement for economically weaker & SC students domiciled in Chandigarh."
+    },
+    "benefit_summary": "Maintenance allowance and compulsory tuition fee reimbursement for economically weaker & SC students domiciled in Chandigarh.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Income Certificate",
+      "Caste / Category Certificate",
+      "Bonafide Student Certificate",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://chandigarh.gov.in/",
+    "source_url": "https://chandigarh.gov.in/",
+    "official_source": "Department of Social Welfare, Chandigarh Administration",
+    "last_verified": "2026-12-12",
+    "source_circular": "Chandigarh UT Post-Matric Guidelines",
+    "active": true,
+    "min_age": null,
+    "max_age": null,
+    "allowed_states": [
+      "Chandigarh"
+    ],
+    "allowed_categories": [
+      "SC",
+      "ST",
+      "OBC",
+      "EWS"
+    ],
+    "max_income": 250000,
+    "occupation_tags": [
+      "student"
+    ],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Chandigarh"
+        },
+        {
+          "field": "occupation",
+          "op": "eq",
+          "value": "student"
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 250000
+        },
+        {
+          "field": "social_category",
+          "op": "in",
+          "value": [
+            "SC",
+            "ST",
+            "OBC",
+            "EWS"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "krishak-unnati-chhattisgarh",
+    "name": {
+      "en": "Chhattisgarh Krishak Unnati Yojana (Input Subsidy)",
+      "hi": "Chhattisgarh Krishak Unnati Yojana (Input Subsidy)",
+      "or": "Chhattisgarh Krishak Unnati Yojana (Input Subsidy)"
+    },
+    "category": "farmer",
+    "level": "STATE",
+    "state": "Chhattisgarh",
+    "benefits": {
+      "en": "Direct input assistance (up to Rs 19,257 per acre differential support over MSP for paddy growers) transferred to registered Chhattisgarh farmers.",
+      "hi": "Direct input assistance (up to Rs 19,257 per acre differential support over MSP for paddy growers) transferred to registered Chhattisgarh farmers.",
+      "or": "Direct input assistance (up to Rs 19,257 per acre differential support over MSP for paddy growers) transferred to registered Chhattisgarh farmers."
+    },
+    "benefit_summary": "Direct input assistance (up to Rs 19,257 per acre differential support over MSP for paddy growers) transferred to registered Chhattisgarh farmers.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Land Record / Patta (RoR)",
+      "Kisan Registration Receipt",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://agriportal.cg.nic.in/",
+    "source_url": "https://agriportal.cg.nic.in/",
+    "official_source": "Department of Agriculture, Government of Chhattisgarh",
+    "last_verified": "2026-12-12",
+    "source_circular": "Chhattisgarh Krishak Unnati Order",
+    "active": true,
+    "min_age": 18,
+    "max_age": null,
+    "allowed_states": [
+      "Chhattisgarh"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": null,
+    "occupation_tags": [
+      "farmer"
+    ],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Chhattisgarh"
+        },
+        {
+          "field": "occupation",
+          "op": "eq",
+          "value": "farmer"
+        },
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 18
+        },
+        {
+          "field": "land_acres",
+          "op": "gt",
+          "value": 0
+        }
+      ]
+    }
+  },
+  {
+    "slug": "dnhdd-social-security-pension",
+    "name": {
+      "en": "DNH & DD Senior Citizen & Widow Monthly Pension",
+      "hi": "DNH & DD Senior Citizen & Widow Monthly Pension",
+      "or": "DNH & DD Senior Citizen & Widow Monthly Pension"
+    },
+    "category": "senior_citizen",
+    "level": "STATE",
+    "state": "Dadra and Nagar Haveli and Daman and Diu",
+    "benefits": {
+      "en": "Monthly social security assistance (Rs 1,500-Rs 2,000/month) for low-income senior citizens and widows domiciled in DNH & Daman & Diu.",
+      "hi": "Monthly social security assistance (Rs 1,500-Rs 2,000/month) for low-income senior citizens and widows domiciled in DNH & Daman & Diu.",
+      "or": "Monthly social security assistance (Rs 1,500-Rs 2,000/month) for low-income senior citizens and widows domiciled in DNH & Daman & Diu."
+    },
+    "benefit_summary": "Monthly social security assistance (Rs 1,500-Rs 2,000/month) for low-income senior citizens and widows domiciled in DNH & Daman & Diu.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Domicile / Residence Certificate",
+      "Age Proof",
+      "Income Certificate",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://ddd.gov.in/",
+    "source_url": "https://ddd.gov.in/",
+    "official_source": "Social Welfare Department, DNH & DD UT Administration",
+    "last_verified": "2026-12-12",
+    "source_circular": "DNHDD Social Security Pension Rules",
+    "active": true,
+    "min_age": 60,
+    "max_age": null,
+    "allowed_states": [
+      "Dadra and Nagar Haveli and Daman and Diu"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 150000,
+    "occupation_tags": [],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Dadra and Nagar Haveli and Daman and Diu"
+        },
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 60
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 150000
+        }
+      ]
+    }
+  },
+  {
+    "slug": "jai-bhim-mukhyamantri-pratibha-delhi",
+    "name": {
+      "en": "Jai Bhim Mukhyamantri Pratibha Vikas Yojana (Delhi)",
+      "hi": "Jai Bhim Mukhyamantri Pratibha Vikas Yojana (Delhi)",
+      "or": "Jai Bhim Mukhyamantri Pratibha Vikas Yojana (Delhi)"
+    },
+    "category": "student",
+    "level": "STATE",
+    "state": "Delhi",
+    "benefits": {
+      "en": "Free competitive exam coaching (UPSC, SSC, NEET, JEE, CLAT) up to Rs 1,00,000 plus Rs 2,500/month stipend for SC/ST/OBC/EWS students domiciled in Delhi.",
+      "hi": "Free competitive exam coaching (UPSC, SSC, NEET, JEE, CLAT) up to Rs 1,00,000 plus Rs 2,500/month stipend for SC/ST/OBC/EWS students domiciled in Delhi.",
+      "or": "Free competitive exam coaching (UPSC, SSC, NEET, JEE, CLAT) up to Rs 1,00,000 plus Rs 2,500/month stipend for SC/ST/OBC/EWS students domiciled in Delhi."
+    },
+    "benefit_summary": "Free competitive exam coaching (UPSC, SSC, NEET, JEE, CLAT) up to Rs 1,00,000 plus Rs 2,500/month stipend for SC/ST/OBC/EWS students domiciled in Delhi.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Delhi Domicile / Class 10-12 Marksheet",
+      "Income Certificate",
+      "Caste / Category Certificate"
+    ],
+    "deadline": null,
+    "apply_url": "https://socialwelfare.delhi.gov.in/",
+    "source_url": "https://socialwelfare.delhi.gov.in/",
+    "official_source": "Department for Welfare of SC/ST/OBC, Govt. of NCT of Delhi",
+    "last_verified": "2026-12-12",
+    "source_circular": "GNCTD Pratibha Vikas Notification",
+    "active": true,
+    "min_age": null,
+    "max_age": null,
+    "allowed_states": [
+      "Delhi"
+    ],
+    "allowed_categories": [
+      "SC",
+      "ST",
+      "OBC",
+      "EWS"
+    ],
+    "max_income": 800000,
+    "occupation_tags": [
+      "student"
+    ],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Delhi"
+        },
+        {
+          "field": "occupation",
+          "op": "eq",
+          "value": "student"
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 800000
+        },
+        {
+          "field": "social_category",
+          "op": "in",
+          "value": [
+            "SC",
+            "ST",
+            "OBC",
+            "EWS"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "dayanand-social-security-goa",
+    "name": {
+      "en": "Dayanand Social Security Scheme (DSSS, Goa)",
+      "hi": "Dayanand Social Security Scheme (DSSS, Goa)",
+      "or": "Dayanand Social Security Scheme (DSSS, Goa)"
+    },
+    "category": "senior_citizen",
+    "level": "STATE",
+    "state": "Goa",
+    "benefits": {
+      "en": "Rs 2,000-Rs 3,500/month DBT social security pension for senior citizens (60+), widows, persons with disabilities, and chronic patients resident in Goa.",
+      "hi": "Rs 2,000-Rs 3,500/month DBT social security pension for senior citizens (60+), widows, persons with disabilities, and chronic patients resident in Goa.",
+      "or": "Rs 2,000-Rs 3,500/month DBT social security pension for senior citizens (60+), widows, persons with disabilities, and chronic patients resident in Goa."
+    },
+    "benefit_summary": "Rs 2,000-Rs 3,500/month DBT social security pension for senior citizens (60+), widows, persons with disabilities, and chronic patients resident in Goa.",
+    "documents_required": [
+      "Aadhaar Card",
+      "15-Year Goa Residence Proof",
+      "Age Proof",
+      "Income Certificate",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://goaonline.gov.in/",
+    "source_url": "https://goaonline.gov.in/",
+    "official_source": "Directorate of Social Welfare, Government of Goa",
+    "last_verified": "2026-12-12",
+    "source_circular": "Goa DSSS Revised Monthly Assistance Order",
+    "active": true,
+    "min_age": 60,
+    "max_age": null,
+    "allowed_states": [
+      "Goa"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 150000,
+    "occupation_tags": [],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Goa"
+        },
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 60
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 150000
+        }
+      ]
+    }
+  },
+  {
+    "slug": "vahli-dikri-gujarat",
+    "name": {
+      "en": "Vahli Dikri Yojana (Gujarat Girl Child Support)",
+      "hi": "Vahli Dikri Yojana (Gujarat Girl Child Support)",
+      "or": "Vahli Dikri Yojana (Gujarat Girl Child Support)"
+    },
+    "category": "women",
+    "level": "STATE",
+    "state": "Gujarat",
+    "benefits": {
+      "en": "Rs 1,10,000 cumulative financial grant paid at Class 1 (Rs 4,000), Class 9 (Rs 6,000), and age 18 for higher education/marriage (Rs 1,00,000) in Gujarat.",
+      "hi": "Rs 1,10,000 cumulative financial grant paid at Class 1 (Rs 4,000), Class 9 (Rs 6,000), and age 18 for higher education/marriage (Rs 1,00,000) in Gujarat.",
+      "or": "Rs 1,10,000 cumulative financial grant paid at Class 1 (Rs 4,000), Class 9 (Rs 6,000), and age 18 for higher education/marriage (Rs 1,00,000) in Gujarat."
+    },
+    "benefit_summary": "Rs 1,10,000 cumulative financial grant paid at Class 1 (Rs 4,000), Class 9 (Rs 6,000), and age 18 for higher education/marriage (Rs 1,00,000) in Gujarat.",
+    "documents_required": [
+      "Birth Certificate",
+      "Parents Aadhaar Card",
+      "Domicile / Residence Certificate",
+      "Income Certificate",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://www.digitalgujarat.gov.in/",
+    "source_url": "https://wcd.gujarat.gov.in/",
+    "official_source": "Women and Child Development Department, Government of Gujarat",
+    "last_verified": "2026-12-12",
+    "source_circular": "Gujarat WCD Vahli Dikri GR",
+    "active": true,
+    "min_age": null,
+    "max_age": 18,
+    "allowed_states": [
+      "Gujarat"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 200000,
+    "occupation_tags": [],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Gujarat"
+        },
+        {
+          "field": "gender",
+          "op": "eq",
+          "value": "female"
+        },
+        {
+          "field": "age",
+          "op": "lte",
+          "value": 18
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 200000
+        }
+      ]
+    }
+  },
+  {
+    "slug": "chirayu-haryana",
+    "name": {
+      "en": "Chirayu Ayushman Bharat Haryana Health Cover",
+      "hi": "Chirayu Ayushman Bharat Haryana Health Cover",
+      "or": "Chirayu Ayushman Bharat Haryana Health Cover"
+    },
+    "category": "health",
+    "level": "STATE",
+    "state": "Haryana",
+    "benefits": {
+      "en": "Rs 5,00,000 per family annual cashless secondary & tertiary hospitalization cover extended to Haryana Parivar Pehchan Patra (PPP) households.",
+      "hi": "Rs 5,00,000 per family annual cashless secondary & tertiary hospitalization cover extended to Haryana Parivar Pehchan Patra (PPP) households.",
+      "or": "Rs 5,00,000 per family annual cashless secondary & tertiary hospitalization cover extended to Haryana Parivar Pehchan Patra (PPP) households."
+    },
+    "benefit_summary": "Rs 5,00,000 per family annual cashless secondary & tertiary hospitalization cover extended to Haryana Parivar Pehchan Patra (PPP) households.",
+    "documents_required": [
+      "Parivar Pehchan Patra (Family ID)",
+      "Aadhaar Card",
+      "Income Verification Record"
+    ],
+    "deadline": null,
+    "apply_url": "https://chirayuayushmanharyana.in/",
+    "source_url": "https://chirayuayushmanharyana.in/",
+    "official_source": "Ayushman Bharat Haryana Health Protection Authority",
+    "last_verified": "2026-12-12",
+    "source_circular": "Haryana Chirayu Scheme Extension Notification",
+    "active": true,
+    "min_age": null,
+    "max_age": null,
+    "allowed_states": [
+      "Haryana"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 300000,
+    "occupation_tags": [],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Haryana"
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 300000
+        }
+      ]
+    }
+  },
+  {
+    "slug": "mukhyamantri-sahara-himachal",
+    "name": {
+      "en": "Mukhya Mantri Sahara Yojana (Himachal Pradesh)",
+      "hi": "Mukhya Mantri Sahara Yojana (Himachal Pradesh)",
+      "or": "Mukhya Mantri Sahara Yojana (Himachal Pradesh)"
+    },
+    "category": "health",
+    "level": "STATE",
+    "state": "Himachal Pradesh",
+    "benefits": {
+      "en": "Rs 3,000 per month financial support to economically weaker patients suffering from specified critical or chronic illnesses in Himachal Pradesh.",
+      "hi": "Rs 3,000 per month financial support to economically weaker patients suffering from specified critical or chronic illnesses in Himachal Pradesh.",
+      "or": "Rs 3,000 per month financial support to economically weaker patients suffering from specified critical or chronic illnesses in Himachal Pradesh."
+    },
+    "benefit_summary": "Rs 3,000 per month financial support to economically weaker patients suffering from specified critical or chronic illnesses in Himachal Pradesh.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Medical Board Disability/Chronic Illness Certificate",
+      "Income Certificate",
+      "Himachal Bonafide Certificate",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://sahara.hpsbys.in/",
+    "source_url": "https://sahara.hpsbys.in/",
+    "official_source": "HP Swasthya Bima Yojana Society, Government of Himachal Pradesh",
+    "last_verified": "2026-12-12",
+    "source_circular": "HP Sahara Financial Assistance Guidelines",
+    "active": true,
+    "min_age": null,
+    "max_age": null,
+    "allowed_states": [
+      "Himachal Pradesh"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 400000,
+    "occupation_tags": [],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Himachal Pradesh"
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 400000
+        }
+      ]
+    }
+  },
+  {
+    "slug": "jk-integrated-social-security",
+    "name": {
+      "en": "J&K Integrated Social Security Pension (ISSS)",
+      "hi": "J&K Integrated Social Security Pension (ISSS)",
+      "or": "J&K Integrated Social Security Pension (ISSS)"
+    },
+    "category": "senior_citizen",
+    "level": "STATE",
+    "state": "Jammu and Kashmir",
+    "benefits": {
+      "en": "Monthly financial assistance of Rs 1,000-Rs 2,000 for elderly citizens (60+), widows, divorced/separated women, and persons with disabilities in J&K.",
+      "hi": "Monthly financial assistance of Rs 1,000-Rs 2,000 for elderly citizens (60+), widows, divorced/separated women, and persons with disabilities in J&K.",
+      "or": "Monthly financial assistance of Rs 1,000-Rs 2,000 for elderly citizens (60+), widows, divorced/separated women, and persons with disabilities in J&K."
+    },
+    "benefit_summary": "Monthly financial assistance of Rs 1,000-Rs 2,000 for elderly citizens (60+), widows, divorced/separated women, and persons with disabilities in J&K.",
+    "documents_required": [
+      "Aadhaar Card",
+      "J&K Domicile Certificate",
+      "Age Proof",
+      "Ration Card / Income Certificate",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://socialwelfarekashmir.jk.gov.in/",
+    "source_url": "https://socialwelfarekashmir.jk.gov.in/",
+    "official_source": "Social Welfare Department, Govt. of Jammu and Kashmir",
+    "last_verified": "2026-12-12",
+    "source_circular": "J&K ISSS Monthly Pension Revision Order",
+    "active": true,
+    "min_age": 60,
+    "max_age": null,
+    "allowed_states": [
+      "Jammu and Kashmir"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 150000,
+    "occupation_tags": [],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Jammu and Kashmir"
+        },
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 60
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 150000
+        }
+      ]
+    }
+  },
+  {
+    "slug": "savitribai-phule-kishori-jharkhand",
+    "name": {
+      "en": "Savitribai Phule Kishori Samriddhi Yojana (Jharkhand)",
+      "hi": "Savitribai Phule Kishori Samriddhi Yojana (Jharkhand)",
+      "or": "Savitribai Phule Kishori Samriddhi Yojana (Jharkhand)"
+    },
+    "category": "student",
+    "level": "STATE",
+    "state": "Jharkhand",
+    "benefits": {
+      "en": "Rs 40,000 total educational grant paid in installments from Class 8 to Class 12 (Rs 2,500-Rs 5,000) plus Rs 20,000 at age 18-19.",
+      "hi": "Rs 40,000 total educational grant paid in installments from Class 8 to Class 12 (Rs 2,500-Rs 5,000) plus Rs 20,000 at age 18-19.",
+      "or": "Rs 40,000 total educational grant paid in installments from Class 8 to Class 12 (Rs 2,500-Rs 5,000) plus Rs 20,000 at age 18-19."
+    },
+    "benefit_summary": "Rs 40,000 total educational grant paid in installments from Class 8 to Class 12 (Rs 2,500-Rs 5,000) plus Rs 20,000 at age 18-19.",
+    "documents_required": [
+      "Aadhaar Card",
+      "School Enrollment Certificate",
+      "Ration Card / SECC Record",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://savitribaipksy.jharkhand.gov.in/",
+    "source_url": "https://savitribaipksy.jharkhand.gov.in/",
+    "official_source": "Department of Women, Child Development & Social Security, Jharkhand",
+    "last_verified": "2026-12-12",
+    "source_circular": "Jharkhand SPKSY Educational Assistance Rules",
+    "active": true,
+    "min_age": 13,
+    "max_age": 19,
+    "allowed_states": [
+      "Jharkhand"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 250000,
+    "occupation_tags": [
+      "student"
+    ],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Jharkhand"
+        },
+        {
+          "field": "occupation",
+          "op": "eq",
+          "value": "student"
+        },
+        {
+          "field": "gender",
+          "op": "eq",
+          "value": "female"
+        },
+        {
+          "field": "age",
+          "op": "between",
+          "value": [
+            13,
+            19
+          ]
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 250000
+        }
+      ]
+    }
+  },
+  {
+    "slug": "life-mission-kerala",
+    "name": {
+      "en": "Kerala LIFE Mission Housing Security Scheme",
+      "hi": "Kerala LIFE Mission Housing Security Scheme",
+      "or": "Kerala LIFE Mission Housing Security Scheme"
+    },
+    "category": "housing",
+    "level": "STATE",
+    "state": "Kerala",
+    "benefits": {
+      "en": "Rs 4,00,000 housing construction grant (or apartment allotment) for landless and houseless low-income households residing in Kerala.",
+      "hi": "Rs 4,00,000 housing construction grant (or apartment allotment) for landless and houseless low-income households residing in Kerala.",
+      "or": "Rs 4,00,000 housing construction grant (or apartment allotment) for landless and houseless low-income households residing in Kerala."
+    },
+    "benefit_summary": "Rs 4,00,000 housing construction grant (or apartment allotment) for landless and houseless low-income households residing in Kerala.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Ration Card / Income Certificate",
+      "Houseless Declaration / Land Record",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://lifemission.kerala.gov.in/",
+    "source_url": "https://lifemission.kerala.gov.in/",
+    "official_source": "Local Self Government Department, Government of Kerala",
+    "last_verified": "2026-12-12",
+    "source_circular": "Kerala LIFE Mission Phase Guidelines",
+    "active": true,
+    "min_age": null,
+    "max_age": null,
+    "allowed_states": [
+      "Kerala"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 300000,
+    "occupation_tags": [],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Kerala"
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 300000
+        },
+        {
+          "field": "owns_pucca_house",
+          "op": "eq",
+          "value": false
+        }
+      ]
+    }
+  },
+  {
+    "slug": "ladakh-post-matric-st-assistance",
+    "name": {
+      "en": "Ladakh UT Higher Education & Tribal Student Stipend",
+      "hi": "Ladakh UT Higher Education & Tribal Student Stipend",
+      "or": "Ladakh UT Higher Education & Tribal Student Stipend"
+    },
+    "category": "student",
+    "level": "STATE",
+    "state": "Ladakh",
+    "benefits": {
+      "en": "Tuition reimbursement, hostel allowance, and winter/book stipend for ST & resident students of Ladakh pursuing higher education.",
+      "hi": "Tuition reimbursement, hostel allowance, and winter/book stipend for ST & resident students of Ladakh pursuing higher education.",
+      "or": "Tuition reimbursement, hostel allowance, and winter/book stipend for ST & resident students of Ladakh pursuing higher education."
+    },
+    "benefit_summary": "Tuition reimbursement, hostel allowance, and winter/book stipend for ST & resident students of Ladakh pursuing higher education.",
+    "documents_required": [
+      "Aadhaar Card",
+      "ST / Residence Certificate",
+      "Income Certificate",
+      "College Bonafide Certificate",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://ladakh.nic.in/",
+    "source_url": "https://ladakh.nic.in/",
+    "official_source": "Social & Tribal Welfare Department, UT of Ladakh",
+    "last_verified": "2026-12-12",
+    "source_circular": "UT Ladakh Post-Matric Student Assistance Notice",
+    "active": true,
+    "min_age": null,
+    "max_age": null,
+    "allowed_states": [
+      "Ladakh"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 250000,
+    "occupation_tags": [
+      "student"
+    ],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Ladakh"
+        },
+        {
+          "field": "occupation",
+          "op": "eq",
+          "value": "student"
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 250000
+        }
+      ]
+    }
+  },
+  {
+    "slug": "lakshadweep-social-welfare-pension",
+    "name": {
+      "en": "Lakshadweep Islander Senior Citizen & Disability Pension",
+      "hi": "Lakshadweep Islander Senior Citizen & Disability Pension",
+      "or": "Lakshadweep Islander Senior Citizen & Disability Pension"
+    },
+    "category": "senior_citizen",
+    "level": "STATE",
+    "state": "Lakshadweep",
+    "benefits": {
+      "en": "Monthly financial pension assistance for elderly islanders (60+), widows, and persons with disabilities registered in UT of Lakshadweep.",
+      "hi": "Monthly financial pension assistance for elderly islanders (60+), widows, and persons with disabilities registered in UT of Lakshadweep.",
+      "or": "Monthly financial pension assistance for elderly islanders (60+), widows, and persons with disabilities registered in UT of Lakshadweep."
+    },
+    "benefit_summary": "Monthly financial pension assistance for elderly islanders (60+), widows, and persons with disabilities registered in UT of Lakshadweep.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Islander Identity / Residence Proof",
+      "Age Proof",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://lakshadweep.gov.in/",
+    "source_url": "https://lakshadweep.gov.in/",
+    "official_source": "Department of Social Welfare & Tribal Affairs, UT Lakshadweep",
+    "last_verified": "2026-12-12",
+    "source_circular": "Lakshadweep Social Security Pension Scheme",
+    "active": true,
+    "min_age": 60,
+    "max_age": null,
+    "allowed_states": [
+      "Lakshadweep"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 150000,
+    "occupation_tags": [],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Lakshadweep"
+        },
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 60
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 150000
+        }
+      ]
+    }
+  },
+  {
+    "slug": "seekho-kamao-mp",
+    "name": {
+      "en": "Mukhya Mantri Seekho Kamao Yojana (MP Youth Skilling)",
+      "hi": "Mukhya Mantri Seekho Kamao Yojana (MP Youth Skilling)",
+      "or": "Mukhya Mantri Seekho Kamao Yojana (MP Youth Skilling)"
+    },
+    "category": "skilling",
+    "level": "STATE",
+    "state": "Madhya Pradesh",
+    "benefits": {
+      "en": "On-the-job industrial training with monthly DBT stipend of Rs 8,000 (Class 12), Rs 8,500 (ITI), Rs 9,000 (Diploma), and Rs 10,000 (Graduate) for MP youth.",
+      "hi": "On-the-job industrial training with monthly DBT stipend of Rs 8,000 (Class 12), Rs 8,500 (ITI), Rs 9,000 (Diploma), and Rs 10,000 (Graduate) for MP youth.",
+      "or": "On-the-job industrial training with monthly DBT stipend of Rs 8,000 (Class 12), Rs 8,500 (ITI), Rs 9,000 (Diploma), and Rs 10,000 (Graduate) for MP youth."
+    },
+    "benefit_summary": "On-the-job industrial training with monthly DBT stipend of Rs 8,000 (Class 12), Rs 8,500 (ITI), Rs 9,000 (Diploma), and Rs 10,000 (Graduate) for MP youth.",
+    "documents_required": [
+      "Samagra ID",
+      "Aadhaar Card",
+      "Educational Qualification Marksheets",
+      "MP Domicile Certificate",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://mmsky.mp.gov.in/",
+    "source_url": "https://mmsky.mp.gov.in/",
+    "official_source": "Technical Education & Skill Development Department, MP",
+    "last_verified": "2026-12-12",
+    "source_circular": "MP MMSKY Apprenticeship Stipend Scheme",
+    "active": true,
+    "min_age": 18,
+    "max_age": 29,
+    "allowed_states": [
+      "Madhya Pradesh"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": null,
+    "occupation_tags": [
+      "unemployed",
+      "student"
+    ],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Madhya Pradesh"
+        },
+        {
+          "field": "occupation",
+          "op": "in",
+          "value": [
+            "unemployed",
+            "student"
+          ]
+        },
+        {
+          "field": "age",
+          "op": "between",
+          "value": [
+            18,
+            29
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "manipur-sc-st-obc-scholarship",
+    "name": {
+      "en": "Manipur Tribal & OBC Post-Matric Scholarship Assistance",
+      "hi": "Manipur Tribal & OBC Post-Matric Scholarship Assistance",
+      "or": "Manipur Tribal & OBC Post-Matric Scholarship Assistance"
+    },
+    "category": "student",
+    "level": "STATE",
+    "state": "Manipur",
+    "benefits": {
+      "en": "Post-matric tuition fee and maintenance stipend for ST, SC, and OBC students domiciled in Manipur pursuing recognized college or technical degrees.",
+      "hi": "Post-matric tuition fee and maintenance stipend for ST, SC, and OBC students domiciled in Manipur pursuing recognized college or technical degrees.",
+      "or": "Post-matric tuition fee and maintenance stipend for ST, SC, and OBC students domiciled in Manipur pursuing recognized college or technical degrees."
+    },
+    "benefit_summary": "Post-matric tuition fee and maintenance stipend for ST, SC, and OBC students domiciled in Manipur pursuing recognized college or technical degrees.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Tribe / Caste Certificate",
+      "Income Certificate",
+      "Institution Verification",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://tribalaffairsmanipur.gov.in/",
+    "source_url": "https://tribalaffairsmanipur.gov.in/",
+    "official_source": "Department of Tribal Affairs & Hills / MOBEDS, Manipur",
+    "last_verified": "2026-12-12",
+    "source_circular": "Manipur Post-Matric Scholarship Guidelines",
+    "active": true,
+    "min_age": null,
+    "max_age": null,
+    "allowed_states": [
+      "Manipur"
+    ],
+    "allowed_categories": [
+      "ST",
+      "SC",
+      "OBC"
+    ],
+    "max_income": 250000,
+    "occupation_tags": [
+      "student"
+    ],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Manipur"
+        },
+        {
+          "field": "occupation",
+          "op": "eq",
+          "value": "student"
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 250000
+        },
+        {
+          "field": "social_category",
+          "op": "in",
+          "value": [
+            "ST",
+            "SC",
+            "OBC"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "cm-elevate-meghalaya",
+    "name": {
+      "en": "Meghalaya CM-ELEVATE Youth Entrepreneurship Subsidy",
+      "hi": "Meghalaya CM-ELEVATE Youth Entrepreneurship Subsidy",
+      "or": "Meghalaya CM-ELEVATE Youth Entrepreneurship Subsidy"
+    },
+    "category": "business",
+    "level": "STATE",
+    "state": "Meghalaya",
+    "benefits": {
+      "en": "35% to 75% capital project subsidy linked with credit for youth, SHGs, and entrepreneurs starting tourism, agro-processing, or service enterprises in Meghalaya.",
+      "hi": "35% to 75% capital project subsidy linked with credit for youth, SHGs, and entrepreneurs starting tourism, agro-processing, or service enterprises in Meghalaya.",
+      "or": "35% to 75% capital project subsidy linked with credit for youth, SHGs, and entrepreneurs starting tourism, agro-processing, or service enterprises in Meghalaya."
+    },
+    "benefit_summary": "35% to 75% capital project subsidy linked with credit for youth, SHGs, and entrepreneurs starting tourism, agro-processing, or service enterprises in Meghalaya.",
+    "documents_required": [
+      "Aadhaar / EPIC Card",
+      "Meghalaya Residence Proof",
+      "Project DPR",
+      "Bank Account & KYC"
+    ],
+    "deadline": null,
+    "apply_url": "https://www.primemeghalaya.com/",
+    "source_url": "https://meghalaya.gov.in/",
+    "official_source": "Planning & PRIME Entrepreneurship Desk, Meghalaya",
+    "last_verified": "2026-12-12",
+    "source_circular": "Meghalaya CM-ELEVATE Program Guidelines",
+    "active": true,
+    "min_age": 18,
+    "max_age": 55,
+    "allowed_states": [
+      "Meghalaya"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": null,
+    "occupation_tags": [
+      "self_employed",
+      "unemployed",
+      "farmer"
+    ],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Meghalaya"
+        },
+        {
+          "field": "occupation",
+          "op": "in",
+          "value": [
+            "self_employed",
+            "unemployed",
+            "farmer"
+          ]
+        },
+        {
+          "field": "age",
+          "op": "between",
+          "value": [
+            18,
+            55
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "mizoram-post-matric-scholarship",
+    "name": {
+      "en": "Mizoram State Post-Matric Merit & Tribal Scholarship",
+      "hi": "Mizoram State Post-Matric Merit & Tribal Scholarship",
+      "or": "Mizoram State Post-Matric Merit & Tribal Scholarship"
+    },
+    "category": "student",
+    "level": "STATE",
+    "state": "Mizoram",
+    "benefits": {
+      "en": "Annual academic maintenance allowance and compulsory fee grant administered through the Mizoram Scholarship Board for higher education students.",
+      "hi": "Annual academic maintenance allowance and compulsory fee grant administered through the Mizoram Scholarship Board for higher education students.",
+      "or": "Annual academic maintenance allowance and compulsory fee grant administered through the Mizoram Scholarship Board for higher education students."
+    },
+    "benefit_summary": "Annual academic maintenance allowance and compulsory fee grant administered through the Mizoram Scholarship Board for higher education students.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Tribal / Resident Certificate",
+      "Income Certificate",
+      "Bonafide Student Certificate",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://msb.mizoram.gov.in/",
+    "source_url": "https://msb.mizoram.gov.in/",
+    "official_source": "Mizoram Scholarship Board, Higher & Technical Education Dept.",
+    "last_verified": "2026-12-12",
+    "source_circular": "Mizoram Scholarship Board Annual Circular",
+    "active": true,
+    "min_age": null,
+    "max_age": null,
+    "allowed_states": [
+      "Mizoram"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 250000,
+    "occupation_tags": [
+      "student"
+    ],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Mizoram"
+        },
+        {
+          "field": "occupation",
+          "op": "eq",
+          "value": "student"
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 250000
+        }
+      ]
+    }
+  },
+  {
+    "slug": "nagaland-cmmsf-scholarship",
+    "name": {
+      "en": "Nagaland State Merit & Post-Matric Student Fellowship",
+      "hi": "Nagaland State Merit & Post-Matric Student Fellowship",
+      "or": "Nagaland State Merit & Post-Matric Student Fellowship"
+    },
+    "category": "student",
+    "level": "STATE",
+    "state": "Nagaland",
+    "benefits": {
+      "en": "Financial scholarship & fellowship support through Nagaland Common Scholarship Portal for meritorious & ST/indigenous students pursuing higher or technical courses.",
+      "hi": "Financial scholarship & fellowship support through Nagaland Common Scholarship Portal for meritorious & ST/indigenous students pursuing higher or technical courses.",
+      "or": "Financial scholarship & fellowship support through Nagaland Common Scholarship Portal for meritorious & ST/indigenous students pursuing higher or technical courses."
+    },
+    "benefit_summary": "Financial scholarship & fellowship support through Nagaland Common Scholarship Portal for meritorious & ST/indigenous students pursuing higher or technical courses.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Indigenous Inhabitant / ST Certificate",
+      "Previous Marksheet",
+      "Income Certificate",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://scholarship.nagaland.gov.in/",
+    "source_url": "https://scholarship.nagaland.gov.in/",
+    "official_source": "Directorate of Higher Education, Government of Nagaland",
+    "last_verified": "2026-12-12",
+    "source_circular": "Nagaland Common Scholarship Portal Guidelines",
+    "active": true,
+    "min_age": null,
+    "max_age": null,
+    "allowed_states": [
+      "Nagaland"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 300000,
+    "occupation_tags": [
+      "student"
+    ],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Nagaland"
+        },
+        {
+          "field": "occupation",
+          "op": "eq",
+          "value": "student"
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 300000
+        }
+      ]
+    }
+  },
+  {
+    "slug": "puducherry-old-age-widow-pension",
+    "name": {
+      "en": "Puducherry Old Age & Destitute Widow Monthly Pension",
+      "hi": "Puducherry Old Age & Destitute Widow Monthly Pension",
+      "or": "Puducherry Old Age & Destitute Widow Monthly Pension"
+    },
+    "category": "senior_citizen",
+    "level": "STATE",
+    "state": "Puducherry",
+    "benefits": {
+      "en": "Monthly social security pension (Rs 2,000-Rs 3,000/month) credited directly to senior citizens (60+) and widows residing in UT of Puducherry.",
+      "hi": "Monthly social security pension (Rs 2,000-Rs 3,000/month) credited directly to senior citizens (60+) and widows residing in UT of Puducherry.",
+      "or": "Monthly social security pension (Rs 2,000-Rs 3,000/month) credited directly to senior citizens (60+) and widows residing in UT of Puducherry."
+    },
+    "benefit_summary": "Monthly social security pension (Rs 2,000-Rs 3,000/month) credited directly to senior citizens (60+) and widows residing in UT of Puducherry.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Ration Card / Nativity Certificate",
+      "Age Proof",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://py.gov.in/",
+    "source_url": "https://py.gov.in/",
+    "official_source": "Department of Women and Child Development / Social Welfare, Puducherry",
+    "last_verified": "2026-12-12",
+    "source_circular": "Puducherry OAP Monthly Assistance Order",
+    "active": true,
+    "min_age": 60,
+    "max_age": null,
+    "allowed_states": [
+      "Puducherry"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 150000,
+    "occupation_tags": [],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Puducherry"
+        },
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 60
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 150000
+        }
+      ]
+    }
+  },
+  {
+    "slug": "mai-bhago-vidya-punjab",
+    "name": {
+      "en": "Mai Bhago Vidya Girl Student Education Support (Punjab)",
+      "hi": "Mai Bhago Vidya Girl Student Education Support (Punjab)",
+      "or": "Mai Bhago Vidya Girl Student Education Support (Punjab)"
+    },
+    "category": "student",
+    "level": "STATE",
+    "state": "Punjab",
+    "benefits": {
+      "en": "Free bicycles and higher secondary retention incentives for girl students enrolled in Classes 11-12 of Punjab government schools.",
+      "hi": "Free bicycles and higher secondary retention incentives for girl students enrolled in Classes 11-12 of Punjab government schools.",
+      "or": "Free bicycles and higher secondary retention incentives for girl students enrolled in Classes 11-12 of Punjab government schools."
+    },
+    "benefit_summary": "Free bicycles and higher secondary retention incentives for girl students enrolled in Classes 11-12 of Punjab government schools.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Government School Enrollment Certificate",
+      "Punjab Residence Proof",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://sswcd.punjab.gov.in/",
+    "source_url": "https://sswcd.punjab.gov.in/",
+    "official_source": "Dept. of Social Security & Women and Child Development, Punjab",
+    "last_verified": "2026-12-12",
+    "source_circular": "Punjab Mai Bhago Vidya Scheme Guidelines",
+    "active": true,
+    "min_age": 15,
+    "max_age": 20,
+    "allowed_states": [
+      "Punjab"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": null,
+    "occupation_tags": [
+      "student"
+    ],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Punjab"
+        },
+        {
+          "field": "occupation",
+          "op": "eq",
+          "value": "student"
+        },
+        {
+          "field": "gender",
+          "op": "eq",
+          "value": "female"
+        },
+        {
+          "field": "age",
+          "op": "between",
+          "value": [
+            15,
+            20
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "palanhar-rajasthan",
+    "name": {
+      "en": "Rajasthan Palanhar Child Care & Education Grant",
+      "hi": "Rajasthan Palanhar Child Care & Education Grant",
+      "or": "Rajasthan Palanhar Child Care & Education Grant"
+    },
+    "category": "student",
+    "level": "STATE",
+    "state": "Rajasthan",
+    "benefits": {
+      "en": "Rs 1,500-Rs 2,500/month cash assistance plus Rs 2,000/year school clothing grant for orphan children or children of widows/vulnerable families in Rajasthan.",
+      "hi": "Rs 1,500-Rs 2,500/month cash assistance plus Rs 2,000/year school clothing grant for orphan children or children of widows/vulnerable families in Rajasthan.",
+      "or": "Rs 1,500-Rs 2,500/month cash assistance plus Rs 2,000/year school clothing grant for orphan children or children of widows/vulnerable families in Rajasthan."
+    },
+    "benefit_summary": "Rs 1,500-Rs 2,500/month cash assistance plus Rs 2,000/year school clothing grant for orphan children or children of widows/vulnerable families in Rajasthan.",
+    "documents_required": [
+      "Jan Aadhaar / Aadhaar Card",
+      "Domicile / Residence Certificate",
+      "School Attendance Certificate",
+      "Income / Widow Certificate",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://sje.rajasthan.gov.in/",
+    "source_url": "https://sje.rajasthan.gov.in/",
+    "official_source": "Social Justice & Empowerment Department, Government of Rajasthan",
+    "last_verified": "2026-12-12",
+    "source_circular": "Rajasthan Palanhar Monthly Grant Order",
+    "active": true,
+    "min_age": null,
+    "max_age": 18,
+    "allowed_states": [
+      "Rajasthan"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 120000,
+    "occupation_tags": [],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Rajasthan"
+        },
+        {
+          "field": "age",
+          "op": "lte",
+          "value": 18
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 120000
+        }
+      ]
+    }
+  },
+  {
+    "slug": "sikkim-cm-merit-scholarship",
+    "name": {
+      "en": "Sikkim Chief Minister's Merit & Free Scholarship",
+      "hi": "Sikkim Chief Minister's Merit & Free Scholarship",
+      "or": "Sikkim Chief Minister's Merit & Free Scholarship"
+    },
+    "category": "student",
+    "level": "STATE",
+    "state": "Sikkim",
+    "benefits": {
+      "en": "Tuition fee waiver and academic stipend via Sikkim Scholarship Services Portal for resident students pursuing higher secondary, UG, PG, and professional degrees.",
+      "hi": "Tuition fee waiver and academic stipend via Sikkim Scholarship Services Portal for resident students pursuing higher secondary, UG, PG, and professional degrees.",
+      "or": "Tuition fee waiver and academic stipend via Sikkim Scholarship Services Portal for resident students pursuing higher secondary, UG, PG, and professional degrees."
+    },
+    "benefit_summary": "Tuition fee waiver and academic stipend via Sikkim Scholarship Services Portal for resident students pursuing higher secondary, UG, PG, and professional degrees.",
+    "documents_required": [
+      "Sikkim Subject / COI Certificate",
+      "Aadhaar Card",
+      "Income Certificate",
+      "Institution Admission / Marksheet",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://scholarships.sikkim.gov.in/",
+    "source_url": "https://scholarships.sikkim.gov.in/",
+    "official_source": "Education Department, Government of Sikkim",
+    "last_verified": "2026-12-12",
+    "source_circular": "Sikkim State Scholarship Services Notification",
+    "active": true,
+    "min_age": null,
+    "max_age": null,
+    "allowed_states": [
+      "Sikkim"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 400000,
+    "occupation_tags": [
+      "student"
+    ],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Sikkim"
+        },
+        {
+          "field": "occupation",
+          "op": "eq",
+          "value": "student"
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 400000
+        }
+      ]
+    }
+  },
+  {
+    "slug": "pudhumai-penn-tn",
+    "name": {
+      "en": "Pudhumai Penn Higher Education Allowance (Tamil Nadu)",
+      "hi": "Pudhumai Penn Higher Education Allowance (Tamil Nadu)",
+      "or": "Pudhumai Penn Higher Education Allowance (Tamil Nadu)"
+    },
+    "category": "student",
+    "level": "STATE",
+    "state": "Tamil Nadu",
+    "benefits": {
+      "en": "Rs 1,000 per month direct cash transfer for Tamil Nadu girl students who studied Classes 6-12 in government schools and pursue Degree, Diploma, or ITI courses.",
+      "hi": "Rs 1,000 per month direct cash transfer for Tamil Nadu girl students who studied Classes 6-12 in government schools and pursue Degree, Diploma, or ITI courses.",
+      "or": "Rs 1,000 per month direct cash transfer for Tamil Nadu girl students who studied Classes 6-12 in government schools and pursue Degree, Diploma, or ITI courses."
+    },
+    "benefit_summary": "Rs 1,000 per month direct cash transfer for Tamil Nadu girl students who studied Classes 6-12 in government schools and pursue Degree, Diploma, or ITI courses.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Classes 6-12 Govt. School Bonafide",
+      "College Admission Receipt",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://penkalvi.tn.gov.in/",
+    "source_url": "https://www.tn.gov.in/",
+    "official_source": "Social Welfare & Higher Education Department, Tamil Nadu",
+    "last_verified": "2026-12-12",
+    "source_circular": "TN Pudhumai Penn Monthly DBT GO",
+    "active": true,
+    "min_age": 17,
+    "max_age": 25,
+    "allowed_states": [
+      "Tamil Nadu"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": null,
+    "occupation_tags": [
+      "student"
+    ],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Tamil Nadu"
+        },
+        {
+          "field": "occupation",
+          "op": "eq",
+          "value": "student"
+        },
+        {
+          "field": "gender",
+          "op": "eq",
+          "value": "female"
+        },
+        {
+          "field": "age",
+          "op": "between",
+          "value": [
+            17,
+            25
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "aasara-cheyutha-telangana",
+    "name": {
+      "en": "Telangana Aasara / Cheyutha Social Security Pension",
+      "hi": "Telangana Aasara / Cheyutha Social Security Pension",
+      "or": "Telangana Aasara / Cheyutha Social Security Pension"
+    },
+    "category": "senior_citizen",
+    "level": "STATE",
+    "state": "Telangana",
+    "benefits": {
+      "en": "Rs 2,016/month social security pension for elderly citizens (57+), widows, single women, weavers, and Rs 4,016/month for persons with disabilities in Telangana.",
+      "hi": "Rs 2,016/month social security pension for elderly citizens (57+), widows, single women, weavers, and Rs 4,016/month for persons with disabilities in Telangana.",
+      "or": "Rs 2,016/month social security pension for elderly citizens (57+), widows, single women, weavers, and Rs 4,016/month for persons with disabilities in Telangana."
+    },
+    "benefit_summary": "Rs 2,016/month social security pension for elderly citizens (57+), widows, single women, weavers, and Rs 4,016/month for persons with disabilities in Telangana.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Food Security / Income Card",
+      "Age / Widow / Disability Certificate",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://cheyutha.telangana.gov.in/",
+    "source_url": "https://telangana.gov.in/",
+    "official_source": "Panchayat Raj & Rural Development, Government of Telangana",
+    "last_verified": "2026-12-12",
+    "source_circular": "Telangana Aasara / Cheyutha Pension GO",
+    "active": true,
+    "min_age": 57,
+    "max_age": null,
+    "allowed_states": [
+      "Telangana"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 200000,
+    "occupation_tags": [],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Telangana"
+        },
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 57
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 200000
+        }
+      ]
+    }
+  },
+  {
+    "slug": "tripura-social-welfare-pension",
+    "name": {
+      "en": "Tripura Chief Minister Social Welfare Pension Scheme",
+      "hi": "Tripura Chief Minister Social Welfare Pension Scheme",
+      "or": "Tripura Chief Minister Social Welfare Pension Scheme"
+    },
+    "category": "senior_citizen",
+    "level": "STATE",
+    "state": "Tripura",
+    "benefits": {
+      "en": "Rs 2,000/month DBT social allowance for economically vulnerable senior citizens, widows, and persons with disabilities resident in Tripura.",
+      "hi": "Rs 2,000/month DBT social allowance for economically vulnerable senior citizens, widows, and persons with disabilities resident in Tripura.",
+      "or": "Rs 2,000/month DBT social allowance for economically vulnerable senior citizens, widows, and persons with disabilities resident in Tripura."
+    },
+    "benefit_summary": "Rs 2,000/month DBT social allowance for economically vulnerable senior citizens, widows, and persons with disabilities resident in Tripura.",
+    "documents_required": [
+      "Aadhaar Card",
+      "PRTC / Domicile Certificate",
+      "Age / Income Proof",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://tripura.gov.in/",
+    "source_url": "https://tripura.gov.in/",
+    "official_source": "Directorate of Social Welfare & Social Education, Tripura",
+    "last_verified": "2026-12-12",
+    "source_circular": "Tripura Social Allowance Enhancement Order",
+    "active": true,
+    "min_age": 60,
+    "max_age": null,
+    "allowed_states": [
+      "Tripura"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 150000,
+    "occupation_tags": [],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Tripura"
+        },
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 60
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 150000
+        }
+      ]
+    }
+  },
+  {
+    "slug": "vishwakarma-shram-samman-up",
+    "name": {
+      "en": "UP Vishwakarma Shram Samman Yojana",
+      "hi": "UP Vishwakarma Shram Samman Yojana",
+      "or": "UP Vishwakarma Shram Samman Yojana"
+    },
+    "category": "worker",
+    "level": "STATE",
+    "state": "Uttar Pradesh",
+    "benefits": {
+      "en": "Free 6-day residential skill training, modern artisan toolkit, and subsidized credit (Rs 10,000 to Rs 10 lakh) for UP traditional craftsmen and artisans.",
+      "hi": "Free 6-day residential skill training, modern artisan toolkit, and subsidized credit (Rs 10,000 to Rs 10 lakh) for UP traditional craftsmen and artisans.",
+      "or": "Free 6-day residential skill training, modern artisan toolkit, and subsidized credit (Rs 10,000 to Rs 10 lakh) for UP traditional craftsmen and artisans."
+    },
+    "benefit_summary": "Free 6-day residential skill training, modern artisan toolkit, and subsidized credit (Rs 10,000 to Rs 10 lakh) for UP traditional craftsmen and artisans.",
+    "documents_required": [
+      "Aadhaar Card",
+      "UP Residence / Ration Card",
+      "Traditional Artisan Self-Declaration",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://diupmsme.upsdc.gov.in/",
+    "source_url": "https://up.gov.in/",
+    "official_source": "MSME & Export Promotion Department, Government of Uttar Pradesh",
+    "last_verified": "2026-12-12",
+    "source_circular": "UP Vishwakarma Shram Samman GO",
+    "active": true,
+    "min_age": 18,
+    "max_age": null,
+    "allowed_states": [
+      "Uttar Pradesh"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": null,
+    "occupation_tags": [
+      "artisan",
+      "labourer",
+      "self_employed"
+    ],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Uttar Pradesh"
+        },
+        {
+          "field": "occupation",
+          "op": "in",
+          "value": [
+            "artisan",
+            "labourer",
+            "self_employed"
+          ]
+        },
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 18
+        }
+      ]
+    }
+  },
+  {
+    "slug": "mahalaxmi-kit-uttarakhand",
+    "name": {
+      "en": "Uttarakhand Mukhyamantri Mahalaxmi Kit Yojana",
+      "hi": "Uttarakhand Mukhyamantri Mahalaxmi Kit Yojana",
+      "or": "Uttarakhand Mukhyamantri Mahalaxmi Kit Yojana"
+    },
+    "category": "women",
+    "level": "STATE",
+    "state": "Uttarakhand",
+    "benefits": {
+      "en": "Nutritional and mother-newborn essential care kit (worth ~Rs 3,500) delivered upon first two institutional girl/child births in Uttarakhand.",
+      "hi": "Nutritional and mother-newborn essential care kit (worth ~Rs 3,500) delivered upon first two institutional girl/child births in Uttarakhand.",
+      "or": "Nutritional and mother-newborn essential care kit (worth ~Rs 3,500) delivered upon first two institutional girl/child births in Uttarakhand."
+    },
+    "benefit_summary": "Nutritional and mother-newborn essential care kit (worth ~Rs 3,500) delivered upon first two institutional girl/child births in Uttarakhand.",
+    "documents_required": [
+      "Aadhaar Card",
+      "MCP / Mother-Child Card",
+      "Uttarakhand Residence Proof",
+      "Bank / Anganwadi Registration"
+    ],
+    "deadline": null,
+    "apply_url": "https://uk.gov.in/",
+    "source_url": "https://uk.gov.in/",
+    "official_source": "Women Empowerment & Child Development Dept., Uttarakhand",
+    "last_verified": "2026-12-12",
+    "source_circular": "Uttarakhand Mahalaxmi Kit Guidelines",
+    "active": true,
+    "min_age": 18,
+    "max_age": null,
+    "allowed_states": [
+      "Uttarakhand"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": null,
+    "occupation_tags": [],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Uttarakhand"
+        },
+        {
+          "field": "gender",
+          "op": "eq",
+          "value": "female"
+        },
+        {
+          "field": "age",
+          "op": "gte",
+          "value": 18
+        },
+        {
+          "field": "pregnant_lactating",
+          "op": "eq",
+          "value": true
+        }
+      ]
+    }
+  },
+  {
+    "slug": "kanyashree-prakalpa-wb",
+    "name": {
+      "en": "West Bengal Kanyashree Prakalpa (K1 & K2 Grants)",
+      "hi": "West Bengal Kanyashree Prakalpa (K1 & K2 Grants)",
+      "or": "West Bengal Kanyashree Prakalpa (K1 & K2 Grants)"
+    },
+    "category": "student",
+    "level": "STATE",
+    "state": "West Bengal",
+    "benefits": {
+      "en": "Rs 1,000 annual scholarship (ages 13-18) plus Rs 25,000 one-time grant at age 18 for unmarried girl students enrolled in education in West Bengal.",
+      "hi": "Rs 1,000 annual scholarship (ages 13-18) plus Rs 25,000 one-time grant at age 18 for unmarried girl students enrolled in education in West Bengal.",
+      "or": "Rs 1,000 annual scholarship (ages 13-18) plus Rs 25,000 one-time grant at age 18 for unmarried girl students enrolled in education in West Bengal."
+    },
+    "benefit_summary": "Rs 1,000 annual scholarship (ages 13-18) plus Rs 25,000 one-time grant at age 18 for unmarried girl students enrolled in education in West Bengal.",
+    "documents_required": [
+      "Birth Certificate",
+      "Aadhaar Card",
+      "School / College Enrollment Certificate",
+      "Unmarried Self-Declaration",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://www.wbkanyashree.gov.in/",
+    "source_url": "https://wb.gov.in/",
+    "official_source": "Department of Women & Child Development and Social Welfare, WB",
+    "last_verified": "2026-12-12",
+    "source_circular": "WB Kanyashree Prakalpa Operational Guidelines",
+    "active": true,
+    "min_age": 13,
+    "max_age": 20,
+    "allowed_states": [
+      "West Bengal"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 120000,
+    "occupation_tags": [
+      "student"
+    ],
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "West Bengal"
+        },
+        {
+          "field": "occupation",
+          "op": "eq",
+          "value": "student"
+        },
+        {
+          "field": "gender",
+          "op": "eq",
+          "value": "female"
+        },
+        {
+          "field": "age",
+          "op": "between",
+          "value": [
+            13,
+            20
+          ]
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 120000
+        }
+      ]
+    }
   }
 ]

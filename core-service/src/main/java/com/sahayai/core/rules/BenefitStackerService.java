@@ -492,6 +492,49 @@ public class BenefitStackerService {
         m.put("aahaar-yojana-odisha", new SchemeBenefitMeta(BenefitType.IN_KIND, 0L, 0L, 0L, "₹5 subsidized urban hot meal", null, false, "Daily ₹5 subsidized cooked meal at Odisha urban centres"));
         m.put("nirman-shramik-pucca-ghar-odisha", new SchemeBenefitMeta(BenefitType.LUMP_SUM_GRANT, 0L, 120000L, 0L, "₹1.20L–₹1.30L worker housing grant", "HOUSING_CAPITAL_GRANT", false, "Odisha BOCW registered construction worker pucca house grant"));
 
+        // Pan-India & Multi-Ministry Expansion (All 36 States/UTs + Central Ministries)
+        m.put("pm-kusum", new SchemeBenefitMeta(BenefitType.IN_KIND, 0L, 0L, 0L, "30%–50% solar pump subsidy", null, true, "Central + state capital subsidy on standalone solar agricultural pumps"));
+        m.put("stand-up-india", new SchemeBenefitMeta(BenefitType.CREDIT_SUPPORT, 0L, 0L, 0L, 0L, 10000000L, 0.0, "Bank loan ₹10L–₹1Cr (SC/ST/Women)", "ENTERPRISE_CREDIT_OVERLAP", true, "Greenfield enterprise term/working-capital loan (credit support, not cash)"));
+        m.put("sukanya-samriddhi-yojana", new SchemeBenefitMeta(BenefitType.IN_KIND, 0L, 0L, 0L, "8.2% p.a. sovereign girl-child savings", null, true, "Tax-free EEE sovereign deposit up to ₹1.5L/yr"));
+        m.put("pm-matsya-sampada", new SchemeBenefitMeta(BenefitType.LUMP_SUM_GRANT, 0L, 200000L, 0L, "40%–60% fisheries unit subsidy", null, true, "40% Gen / 60% SC-ST-Women capital subsidy on fisheries infrastructure"));
+        m.put("pm-daksh", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 18000L, 0L, 0L, "Free skilling + ₹1,000–₹1,500/mo stipend", null, true, "Free NSQF training plus monthly stipend for SC/OBC/EBC/DNT/Safai Karamcharis"));
+        m.put("national-overseas-scholarship-sc", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 1200000L, 0L, 0L, "Full overseas tuition + $15,400/yr stipend", "POST_MATRIC_SCHOLARSHIP", false, "Central overseas Masters/PhD scholarship (not stackable with other fellowships)"));
+
+        // State/UT Verified Flagships (33 Additional Jurisdictions)
+        m.put("andaman-senior-citizen-pension", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 24000L, 0L, 0L, "₹24,000/yr (₹2,000/mo; ₹3,000 at 80+)", "SOCIAL_SECURITY_PENSION", false, "A&N UT old-age pension (adjusts against NSAP overlap)"));
+        m.put("jagananna-vidya-deevena-ap", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 20000L, 0L, 0L, "100% college fee reimbursement", "POST_MATRIC_SCHOLARSHIP", false, "State post-matric tuition reimbursement (not stackable with Central NSP)"));
+        m.put("dulari-kanya-arunachal", new SchemeBenefitMeta(BenefitType.LUMP_SUM_GRANT, 0L, 20000L, 0L, "₹20,000 girl birth fixed deposit", null, true, "Institutional delivery girl-child FD payable at age 18"));
+        m.put("svayem-assam", new SchemeBenefitMeta(BenefitType.LUMP_SUM_GRANT, 0L, 200000L, 0L, "Up to ₹2,00,000 youth business seed grant", "ENTERPRISE_CREDIT_OVERLAP", true, "Interest-free enterprise seed capital grant in Assam"));
+        m.put("kanya-utthan-bihar", new SchemeBenefitMeta(BenefitType.LUMP_SUM_GRANT, 0L, 50000L, 0L, "₹50,000 graduation grant (+₹25k Inter)", null, true, "Mukhyamantri Kanya Utthan Yojana graduation incentive in Bihar"));
+        m.put("chandigarh-post-matric-sc-scholarship", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 15000L, 0L, 0L, "Full fees + academic allowance", "POST_MATRIC_SCHOLARSHIP", false, "Chandigarh SC post-matric scholarship (not stackable with Central NSP)"));
+        m.put("krishak-unnati-chhattisgarh", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 19257L, 0L, 0L, "₹19,257/acre/yr paddy input assistance", null, true, "Chhattisgarh paddy input difference support beyond MSP"));
+        m.put("dnhdd-social-security-pension", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 12000L, 0L, 0L, "₹12,000/yr (₹1,000/mo)", "SOCIAL_SECURITY_PENSION", false, "DNH&DD UT old-age/widow/disability pension"));
+        m.put("jai-bhim-mukhyamantri-pratibha-delhi", new SchemeBenefitMeta(BenefitType.LUMP_SUM_GRANT, 0L, 100000L, 0L, "Up to ₹1L coaching + ₹2,500/mo", null, true, "Delhi free coaching + monthly stipend for SC/ST/OBC/EWS students"));
+        m.put("dayanand-social-security-goa", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 24000L, 0L, 0L, "₹24,000/yr (₹2,000/mo)", "SOCIAL_SECURITY_PENSION", false, "Goa Dayanand Social Security monthly pension"));
+        m.put("vahli-dikri-gujarat", new SchemeBenefitMeta(BenefitType.LUMP_SUM_GRANT, 0L, 110000L, 0L, "₹1,10,000 staged girl-child grant", null, true, "₹4k (Class 1) + ₹6k (Class 9) + ₹1L (age 18) DBT in Gujarat"));
+        m.put("chirayu-haryana", new SchemeBenefitMeta(BenefitType.INSURANCE_COVER, 0L, 0L, 500000L, "₹5,00,000/family/yr cashless health cover", "HEALTH_HOSPITALIZATION_COVER", false, "Haryana extended Ayushman family hospitalization cover"));
+        m.put("mukhyamantri-sahara-himachal", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 36000L, 0L, 0L, "₹36,000/yr (₹3,000/mo medical aid)", "SOCIAL_SECURITY_PENSION", false, "Himachal monthly financial assistance for severe/chronic illness patients"));
+        m.put("jk-integrated-social-security", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 12000L, 0L, 0L, "₹12,000/yr (₹1,000/mo; ₹1,250 at 80+)", "SOCIAL_SECURITY_PENSION", false, "J&K ISSS old-age/widow/divyang pension"));
+        m.put("savitribai-phule-kishori-jharkhand", new SchemeBenefitMeta(BenefitType.LUMP_SUM_GRANT, 0L, 40000L, 0L, "₹40,000 staged schoolgirl & age-18 grant", null, true, "Jharkhand multi-stage adolescent girl education assistance"));
+        m.put("life-mission-kerala", new SchemeBenefitMeta(BenefitType.LUMP_SUM_GRANT, 0L, 400000L, 0L, "₹4,00,000 housing grant (₹6L ST)", "HOUSING_CAPITAL_GRANT", false, "Kerala LIFE Mission pucca housing grant (single housing subsidy per family)"));
+        m.put("ladakh-post-matric-st-assistance", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 15000L, 0L, 0L, "Full tuition + monthly hostel/day allowance", "POST_MATRIC_SCHOLARSHIP", false, "Ladakh ST post-matric educational assistance"));
+        m.put("lakshadweep-social-welfare-pension", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 24000L, 0L, 0L, "₹24,000/yr (₹2,000/mo)", "SOCIAL_SECURITY_PENSION", false, "Lakshadweep UT senior/widow/disability pension"));
+        m.put("seekho-kamao-mp", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 96000L, 0L, 0L, "₹8,000–₹10,000/mo training stipend", null, true, "MP youth paid on-the-job apprenticeship stipend (12 months)"));
+        m.put("manipur-sc-st-obc-scholarship", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 12000L, 0L, 0L, "Full tuition + monthly maintenance stipend", "POST_MATRIC_SCHOLARSHIP", false, "Manipur SC/ST/OBC post-matric scholarship"));
+        m.put("cm-elevate-meghalaya", new SchemeBenefitMeta(BenefitType.LUMP_SUM_GRANT, 0L, 250000L, 0L, "35%–75% youth enterprise capital subsidy", "ENTERPRISE_CREDIT_OVERLAP", true, "Meghalaya capital subsidy for green/agro/tourism youth enterprises"));
+        m.put("mizoram-post-matric-scholarship", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 14000L, 0L, 0L, "Tuition fee + ST maintenance allowance", "POST_MATRIC_SCHOLARSHIP", false, "Mizoram ST post-matric higher education scholarship"));
+        m.put("nagaland-cmmsf-scholarship", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 12000L, 0L, 0L, "State merit scholarship + ST allowance", "POST_MATRIC_SCHOLARSHIP", false, "Nagaland CM Merit & ST Post-Matric scholarship"));
+        m.put("puducherry-old-age-widow-pension", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 24000L, 0L, 0L, "₹24,000/yr (₹2,000/mo; ₹3,500 at 80+)", "SOCIAL_SECURITY_PENSION", false, "Puducherry social security pension"));
+        m.put("mai-bhago-vidya-punjab", new SchemeBenefitMeta(BenefitType.IN_KIND, 0L, 0L, 0L, "Free bicycle (Classes 9–12 girls)", null, true, "Punjab school mobility bicycle for govt schoolgirls"));
+        m.put("palanhar-rajasthan", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 24000L, 0L, 0L, "₹1,500–₹2,500/mo child care grant", null, true, "Rajasthan monthly caregiver support for orphaned/vulnerable children"));
+        m.put("sikkim-cm-merit-scholarship", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 25000L, 0L, 0L, "Fee waiver + merit academic grant", "POST_MATRIC_SCHOLARSHIP", false, "Sikkim Chief Minister's Merit & Post-Matric scholarship"));
+        m.put("pudhumai-penn-tn", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 12000L, 0L, 0L, "₹12,000/yr (₹1,000/mo college DBT)", null, true, "Tamil Nadu ₹1,000/mo higher-education support for govt-school-educated girls"));
+        m.put("aasara-cheyutha-telangana", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 24192L, 0L, 0L, "₹24,192/yr (₹2,016/mo; ₹4,016 PwD)", "SOCIAL_SECURITY_PENSION", false, "Telangana Aasara / Cheyutha social security pension"));
+        m.put("tripura-social-welfare-pension", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 24000L, 0L, 0L, "₹24,000/yr (₹2,000/mo)", "SOCIAL_SECURITY_PENSION", false, "Tripura state old-age/widow/divyang social pension"));
+        m.put("vishwakarma-shram-samman-up", new SchemeBenefitMeta(BenefitType.LUMP_SUM_GRANT, 0L, 15000L, 0L, "Free 6-day training + toolkit + subsidized loan", "ENTERPRISE_CREDIT_OVERLAP", true, "UP traditional artisan training, toolkit grant & Mudra-linked credit"));
+        m.put("mahalaxmi-kit-uttarakhand", new SchemeBenefitMeta(BenefitType.IN_KIND, 0L, 0L, 0L, "Maternal & newborn nutrition/care kit", null, true, "Uttarakhand Mukhyamantri Mahalaxmi Kit after institutional delivery"));
+        m.put("kanyashree-prakalpa-wb", new SchemeBenefitMeta(BenefitType.LUMP_SUM_GRANT, 0L, 25000L, 0L, "₹1,000/yr + ₹25,000 age-18 grant", null, true, "West Bengal girl education & delayed-marriage conditional cash transfer"));
+
         return Map.copyOf(m);
     }
 }

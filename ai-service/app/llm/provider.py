@@ -212,7 +212,7 @@ FIELD_QUESTIONS: dict[str, dict[str, str]] = {
 
 _SUMMARY_TEMPLATES: dict[str, dict[str, str]] = {
     "en": {
-        "header": "For your details ({profile_summary}), rule checks found **{eligible} Confirmed** match(es) ({need_info} need more info, {not_eligible} not eligible).",
+        "header": "For your details ({profile_summary}), rule checks found **{eligible} Confirmed Eligible** scheme(s) ({need_info} need more info, {not_eligible} not eligible).",
         "need_info_hint": "Top possible matches awaiting confirmation: {names}.",
         "next_q": "**To confirm more schemes** (checks {unlocked} additional scheme(s)): {q}",
     },
@@ -826,7 +826,7 @@ class MockProvider(LLMProvider):
             for item in need_info[:3]:
                 name = (item.get("name") or {}).get(lang) or (item.get("name") or {}).get("en") or item.get("slug")
                 missing = [m.replace("_", " ") for m in (item.get("missingFields") or [])][:3]
-                missing_str = f" — Needs info: {', '.join(missing)}" if missing else ""
+                missing_str = f" — Needs More Info: {', '.join(missing)}" if missing else ""
                 lines.append(f"- **{name}**{missing_str}")
 
         if next_question and next_question.get("field"):

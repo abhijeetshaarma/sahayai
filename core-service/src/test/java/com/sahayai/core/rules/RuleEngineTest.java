@@ -548,4 +548,28 @@ class RuleEngineTest {
         assertThat(nfsaNode.evaluate(Map.of("secc_bpl_eligible", true, "annual_income", 120000)).value().toEligibilityStatus())
                 .isEqualTo(EligibilityStatus.ELIGIBLE);
     }
+
+    @Test
+    void allStatesAndFriendlyRuleTracesEvaluateCleanly() {
+        var tnPudhumaiNode = parser.parse(Map.of(
+                "all", List.of(
+                        Map.of("field", "state", "op", "eq", "value", "Tamil Nadu"),
+                        Map.of("field", "gender", "op", "eq", "value", "female"),
+                        Map.of("field", "occupation", "op", "eq", "value", "student"),
+                        Map.of("field", "course_level", "op", "in", "value", List.of("undergraduate", "diploma_iti"))
+                )
+        ));
+        Map<String, Object> tnStudent = Map.of(
+                "state", "Tamil Nadu",
+                "gender", "female",
+                "occupation", "student",
+                "course_level", "undergraduate"
+        );
+        assertThat(tnPudhumaiNode.evaluate(tnStudent).value().toEligibilityStatus())
+                .isEqualTo(EligibilityStatus.ELIGIBLE);
+        List<RuleCheckTrace> trace = tnPudhumaiNode.trace(tnStudent);
+        assertThat(trace).hasSize(4);
+        assertThat(trace.get(3).summary()).isEqualTo("Course Level: Undergraduate");
+        assertThat(trace).allSatisfy(t -> assertThat(t.summary()).doesNotContain("\u2208").doesNotContain("\u2209"));
+    }
 }

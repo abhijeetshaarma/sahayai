@@ -666,8 +666,8 @@ export function getDeadlineStatus(
   if (!clean) {
     return {
       urgency: "rolling",
-      label: "Rolling / Open Window",
-      shortLabel: "Rolling / Open",
+      label: "Rolling Application · Open Year-Round",
+      shortLabel: "Rolling",
       daysRemaining: null,
       badgeClass: "bg-teal-50 text-teal-800 ring-1 ring-teal-200",
       urgencyScore: 2,
@@ -677,10 +677,10 @@ export function getDeadlineStatus(
   if (!match) {
     return {
       urgency: "upcoming",
-      label: `Due ${clean}`,
-      shortLabel: `Due ${clean}`,
+      label: `Open · Due ${clean}`,
+      shortLabel: `Open · ${clean}`,
       daysRemaining: null,
-      badgeClass: "bg-amber-50 text-amber-800 ring-1 ring-amber-200",
+      badgeClass: "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200",
       urgencyScore: 1,
     };
   }
@@ -692,8 +692,8 @@ export function getDeadlineStatus(
   if (daysRemaining < 0) {
     return {
       urgency: "past",
-      label: `Past Deadline (${clean}) · Check Renewal`,
-      shortLabel: `Past (${clean})`,
+      label: `Window Closed / Check Next Cycle (${clean})`,
+      shortLabel: "Window Closed / Check Next Cycle",
       daysRemaining,
       badgeClass: "bg-slate-100 text-slate-700 ring-1 ring-slate-300",
       urgencyScore: 3,
@@ -704,9 +704,9 @@ export function getDeadlineStatus(
       urgency: "approaching",
       label:
         daysRemaining === 0
-          ? `Deadline Today (${clean})`
-          : `Deadline Approaching · ${daysRemaining}d left (${clean})`,
-      shortLabel: daysRemaining === 0 ? "Due Today!" : `${daysRemaining}d left · ${clean}`,
+          ? `Open · Closes Today (${clean})`
+          : `Open · ${daysRemaining}d left (${clean})`,
+      shortLabel: daysRemaining === 0 ? "Open · Closes Today" : `Open · ${daysRemaining}d left`,
       daysRemaining,
       badgeClass: "bg-rose-50 text-rose-800 ring-1 ring-rose-300",
       urgencyScore: 0,
@@ -714,10 +714,10 @@ export function getDeadlineStatus(
   }
   return {
     urgency: "upcoming",
-    label: `Upcoming Deadline · ${daysRemaining}d left (${clean})`,
-    shortLabel: `Due ${clean} (${daysRemaining}d)`,
+    label: `Open · Due ${clean} (${daysRemaining}d left)`,
+    shortLabel: `Open · Due ${clean}`,
     daysRemaining,
-    badgeClass: "bg-amber-50 text-amber-800 ring-1 ring-amber-200",
+    badgeClass: "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200",
     urgencyScore: 1,
   };
 }
@@ -926,6 +926,7 @@ export interface StructuredDocumentGuide {
   isReady: boolean;
   isDigiLockerSupported: boolean;
   whereToGet: string;
+  whatIsRequired: string;
   estimatedCostTime: string;
   rejectionRiskHint: string;
 }
@@ -940,49 +941,86 @@ export function getDocumentGuidance(rawDoc: string, checkedDocs: string[]): Stru
     .filter(Boolean);
   const low = clean.toLowerCase();
 
-  let whereToGet = "Tehsildar / CSC / Local Civic Office";
-  let estimatedCostTime = "Rs 0-50 · 3-7 days";
-  let rejectionRiskHint = "Ensure exact spelling match between Aadhaar and certificate.";
+  let whereToGet = "Tehsildar / Block Office / Nearest CSC / State e-District Portal";
+  let whatIsRequired = "Aadhaar ID, local residence proof, recent passport photo & filled application";
+  let estimatedCostTime = "Rs 0–50 · 3–7 days";
+  let rejectionRiskHint = "Ensure exact spelling match between Aadhaar, bank passbook, and this certificate.";
   let isDigiLockerSupported = false;
 
-  if (low.includes("aadhaar")) {
+  if (low.includes("aadhaar") || low.includes("uid")) {
     whereToGet = "UIDAI / Nearest Aadhaar Seva Kendra or CSC";
-    estimatedCostTime = "Free / Rs 50 update · Immediate";
-    rejectionRiskHint = "Aadhaar name/DoB must match bank passbook & school/land records.";
+    whatIsRequired = "Original Aadhaar or e-Aadhaar PDF with active mobile number linked for OTP e-KYC";
+    estimatedCostTime = "Free download / Rs 50 demographic update · Immediate";
+    rejectionRiskHint = "Aadhaar name and DoB must match bank passbook, academic records, and land records.";
     isDigiLockerSupported = true;
   } else if (low.includes("income")) {
-    whereToGet = "State e-District Portal / Tehsildar / CSC";
-    estimatedCostTime = "Rs 20-50 · 7-15 days";
-    rejectionRiskHint = "Income certificates older than 6-12 months are frequently rejected.";
+    whereToGet = "State e-District Portal / Tehsildar / Revenue Circle Office / CSC";
+    whatIsRequired = "Aadhaar, ration card/household member list, employer salary slip or self-declaration affidavit";
+    estimatedCostTime = "Rs 20–50 · 7–15 days";
+    rejectionRiskHint = "Income certificates older than 6–12 months are frequently rejected on scholarship & pension portals.";
     isDigiLockerSupported = true;
-  } else if (low.includes("caste") || low.includes("tribe") || low.includes("sc") || low.includes("st") || low.includes("obc")) {
-    whereToGet = "Sub-Divisional Magistrate / Tehsildar / e-District";
-    estimatedCostTime = "Rs 20-50 · 10-15 days";
-    rejectionRiskHint = "Must be issued by competent state authority with barcode/QR verification.";
+  } else if (low.includes("caste") || low.includes("tribe") || low.includes("category") || /\b(sc|st|obc|ews)\b/.test(low)) {
+    whereToGet = "Sub-Divisional Magistrate (SDM) / Tehsildar / State e-District Portal";
+    whatIsRequired = "Aadhaar, parent's caste record/school leaving certificate, residence proof & affidavit";
+    estimatedCostTime = "Rs 20–50 · 10–15 days";
+    rejectionRiskHint = "Must carry barcode/QR code signed by competent revenue authority; state vs central OBC format varies.";
     isDigiLockerSupported = true;
-  } else if (low.includes("land") || low.includes("patta") || low.includes("ror") || low.includes("khatauni")) {
-    whereToGet = "Bhulekh / Revenue Inspector / Tehsil Office";
-    estimatedCostTime = "Rs 20 · 1-5 days";
-    rejectionRiskHint = "Joint khata holdings require consent/share split verification.";
-  } else if (low.includes("bank") || low.includes("passbook") || low.includes("ifsc")) {
-    whereToGet = "Your Bank Branch / Post Office (IPPB)";
-    estimatedCostTime = "Free · 1-3 days";
-    rejectionRiskHint = "Enable NPCI/DBT Aadhaar mapper seeding at bank to prevent failed DBT transfers.";
-  } else if (low.includes("ration") || low.includes("bpl") || low.includes("secc")) {
-    whereToGet = "NFSA State Food Portal / Block Supply Office / CSC";
-    estimatedCostTime = "Free · 7-14 days";
-    rejectionRiskHint = "Verify e-KYC of all family members on NFSA portal.";
+  } else if (low.includes("land") || low.includes("patta") || low.includes("ror") || low.includes("khatauni") || low.includes("jamabandi")) {
+    whereToGet = "State Bhulekh Portal / Revenue Inspector / Tehsil Office / CSC";
+    whatIsRequired = "Khata/Khasra plot number, Aadhaar, and latest certified Record of Rights (RoR / Jamabandi)";
+    estimatedCostTime = "Rs 0–20 · 1–5 days";
+    rejectionRiskHint = "Joint khata holdings often require co-sharer consent or updated mutation entries (e-KYC + PM-KISAN Farmer Registry).";
+  } else if (low.includes("bank") || low.includes("passbook") || low.includes("ifsc") || low.includes("account")) {
+    whereToGet = "Your Scheduled Bank Branch / India Post Payments Bank (IPPB) Desk";
+    whatIsRequired = "Cancelled cheque or active passbook front page showing Account No., IFSC & Aadhaar-linked status";
+    estimatedCostTime = "Free · 1–3 days";
+    rejectionRiskHint = "Must confirm NPCI / Aadhaar DBT Mapper seeding at bank branch so Direct Benefit Transfer does not fail.";
+  } else if (low.includes("ration") || low.includes("bpl") || low.includes("secc") || low.includes("antyodaya")) {
+    whereToGet = "NFSA State Food Portal / Block Civil Supplies Office / Fair Price Shop e-POS";
+    whatIsRequired = "Family Aadhaar cards, address proof & household head photo for e-KYC update";
+    estimatedCostTime = "Free · 7–14 days";
+    rejectionRiskHint = "Ensure all household members have completed Aadhaar e-KYC on the NFSA portal.";
     isDigiLockerSupported = true;
-  } else if (low.includes("bonafide") || low.includes("admission") || low.includes("marksheet")) {
-    whereToGet = "College/School Principal or DigiLocker Academic Bank";
-    estimatedCostTime = "Free · 1-3 days";
-    rejectionRiskHint = "Institution must confirm current academic year enrollment on NSP/portal.";
+  } else if (low.includes("bonafide") || low.includes("admission") || low.includes("marksheet") || low.includes("student") || low.includes("college") || low.includes("fee")) {
+    whereToGet = "School/College Principal Office, University Registrar, or DigiLocker ABC";
+    whatIsRequired = "Current year fee receipt, institution ID card, and previous qualifying exam marksheet";
+    estimatedCostTime = "Free · 1–3 days";
+    rejectionRiskHint = "Institute Nodal Officer (INO) must verify your active roll number & fee structure on NSP / state portal.";
+    isDigiLockerSupported = true;
+  } else if (low.includes("domicile") || low.includes("residence")) {
+    whereToGet = "State e-District Portal / Tehsildar / Municipal Ward Office";
+    whatIsRequired = "Aadhaar, utility bill / rent agreement / 5–15 yr school/voter domicile proof";
+    estimatedCostTime = "Rs 20–50 · 7–15 days";
+    rejectionRiskHint = "State-specific scholarships and housing schemes strictly verify parent/self domicile duration.";
+    isDigiLockerSupported = true;
+  } else if (low.includes("birth") || low.includes("age") || low.includes("matric")) {
+    whereToGet = "Municipal Birth Registrar (CRS), Gram Panchayat, or Class 10 Board Marksheet";
+    whatIsRequired = "Hospital discharge slip / municipal birth record / Class 10 board certificate";
+    estimatedCostTime = "Free–Rs 50 · 1–7 days";
+    rejectionRiskHint = "Age bracket cutoffs are checked against the exact date of birth on Aadhaar and Class 10 records.";
     isDigiLockerSupported = true;
   } else if (low.includes("disability") || low.includes("udid")) {
-    whereToGet = "District Medical Board / Swavlamban UDID Portal";
-    estimatedCostTime = "Free · 15-30 days";
-    rejectionRiskHint = "Upload valid UDID card showing >= 40% (or >= 80% for IGNDPS) disability.";
+    whereToGet = "District Medical Board / Swavlamban UDID Portal (swavlambancard.gov.in)";
+    whatIsRequired = "Aadhaar, medical specialist assessment reports, and passport photos";
+    estimatedCostTime = "Free · 15–30 days";
+    rejectionRiskHint = "Upload valid UDID card showing >= 40% benchmark disability (or >= 80% for severe-disability pension).";
     isDigiLockerSupported = true;
+  } else if (low.includes("pan")) {
+    whereToGet = "NSDL (Protean) / UTIITSL PAN Center / e-Filing Instant e-PAN";
+    whatIsRequired = "Aadhaar with OTP-linked mobile number for instant digital e-PAN";
+    estimatedCostTime = "Free instant e-PAN / Rs 107 physical card";
+    rejectionRiskHint = "PAN must be linked to Aadhaar (inoperative PAN blocks Mudra/Stand-Up India loan sanction).";
+    isDigiLockerSupported = true;
+  } else if (low.includes("mcp") || low.includes("pregnant") || low.includes("maternal") || low.includes("delivery")) {
+    whereToGet = "Nearest Anganwadi Centre (AWC), ASHA Worker, or PHC/CHC Hospital";
+    whatIsRequired = "MCP Card registration within 150 days of LMP, Aadhaar & bank passbook";
+    estimatedCostTime = "Free · Same-day registration";
+    rejectionRiskHint = "Institutional ANC checkups and RCH ID entry by ASHA/ANM are mandatory for maternity tranches.";
+  } else if (low.includes("shram") || low.includes("bocw") || low.includes("worker") || low.includes("artisan") || low.includes("udyam")) {
+    whereToGet = "e-Shram Portal / District Labour Office (BOCW) / Udyam Portal / CSC";
+    whatIsRequired = "Aadhaar, Aadhaar-linked bank account, and 90-day work certificate or trade proof";
+    estimatedCostTime = "Free · Immediate e-card / 7–15 days labour board";
+    rejectionRiskHint = "Keep active annual renewal (especially for BOCW construction worker & PM-Vishwakarma artisan trades).";
   }
 
   return {
@@ -992,6 +1030,7 @@ export function getDocumentGuidance(rawDoc: string, checkedDocs: string[]): Stru
     isReady: isDocumentReady(clean, checkedDocs),
     isDigiLockerSupported,
     whereToGet,
+    whatIsRequired,
     estimatedCostTime,
     rejectionRiskHint,
   };
