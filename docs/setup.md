@@ -2,7 +2,7 @@
 
 ## Prerequisites
 - Java 21 (LTS) & Maven 3.9+
-- Python 3.11 or 3.12
+- Python 3.11 or 3.12 (with PostgreSQL `libpq` runtime on Windows `PATH`, e.g., `C:\Program Files\PostgreSQL\18\bin`, or `PSYCOPG_IMPL=python`)
 - Node.js 20 or 22 LTS
 - Docker & Docker Compose
 - Tesseract OCR 5.x (`eng`, `hin`, `ori` tessdata)
@@ -22,7 +22,7 @@
    # Windows: .venv\Scripts\activate | Linux/macOS: source .venv/bin/activate
    pip install -r requirements.txt
    python scripts/ingest_all.py
-   python scripts/sanity_check_retrieval.py
+   python scripts/run_eval.py
    uvicorn app.main:app --reload --port 8000
    ```
 5. Start `frontend`:
@@ -31,4 +31,4 @@
    npm install
    npm run dev
    ```
-Open `http://localhost:3000` (PWA-enabled UI), `http://localhost:3000/offices` (interactive CSC/office map), `http://localhost:8080/swagger-ui.html`, and `http://localhost:8000/docs`. Note Flyway automatically applies `V1__init.sql`, `V2__offices_and_reminders.sql`, and `V3__update_housing_rules.sql`, and seeds `schemes_seed.json` + `offices_seed.json` in `dev` profile.
+Open `http://localhost:3000` (PWA-enabled UI), `http://localhost:3000/offices` (Pan-India CSC/office map), `http://localhost:3000/how-we-decided` (Transparency & Evaluation report), `http://localhost:8080/swagger-ui.html`, and `http://localhost:8000/docs`. Flyway automatically applies `V1`–`V8` migrations and seeds **96 schemes** (`data/schemes_seed.json`) and **35 offices** (`data/offices_seed.json`) in `dev` profile.

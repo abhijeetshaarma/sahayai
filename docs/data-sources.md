@@ -1,6 +1,6 @@
 # Official Scheme Data Sources
 
-SahayAI curates **77 real Central, State, and Union Territory welfare schemes** across all 28 Indian States and 8 Union Territories.
+SahayAI curates **96 real Central, State, and Union Territory welfare schemes** across all 28 Indian States and 8 Union Territories (backed by 97 UTF-8 PDF sources in `data/raw_pdfs/`).
 
 | # | Slug | Scheme Name | Category | Level | State | Official Source URL |
 |---|---|---|---|---|---|---|
@@ -81,3 +81,22 @@ SahayAI curates **77 real Central, State, and Union Territory welfare schemes** 
 | 75 | `ladakh-greenhouse-subsidy` | Ladakh Solar Greenhouse & Pashmina Livelihood Subsidy | farmer | STATE | Ladakh | https://ladakh.nic.in/ |
 | 76 | `lakshadweep-coconut-livelihood` | Lakshadweep Coconut Growers & Coastal Fisheries Assistance | farmer | STATE | Lakshadweep | https://lakshadweep.gov.in/ |
 | 77 | `kamarajar-financial-assistance-puducherry` | Perunthalaivar Kamarajar Higher Education Assistance (Puducherry) | student | STATE | Puducherry | https://py.gov.in/ |
+| 78 | `pmjay-vaya-vandana-70plus` | Ayushman Bharat Vaya Vandana Card (70+ Senior Citizens) | health | CENTRAL | All India | https://nha.gov.in/ |
+| 79 | `pm-yasasvi-obc-ebc-dnt` | PM YASASVI Scholarship Scheme (OBC / EBC / DNT Students) | student | CENTRAL | All India | https://socialjustice.gov.in/ |
+| 80 | `nsp-minority-post-matric` | NSP Post-Matric & Merit-cum-Means Scholarship (Minority Communities) | student | CENTRAL | All India | https://minorityaffairs.gov.in/ |
+| 81 | `ignwp-widow-pension` | Indira Gandhi National Widow Pension Scheme (IGNWPS) | widow | CENTRAL | All India | https://nsap.nic.in/ |
+| 82 | `igndp-disability-pension` | Indira Gandhi National Disability Pension Scheme (IGNDPS) | disability | CENTRAL | All India | https://nsap.nic.in/ |
+| 83 | `pm-sym-shram-yogi` | Pradhan Mantri Shram Yogi Maandhan Pension Yojana (PM-SYM) | worker | CENTRAL | All India | https://labour.gov.in/ |
+| 84 | `esic-bocw-unorganised-welfare` | e-Shram & Building / Construction Workers (BOCW) Welfare Benefits | worker | CENTRAL | All India | https://eshram.gov.in/ |
+| 85 | `pmkvy-4-skilling` | Pradhan Mantri Kaushal Vikas Yojana 4.0 (PMKVY 4.0 Skill Training) | skilling | CENTRAL | All India | https://www.msde.gov.in/ |
+| 86 | `naps-apprenticeship-stipend` | National Apprenticeship Promotion Scheme (NAPS-2 Monthly Stipend) | skilling | CENTRAL | All India | https://www.msde.gov.in/ |
+| 87 | `smile-transgender-welfare` | SMILE Scheme for Transgender Persons (Livelihood, Health & Garima Greh) | transgender | CENTRAL | All India | https://socialjustice.gov.in/ |
+| 88 | `pmss-ex-servicemen-scholarship` | Prime Minister's Scholarship Scheme (PMSS - Ex-Servicemen Dependents) | ex_servicemen | CENTRAL | All India | https://ksb.gov.in/ |
+| 89 | `pmsby` | Pradhan Mantri Suraksha Bima Yojana (PMSBY) | health | CENTRAL | All India | https://financialservices.gov.in/ |
+| 90 | `pmjjby` | Pradhan Mantri Jeevan Jyoti Bima Yojana (PMJJBY) | health | CENTRAL | All India | https://financialservices.gov.in/ |
+| 91 | `nfsa-onorc` | NFSA Free Ration & One Nation One Ration Card (ONORC) | worker | CENTRAL | All India | https://dfpd.gov.in/ |
+| 92 | `kalia-odisha` | KALIA Scheme (Krushak Assistance for Livelihood & Income Augmentation) | farmer | STATE | Odisha | https://agri.odisha.gov.in/ |
+| 93 | `shree-anna-abhiyan-odisha` | Shree Anna Abhiyan (Odisha Millet Mission Farmer Support) | farmer | STATE | Odisha | https://agri.odisha.gov.in/ |
+| 94 | `mukhyamantri-bus-seva-odisha` | Mukhyamantri Bus Seva (Odisha Concessional Rural & Citizen Transit) | women | STATE | Odisha | https://odisha.gov.in/ |
+| 95 | `aahaar-yojana-odisha` | Aahaar Yojana (Odisha Rs. 5 Subsidized Meal Program) | worker | STATE | Odisha | https://urbanodisha.gov.in/ |
+| 96 | `nirman-shramik-pucca-ghar-odisha` | Nirman Shramik Pucca Ghar Yojana (Odisha BOCW Housing) | housing | STATE | Odisha | https://labour.odisha.gov.in/ |
