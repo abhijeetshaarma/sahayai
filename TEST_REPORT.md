@@ -155,3 +155,13 @@
   - Catalog & filters: all `96` schemes verified mojibake-free (`????` count = `0`), including all 8 new Central/Odisha slugs and category filter queries across 6 core categories.
   - Deterministic rules & conflicts: Odisha farmer evaluation returned `13` eligible schemes (`kalia-odisha`, `pm-kisan`, `shree-anna-abhiyan-odisha`, `pmsby`, `pmjjby`, `niramaya-odisha`, etc.) with `KALIA` / `PM-KISAN` mutual-exclusion conflict surfaced; `Maharashtra` farmer returned `kalia-odisha=NOT_ELIGIBLE`; Odisha student never placed `ayushman-bharat-pmjay` in `ELIGIBLE` and every `ELIGIBLE` item satisfied `status == TRUE`.
   - Citizen Kit PDF export (`25,491` bytes `%PDF-`), Odia guest chat (`/api/chat/guest`, zero `????`), and frontend SSR HTML + dark-mode CSS (`#0b1120`, `#334155`, `featured-schemes-strip`, `Audited ✓`, `Languages (22+EN)`) all verified cleanly (`ALL LIVE E2E CHECKS PASSED!`).
+
+
+## 19. Simplify & Declutter Frontend + Complete Remaining Audit Tasks (2026-12-12)
+- **Frontend (`npm run lint && npm run build`):** **No ESLint warnings or errors**; production build succeeded cleanly across **12 static routes** (`/` `79.6 kB`, `/profile` `7.96 kB`, `/schemes` `6.02 kB`, `/how-we-decided` `5.67 kB`).
+- **AI Service (`ruff check .` & `pytest -v`):** **All checks passed!**; **23 passed, 1 warning in 18.79s**.
+- **Core Service (`mvn verify`):** `80` Surefire unit tests + `1` Testcontainers `CoreServiceIntegrationIT` -> **BUILD SUCCESS** (`51.297 s`, exit code `0`).
+- **Live Localhost E2E & Simplified SSR Audit (`:3000`, `:8080`, `:8000`):**
+  - `/api/health` (`schemesSeeded: 96`, `chunksIndexed: 97`) and `/health` (`UP`, `chunks_indexed: 97`) healthy.
+  - Verified `http://localhost:3000/` SSR HTML contains `landing-summary-bar`, `browse-categories-btn` (`Browse 12 Categories`), `inspect-rule-ledger-btn`, `quick-form-toggle-btn` (`Prefer a guided form? Open Quick Form`), `3` concise starter chips (Student, Farmer, Woman/Family), and NO `featured-schemes-strip`, `quick-explore-grid`, `recently-audited-sources`, or header `font-scale-controls`.
+  - Verified `/profile` settings panel (`font-scale-controls`, `workspace-csc-toggle`, `clear-local-data-btn`, `/offices`), `/schemes`, `/how-we-decided` (`DPDP Act 2023`), `/offices`, strict 3-valued student check (`ayushman-bharat-pmjay` not in `ELIGIBLE`), Hindi UTF-8 guest chat (`social_category: SC`), and Checklist PDF export (`%PDF-`).

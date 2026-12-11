@@ -24,7 +24,8 @@ import { NearestOfficeDrawer } from "@/components/NearestOfficeDrawer";
 import { DocumentReadinessWidget } from "@/components/DocumentReadinessWidget";
 import { SchemeComparisonBarAndModal } from "@/components/SchemeComparisonModal";
 import { DeadlineStatusBadge } from "@/components/DeadlineStatusBadge";
-import { Bell, Bookmark, CalendarCheck2, CalendarPlus, Columns3, ExternalLink, FileDown, MapPin, ShieldCheck } from "lucide-react";
+import { ReportIssueModal } from "@/components/ReportIssueModal";
+import { Bell, Bookmark, CalendarCheck2, CalendarPlus, Columns3, ExternalLink, FileDown, Flag, MapPin, ShieldCheck } from "lucide-react";
 
 interface PageResponse {
   content: SchemeItem[];
@@ -47,6 +48,7 @@ export default function SchemesPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [officeCategory, setOfficeCategory] = useState<{ category: string; title: string } | null>(null);
+  const [reportTarget, setReportTarget] = useState<{ slug: string; title: string } | null>(null);
 
   const [checkedDocs, setCheckedDocs] = useState<string[]>([]);
   const [comparedSchemes, setComparedSchemes] = useState<ComparableScheme[]>([]);
@@ -369,6 +371,15 @@ export default function SchemesPage() {
                       <Bell className="h-3.5 w-3.5" />
                       Remind Me
                     </button>
+                    <button
+                      type="button"
+                      data-testid={`report-scheme-${s.slug}`}
+                      onClick={() => setReportTarget({ slug: s.slug, title })}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-rose-700 hover:text-rose-900"
+                    >
+                      <Flag className="h-3.5 w-3.5" />
+                      Report Rule
+                    </button>
                   </div>
                   {s.applyUrl && (
                     <a
@@ -424,6 +435,13 @@ export default function SchemesPage() {
         category={officeCategory?.category || null}
         schemeTitle={officeCategory?.title}
         onClose={() => setOfficeCategory(null)}
+      />
+
+      <ReportIssueModal
+        open={Boolean(reportTarget)}
+        schemeSlug={reportTarget?.slug || ""}
+        schemeTitle={reportTarget?.title || ""}
+        onClose={() => setReportTarget(null)}
       />
     </div>
   );

@@ -33,10 +33,10 @@ import {
   CheckCircle2,
   ClipboardList,
   Columns3,
-  FileCheck2,
   FileDown,
   FileSearch,
   HelpCircle,
+  Layers,
   MapPin,
   MessageSquarePlus,
   Mic,
@@ -53,7 +53,6 @@ import {
   Sparkles,
   ThumbsDown,
   ThumbsUp,
-  Trash2,
   TrendingUp,
   Users,
   Volume2,
@@ -76,6 +75,7 @@ import { SharePlanModal } from "@/components/SharePlanModal";
 import { ReportIssueModal } from "@/components/ReportIssueModal";
 import { RuleLedgerModal } from "@/components/RuleLedgerModal";
 import { CategorySchemesDrawer } from "@/components/CategorySchemesDrawer";
+import { BrowseCategoriesModal } from "@/components/BrowseCategoriesModal";
 import {
   AppTrackerStatus,
   CHECKED_DOCS_EVENT,
@@ -284,8 +284,8 @@ export default function HomePage() {
   const [officeCategory, setOfficeCategory] = useState<{ category: string; title: string } | null>(null);
   const [profileSnapshot, setProfileSnapshot] = useState<Record<string, unknown>>({});
   const [coverage, setCoverage] = useState<{ schemesCount: number; chunksCount: number; statesCount: number }>({
-    schemesCount: 88,
-    chunksCount: 89,
+    schemesCount: 96,
+    chunksCount: 97,
     statesCount: 36,
   });
 
@@ -304,6 +304,7 @@ export default function HomePage() {
     open: false,
     slug: null,
   });
+  const [browseCategoriesOpen, setBrowseCategoriesOpen] = useState(false);
   const [activeCategoryDrawer, setActiveCategoryDrawer] = useState<{
     id: string;
     categoryFilter: string;
@@ -488,24 +489,6 @@ export default function HomePage() {
     await reevaluateWithProfile(copy);
   };
 
-  const handleClearGuestData = () => {
-    if (typeof window !== "undefined") {
-      localStorage.removeItem("sahayai_checked_docs_v1");
-      localStorage.removeItem("sahayai_digilocker_docs_v1");
-      localStorage.removeItem("sahayai_shortlist_v1");
-      localStorage.removeItem("sahayai_trackers_v1");
-      localStorage.removeItem("sahayai_guest_household_v1");
-      localStorage.removeItem("sahayai_offline_schemes");
-    }
-    setCheckedDocs([]);
-    setShortlist([]);
-    setTrackers({});
-    setTurns([]);
-    setProfileSnapshot({});
-    setConversationId(null);
-    setReminderStatus("Local session & browser storage cleared (DPDP right-to-erasure).");
-  };
-
   const sendMessage = async (textToSend?: string, overrideProfile?: Record<string, unknown>) => {
     const content = (textToSend ?? input).trim();
     if (!content || loading) return;
@@ -615,16 +598,6 @@ export default function HomePage() {
     });
   };
 
-  const handleLifeStageClick = (chip: LifeStageCategoryChip) => {
-    setSelectedIntentCategory(chip.categoryFilter);
-    setActiveCategoryDrawer({
-      id: chip.id,
-      categoryFilter: chip.categoryFilter,
-      label: chip.label,
-      defaultQuery: chip.queryTemplate(stateScope),
-    });
-  };
-
   const submitFeedback = async (turnId: string, messageId: string | null | undefined, helpful: boolean) => {
     if (!messageId) {
       setTurns((prev) =>
@@ -729,14 +702,9 @@ export default function HomePage() {
   const baselineAnnualCashInr = latestAssistantTurn?.benefitStack?.estimatedAnnualDirectCashInr || 0;
 
   const samplePrompts = [
-    {
-      id: "sample-student",
-      label: "I am a college student with Rs 1.5 lakh family annual income looking for scholarships.",
-    },
-    { id: "sample-1", label: t.sample1 },
-    { id: "sample-2", label: t.sample2 },
-    { id: "sample-3", label: t.sample3 },
-    { id: "sample-4", label: t.sample4 },
+    { id: "sample-student", label: t.sample1 },
+    { id: "sample-farmer", label: t.sample2 },
+    { id: "sample-woman", label: t.sample3 },
   ];
 
   const understoodEntries = useMemo(
@@ -830,21 +798,6 @@ export default function HomePage() {
             <span>{listening ? t.voiceStop : t.voiceStart}</span>
           </button>
 
-          <button
-            type="button"
-            data-testid="quick-form-toggle-btn"
-            aria-expanded={quickFormOpen}
-            onClick={() => setQuickFormOpen((o) => !o)}
-            className={`inline-flex min-h-[44px] items-center gap-1 rounded-xl border px-3 text-xs font-semibold transition ${
-              quickFormOpen
-                ? "border-emerald-400 bg-emerald-100 text-emerald-900"
-                : "border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50"
-            }`}
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-emerald-600" />
-            <span>Quick Form</span>
-          </button>
-
           <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2 py-2 text-xs">
             <MapPin className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
             <select
@@ -888,6 +841,21 @@ export default function HomePage() {
           {t.send}
         </button>
       </form>
+
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
+        <button
+          type="button"
+          data-testid="quick-form-toggle-btn"
+          aria-expanded={quickFormOpen}
+          onClick={() => setQuickFormOpen((o) => !o)}
+          className="inline-flex items-center gap-1.5 font-medium text-emerald-700 hover:underline dark:text-emerald-300"
+        >
+          <SlidersHorizontal className="h-3.5 w-3.5" />
+          <span>
+            {quickFormOpen ? "Hide Quick Form" : "Prefer a guided form? Open Quick Form"}
+          </span>
+        </button>
+      </div>
 
       {quickFormOpen && (
         <div
@@ -1014,41 +982,18 @@ export default function HomePage() {
       {!hasConversation && (
         <section
           data-testid="hero-banner"
-          className="rounded-3xl border border-amber-200/80 bg-gradient-to-br from-emerald-50 via-white to-amber-50/70 p-5 shadow-xs sm:p-7"
+          className="rounded-3xl border border-amber-200/80 bg-gradient-to-br from-emerald-50 via-white to-amber-50/70 p-6 shadow-xs sm:p-8"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100/90 px-3 py-1 text-xs font-semibold text-emerald-900">
-              <Sparkles className="h-3.5 w-3.5 text-emerald-700" />
-              {t.tagline} · Deterministic Verification
-            </div>
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span
-                data-testid="dpdp-guest-badge"
-                className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 font-medium text-slate-700 ring-1 ring-slate-200"
-              >
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                Privacy-First Guest Mode (No login needed)
-              </span>
-              <button
-                type="button"
-                data-testid="clear-local-data-btn"
-                onClick={handleClearGuestData}
-                className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-2.5 py-1 font-medium text-slate-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
-              >
-                <Trash2 className="h-3 w-3" />
-                Clear Local Data
-              </button>
-            </div>
+          <div className="space-y-2">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              {t.heroTitle}
+            </h1>
+            <p className="max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+              {t.heroSub}
+            </p>
           </div>
 
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            {t.heroTitle}
-          </h1>
-          <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-base">
-            {t.heroSub}
-          </p>
-
-          <div className="mt-4">{renderChatInputForm(false)}</div>
+          <div className="mt-5">{renderChatInputForm(false)}</div>
 
           {error && (
             <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm text-rose-700">
@@ -1070,191 +1015,59 @@ export default function HomePage() {
             ))}
           </div>
 
-          {/* Featured Schemes Quick-Check Strip */}
+          {/* Low-Profile Summary Bar */}
           <div
-            data-testid="featured-schemes-strip"
-            className="mt-4 rounded-2xl border border-slate-200/90 bg-white/95 p-3.5 shadow-2xs"
+            data-testid="landing-summary-bar"
+            className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white/90 px-4 py-3 text-xs shadow-2xs"
           >
-            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-emerald-700">
-                <Sparkles className="h-3.5 w-3.5" />
-                Featured Flagship Schemes — 1-Click Eligibility Check
-              </div>
-              <span className="text-[11px] text-slate-500">
-                Central + Odisha flagship welfare programs
+            <div className="flex flex-wrap items-center gap-2 font-medium text-slate-700">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" />
+              <span>
+                <strong>{coverage.statesCount}</strong> States &amp; UTs ·{" "}
+                <strong>{coverage.schemesCount}</strong> Schemes · <strong>23</strong> Languages
+              </span>
+              <span className="hidden text-slate-400 sm:inline">|</span>
+              <span className="hidden text-slate-500 sm:inline">
+                {coverage.chunksCount} official PDF chunks audited
               </span>
             </div>
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
-              {[
-                {
-                  slug: "pm-kisan",
-                  name: "PM-KISAN",
-                  scope: "Central · Farmers",
-                  benefit: "₹6,000 / year",
-                },
-                {
-                  slug: "pm-vidyalaxmi",
-                  name: "PM-Vidyalaxmi",
-                  scope: "Central · Students",
-                  benefit: "3%–100% Interest Subsidy",
-                },
-                {
-                  slug: "ayushman-bharat-pmjay",
-                  name: "Ayushman Bharat PM-JAY",
-                  scope: "Central · Health",
-                  benefit: "₹5 Lakh / family cover",
-                },
-                {
-                  slug: "subhadra-yojana-odisha",
-                  name: "SUBHADRA",
-                  scope: "Odisha · Women",
-                  benefit: "₹10,000 / year",
-                },
-                {
-                  slug: "kalia-odisha",
-                  name: "KALIA",
-                  scope: "Odisha · Farmers",
-                  benefit: "₹4,000 / year + Cover",
-                },
-                {
-                  slug: "pm-vishwakarma",
-                  name: "PM Vishwakarma",
-                  scope: "Central · Artisans",
-                  benefit: "₹15k Toolkit + 5% Loan",
-                },
-              ].map((feat) => (
-                <div
-                  key={feat.slug}
-                  className="flex flex-col justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 text-xs"
-                >
-                  <div>
-                    <div className="font-bold text-slate-900">{feat.name}</div>
-                    <div className="text-[10px] font-medium text-slate-500">{feat.scope}</div>
-                    <div className="mt-1 text-[11px] font-semibold text-emerald-700">
-                      {feat.benefit}
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    data-testid={`test-scheme-${feat.slug}`}
-                    onClick={() => setRuleLedgerState({ open: true, slug: feat.slug })}
-                    className="w-full rounded-lg bg-[#059669] px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#047857] dark:bg-[#10b981] dark:text-slate-950"
-                  >
-                    Test Eligibility
-                  </button>
-                </div>
-              ))}
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                data-testid="browse-categories-btn"
+                onClick={() => setBrowseCategoriesOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 font-semibold text-slate-800 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900"
+              >
+                <Layers className="h-3.5 w-3.5 text-emerald-600" />
+                Browse 12 Categories
+              </button>
+              <button
+                type="button"
+                data-testid="inspect-rule-ledger-btn"
+                onClick={() => setRuleLedgerState({ open: true, slug: "pm-vidyalaxmi" })}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-800 transition hover:bg-emerald-100"
+              >
+                <Scale className="h-3.5 w-3.5" />
+                Inspect Rule Ledger
+              </button>
             </div>
           </div>
 
-          {/* 3-Column Trust & Audited Sources + Life-Stage Intent Grid (Vertically Balanced) */}
-          <div
-            data-testid="quick-explore-grid"
-            className="mt-5 grid items-stretch gap-4 md:grid-cols-3"
-          >
-            <div className="flex h-full flex-col justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-2xs">
-              <div className="space-y-3">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-emerald-700">
-                  <ShieldCheck className="h-4 w-4" />
-                  Coverage &amp; Verification
-                </div>
-                <div className="grid grid-cols-3 gap-2 text-center">
-                  <div className="rounded-xl bg-emerald-50/80 p-2">
-                    <div className="text-base font-extrabold text-emerald-800">{coverage.statesCount}</div>
-                    <div className="text-[10px] font-medium text-slate-600">States &amp; UTs</div>
-                  </div>
-                  <div className="rounded-xl bg-amber-50/90 p-2">
-                    <div className="text-base font-extrabold text-amber-800">{coverage.schemesCount}+</div>
-                    <div className="text-[10px] font-medium text-slate-600">Schemes</div>
-                  </div>
-                  <div className="rounded-xl bg-slate-100 p-2">
-                    <div className="text-base font-extrabold text-slate-800">23</div>
-                    <div className="text-[10px] leading-tight font-medium text-slate-600">
-                      Languages (22+EN)
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  data-testid="recently-audited-sources"
-                  className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/80 p-3"
-                >
-                  <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-700">
-                    <FileCheck2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-                    <span>Recently Audited Official Sources</span>
-                  </div>
-                  <div className="flex flex-col gap-1.5 text-[11px]">
-                    {[
-                      { file: "pm-vidyalaxmi.pdf", slug: "pm-vidyalaxmi" },
-                      { file: "pmay-urban.pdf", slug: "pmay-urban" },
-                      { file: "nsp-post-matric.pdf", slug: "nsp-post-matric-sc" },
-                      { file: "pm-kisan.pdf", slug: "pm-kisan" },
-                    ].map((src) => (
-                      <button
-                        key={src.slug}
-                        type="button"
-                        onClick={() => setRuleLedgerState({ open: true, slug: src.slug })}
-                        className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-left font-medium text-slate-700 hover:border-emerald-300 hover:bg-emerald-50"
-                      >
-                        <span className="break-all">{src.file}</span>
-                        <span className="shrink-0 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
-                          Audited ✓
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px] text-slate-600">
-                <span>{coverage.chunksCount} official PDF chunks audited</span>
-                <button
-                  type="button"
-                  data-testid="inspect-rule-ledger-btn"
-                  onClick={() => setRuleLedgerState({ open: true, slug: "pm-vidyalaxmi" })}
-                  className="inline-flex items-center gap-1 font-bold text-emerald-700 underline hover:text-emerald-800"
-                >
-                  <Scale className="h-3.5 w-3.5" />
-                  Inspect Rule Ledger
-                </button>
-              </div>
-            </div>
-
-            <div className="flex h-full flex-col justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-2xs md:col-span-2">
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-amber-700">
-                    <Sparkles className="h-4 w-4" />
-                    Browse by Life Stage &amp; Intent (12 Categories)
-                  </div>
-                  <Link
-                    href="/intermediary"
-                    data-testid="workspace-csc-toggle"
-                    className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100"
-                  >
-                    <Users className="h-3.5 w-3.5" />
-                    CSC / Helper Mode →
-                  </Link>
-                </div>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {LIFE_STAGE_CHIPS.map((chip) => (
-                    <button
-                      key={chip.id}
-                      type="button"
-                      data-testid={`life-stage-${chip.id}`}
-                      onClick={() => handleLifeStageClick(chip)}
-                      className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900"
-                    >
-                      {chip.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-4 border-t border-slate-100 pt-2.5 text-[11px] text-slate-600">
-                <span><strong>1.</strong> Describe, speak, or Quick Form</span>
-                <span><strong>2.</strong> Deterministic rule audit + missing facts</span>
-                <span><strong>3.</strong> Citizen Kit PDF checklist &amp; verified .gov.in link</span>
-              </div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-slate-500">
+            <span>
+              Privacy-first DPDP Guest Mode · Deterministic rule engine with official PDF citations.
+            </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link href="/offices" className="font-medium text-emerald-700 hover:underline">
+                Nearest CSC &amp; Offices
+              </Link>
+              <Link href="/intermediary" className="font-medium text-emerald-700 hover:underline">
+                CSC / Helper Mode
+              </Link>
+              <Link href="/how-we-decided" className="font-medium text-emerald-700 hover:underline">
+                DPDP &amp; Accuracy Report
+              </Link>
             </div>
           </div>
         </section>
@@ -2164,6 +1977,23 @@ export default function HomePage() {
           void sendMessage(query);
         }}
         onClose={() => setRuleLedgerState({ open: false, slug: null })}
+      />
+
+      <BrowseCategoriesModal
+        open={browseCategoriesOpen}
+        categories={LIFE_STAGE_CHIPS.map((c) => ({
+          id: c.id,
+          categoryFilter: c.categoryFilter,
+          label: c.label,
+          defaultQuery: c.queryTemplate(stateScope),
+        }))}
+        stateScope={stateScope}
+        onSelectCategory={(cat) => {
+          setBrowseCategoriesOpen(false);
+          setSelectedIntentCategory(cat.categoryFilter);
+          setActiveCategoryDrawer(cat);
+        }}
+        onClose={() => setBrowseCategoriesOpen(false)}
       />
 
       <CategorySchemesDrawer

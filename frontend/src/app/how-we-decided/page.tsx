@@ -140,10 +140,10 @@ export default function HowWeDecidedPage() {
             <div className="rounded-xl bg-slate-100 p-4">
               <div className="text-xs font-bold uppercase text-slate-700">Indexed Catalog</div>
               <div className="mt-1 text-2xl font-extrabold text-slate-950">
-                {report?.totalSchemes ?? 88} Schemes
+                {report?.totalSchemes ?? 96} Schemes
               </div>
               <div className="text-xs text-slate-600">
-                {report?.centralSchemes ?? 45} Central · {report?.stateSpecificSchemes ?? 43} State/UT
+                {report?.centralSchemes ?? 45} Central · {report?.stateSpecificSchemes ?? 51} State/UT
               </div>
             </div>
           </div>
