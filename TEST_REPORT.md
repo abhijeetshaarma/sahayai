@@ -175,3 +175,12 @@
   - `/api/health` (`96` schemes, `97` chunks) and `/health` (`UP`, `chunks_indexed: 97`) healthy.
   - Verified SSR HTML + built CSS/JS bundles on `http://localhost:3000/`: `#34d399` `focus-visible` ring styling, `#cbd5e1` dark placeholder contrast, `#10B981` active button token, `search-bar-form` `focus-within:ring-2`, `Switch to Dark Theme` aria/tooltip, Guest Mode `navbar-auth-btn` (`Sign In`), `starter-chips-row` `md:grid-cols-3` with all 3 concise starter chips, deduplicated footer (`36 States & UTs · 96 Schemes · 23 Languages · 97 Audited PDFs` & `Privacy-first DPDP Guest Mode`, zero repeat), `Guided 5-Field Quick Form`, and slide-over drawer triggers (`browse-categories-check-btn` & `rule-ledger-check-eligibility-btn` with `"Check My Eligibility"`).
   - Live student chat extraction, 5-field deterministic guest evaluation (strict 3-valued check excluding `ayushman-bharat-pmjay`), and `%PDF-` checklist export all passed (`ALL FINAL UI/UX POLISH & LIVE E2E CHECKS PASSED!`).
+
+
+## 21. Interactive Results View, What-If Simulator & Multi-Turn Refinement (2026-12-12)
+- **Core Service (`mvn verify`):** `80` Surefire unit tests + `1` Testcontainers `CoreServiceIntegrationIT` -> **BUILD SUCCESS** (`58.260 s`, exit code `0`).
+- **AI Service (`ruff check .` & `pytest -v`):** **All checks passed!**; **23 passed, 1 warning in 15.36s**.
+- **Frontend (`npm run lint && npm run build`):** Zero ESLint warnings/errors; production build succeeded across **12 static routes** (`/` `80.9 kB`, `/profile` `8.12 kB`, `/schemes` `6.02 kB`).
+- **Live Localhost E2E & Multi-Turn Verification (`:3000`, `:8080`, `:8000`):**
+  - Verified built bundle markers (`tab-all-`, `tab-eligible-`, `tab-need-info-`, `tab-not-eligible-`, `TRUE ✅`, `FALSE ❌`, `UNKNOWN ⚠️`, `active-inspect-rule-ledger-btn`, `view-rule-proof-`, `whatif-education-select`).
+  - Verified multi-turn guest chat (`Turn 1`: `< 5 lakhs` -> `499999`, `occupation: student`, zero `(Docs: )`, `ayushman-bharat-pmjay` never in `ELIGIBLE`; `Turn 2`: Maharashtra + SC merge retaining `occupation: student`), `education_level: graduate` evaluation (`>= 10` eligible for Odisha farmer, cash > `0`), and Hindi Checklist PDF export (`%PDF-`).
