@@ -117,7 +117,7 @@ interface BrowserSpeechRecognition {
   start: () => void;
 }
 
-type EligibilityTab = "ELIGIBLE" | "NEED_INFO" | "NOT_ELIGIBLE";
+type EligibilityTab = "ELIGIBLE" | "NEED_INFO" | "NOT_ELIGIBLE" | "ALL";
 
 interface ChatTurn {
   id: string;
@@ -1106,10 +1106,19 @@ export default function HomePage() {
               type="button"
               data-testid="open-what-if-btn"
               onClick={() => setWhatIfOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-800 shadow-2xs hover:bg-emerald-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-800 shadow-2xs hover:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               {t.whatIfBtn}
+            </button>
+            <button
+              type="button"
+              data-testid="active-inspect-rule-ledger-btn"
+              onClick={() => setRuleLedgerState({ open: true, slug: "pm-vidyalaxmi" })}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-emerald-400"
+            >
+              <Scale className="h-3.5 w-3.5 text-emerald-600" />
+              Rule Ledger
             </button>
             <button
               type="button"
@@ -1324,7 +1333,9 @@ export default function HomePage() {
               activeTabs[turn.id] || (eligibleSchemesRaw.length > 0 ? "ELIGIBLE" : "NEED_INFO");
 
             const rawTabSchemes =
-              activeTab === "ELIGIBLE"
+              activeTab === "ALL"
+                ? [...eligibleSchemesRaw, ...needInfoSchemesRaw, ...notEligibleSchemesRaw]
+                : activeTab === "ELIGIBLE"
                 ? eligibleSchemesRaw
                 : activeTab === "NEED_INFO"
                 ? needInfoSchemesRaw
@@ -1507,8 +1518,9 @@ export default function HomePage() {
                         <button
                           type="button"
                           data-testid={`tab-eligible-${turn.id}`}
+                          aria-pressed={activeTab === "ELIGIBLE"}
                           onClick={() => setActiveTabs((p) => ({ ...p, [turn.id]: "ELIGIBLE" }))}
-                          className={`inline-flex min-h-[36px] items-center gap-1 rounded-full px-3.5 py-1 transition ${
+                          className={`inline-flex min-h-[36px] items-center gap-1 rounded-full px-3.5 py-1 transition focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                             activeTab === "ELIGIBLE"
                               ? "bg-emerald-600 text-white shadow-xs"
                               : "bg-emerald-100 text-emerald-900 hover:bg-emerald-200"
@@ -1520,8 +1532,9 @@ export default function HomePage() {
                         <button
                           type="button"
                           data-testid={`tab-need-info-${turn.id}`}
+                          aria-pressed={activeTab === "NEED_INFO"}
                           onClick={() => setActiveTabs((p) => ({ ...p, [turn.id]: "NEED_INFO" }))}
-                          className={`inline-flex min-h-[36px] items-center gap-1 rounded-full px-3.5 py-1 transition ${
+                          className={`inline-flex min-h-[36px] items-center gap-1 rounded-full px-3.5 py-1 transition focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                             activeTab === "NEED_INFO"
                               ? "bg-amber-600 text-white shadow-xs"
                               : "bg-amber-100 text-amber-900 hover:bg-amber-200"
@@ -1533,8 +1546,9 @@ export default function HomePage() {
                         <button
                           type="button"
                           data-testid={`tab-not-eligible-${turn.id}`}
+                          aria-pressed={activeTab === "NOT_ELIGIBLE"}
                           onClick={() => setActiveTabs((p) => ({ ...p, [turn.id]: "NOT_ELIGIBLE" }))}
-                          className={`inline-flex min-h-[36px] items-center gap-1 rounded-full px-3.5 py-1 transition ${
+                          className={`inline-flex min-h-[36px] items-center gap-1 rounded-full px-3.5 py-1 transition focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                             activeTab === "NOT_ELIGIBLE"
                               ? "bg-slate-700 text-white shadow-xs"
                               : "bg-slate-100 text-slate-700 hover:bg-slate-200"
@@ -1542,6 +1556,19 @@ export default function HomePage() {
                         >
                           <XCircle className="h-3.5 w-3.5" />
                           {t.notEligible}: {notEligibleSchemesRaw.length}
+                        </button>
+                        <button
+                          type="button"
+                          data-testid={`tab-all-${turn.id}`}
+                          aria-pressed={activeTab === "ALL"}
+                          onClick={() => setActiveTabs((p) => ({ ...p, [turn.id]: "ALL" }))}
+                          className={`inline-flex min-h-[36px] items-center gap-1 rounded-full px-3.5 py-1 transition focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                            activeTab === "ALL"
+                              ? "bg-slate-900 text-white shadow-xs dark:bg-slate-100 dark:text-slate-950"
+                              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                          }`}
+                        >
+                          All: {categoryScoped.length}
                         </button>
                       </div>
 
@@ -1661,19 +1688,23 @@ export default function HomePage() {
 
                                 {/* Inline Rule Check Summary (✓ / ✗ / ?) */}
                                 {item.ruleTrace && item.ruleTrace.length > 0 && (
-                                  <div className="space-y-1 rounded-xl border border-slate-200/80 bg-white p-2.5 text-[11px]">
+                                  <div className="space-y-1.5 rounded-xl border border-slate-200/80 bg-white p-2.5 text-[11px]">
                                     {item.ruleTrace.slice(0, 4).map((chk, idx) => (
                                       <div key={`${chk.field}-${idx}`} className="flex items-start gap-1.5">
                                         <span
-                                          className={`font-bold ${
+                                          className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold ${
                                             chk.status === "TRUE"
-                                              ? "text-emerald-700"
+                                              ? "bg-emerald-50 text-emerald-800"
                                               : chk.status === "FALSE"
-                                              ? "text-rose-700"
-                                              : "text-amber-700"
+                                              ? "bg-rose-50 text-rose-800"
+                                              : "bg-amber-50 text-amber-800"
                                           }`}
                                         >
-                                          {chk.status === "TRUE" ? "✓" : chk.status === "FALSE" ? "✗" : "?"}
+                                          {chk.status === "TRUE"
+                                            ? "TRUE ✅"
+                                            : chk.status === "FALSE"
+                                            ? "FALSE ❌"
+                                            : "UNKNOWN ⚠️"}
                                         </span>
                                         <span className="text-slate-700">{chk.summary}</span>
                                       </div>
@@ -1706,9 +1737,24 @@ export default function HomePage() {
                                   </button>
                                   <button
                                     type="button"
+                                    data-testid={`view-rule-proof-${item.slug}`}
+                                    onClick={() =>
+                                      setRuleProofState({
+                                        scheme: item,
+                                        sources: turn.sources || [],
+                                        breakdown: br || null,
+                                      })
+                                    }
+                                    className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-emerald-400"
+                                  >
+                                    <FileSearch className="h-3.5 w-3.5 text-emerald-600" />
+                                    Rule Proof
+                                  </button>
+                                  <button
+                                    type="button"
                                     data-testid={`shortlist-btn-${item.slug}`}
                                     onClick={() => handleToggleShortlist(item, br?.displayValue)}
-                                    className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold ring-1 transition ${
+                                    className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold ring-1 transition focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                                       shortlisted
                                         ? "bg-amber-100 text-amber-900 ring-amber-300"
                                         : "bg-white text-slate-700 ring-slate-200 hover:bg-amber-50"

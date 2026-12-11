@@ -73,7 +73,7 @@ export function WhatIfDrawer({
 }: WhatIfDrawerProps) {
   const [sim, setSim] = useState<Record<string, unknown>>(() => ({ ...initialProfile }));
   const [evalRes, setEvalRes] = useState<EvaluateProfileResponse | null>(null);
-  const [tab, setTab] = useState<"ELIGIBLE" | "NEED_INFO" | "NOT_ELIGIBLE">("ELIGIBLE");
+  const [tab, setTab] = useState<"ELIGIBLE" | "NEED_INFO" | "NOT_ELIGIBLE" | "ALL">("ELIGIBLE");
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -120,7 +120,7 @@ export function WhatIfDrawer({
     breakdownMap[b.slug] = b;
   }
 
-  const visible = tab === "ELIGIBLE" ? eligible : tab === "NEED_INFO" ? needInfo : notEligible;
+  const visible = tab === "ALL" ? [...eligible, ...needInfo, ...notEligible] : tab === "ELIGIBLE" ? eligible : tab === "NEED_INFO" ? needInfo : notEligible;
   const eligibleDelta = evalRes ? eligible.length - baselineEligibleCount : 0;
   const cashDelta = stack ? stack.estimatedAnnualDirectCashInr - baselineAnnualCashInr : 0;
 
@@ -333,9 +333,10 @@ export function WhatIfDrawer({
             <label className="space-y-1">
               <span className="font-semibold text-slate-700">Social Category</span>
               <select
+                data-testid="whatif-category-select"
                 value={String(sim.social_category || "")}
                 onChange={(e) => setSim((p) => ({ ...p, social_category: e.target.value || undefined }))}
-                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-emerald-500"
+                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
                 {SOCIAL_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -348,14 +349,34 @@ export function WhatIfDrawer({
             <label className="space-y-1">
               <span className="font-semibold text-slate-700">Gender</span>
               <select
+                data-testid="whatif-gender-select"
                 value={String(sim.gender || "")}
                 onChange={(e) => setSim((p) => ({ ...p, gender: e.target.value || undefined }))}
-                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-emerald-500"
+                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
                 <option value="">Unspecified</option>
                 <option value="female">Female</option>
                 <option value="male">Male</option>
                 <option value="other">Other / Transgender</option>
+              </select>
+            </label>
+
+            <label className="space-y-1 sm:col-span-2">
+              <span className="font-semibold text-slate-700">Education Level</span>
+              <select
+                data-testid="whatif-education-select"
+                value={String(sim.education_level || "")}
+                onChange={(e) =>
+                  setSim((p) => ({ ...p, education_level: e.target.value || undefined }))
+                }
+                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-400"
+              >
+                <option value="">Unspecified</option>
+                <option value="secondary">Secondary (Class 10)</option>
+                <option value="higher_secondary">Higher Secondary (Class 12)</option>
+                <option value="diploma">ITI / Diploma</option>
+                <option value="graduate">Graduate</option>
+                <option value="postgraduate">Postgraduate</option>
               </select>
             </label>
 
@@ -526,33 +547,46 @@ export function WhatIfDrawer({
               <div className="flex flex-wrap gap-2 text-xs font-semibold">
                 <button
                   type="button"
+                  aria-pressed={tab === "ELIGIBLE"}
                   onClick={() => setTab("ELIGIBLE")}
-                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 ${
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                     tab === "ELIGIBLE" ? "bg-emerald-600 text-white" : "bg-emerald-100 text-emerald-800"
                   }`}
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  Confirmed: {eligible.length}
+                  Confirmed / Eligible: {eligible.length}
                 </button>
                 <button
                   type="button"
+                  aria-pressed={tab === "NEED_INFO"}
                   onClick={() => setTab("NEED_INFO")}
-                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 ${
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                     tab === "NEED_INFO" ? "bg-amber-600 text-white" : "bg-amber-100 text-amber-800"
                   }`}
                 >
                   <HelpCircle className="h-3.5 w-3.5" />
-                  Possible / Need Info: {needInfo.length}
+                  Needs Info: {needInfo.length}
                 </button>
                 <button
                   type="button"
+                  aria-pressed={tab === "NOT_ELIGIBLE"}
                   onClick={() => setTab("NOT_ELIGIBLE")}
-                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 ${
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                     tab === "NOT_ELIGIBLE" ? "bg-slate-700 text-white" : "bg-slate-100 text-slate-700"
                   }`}
                 >
                   <XCircle className="h-3.5 w-3.5" />
                   Not Eligible: {notEligible.length}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={tab === "ALL"}
+                  onClick={() => setTab("ALL")}
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                    tab === "ALL" ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950" : "bg-slate-100 text-slate-700"
+                  }`}
+                >
+                  All: {results.length}
                 </button>
               </div>
 
@@ -581,8 +615,25 @@ export function WhatIfDrawer({
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-slate-500">
-                          {item.level} {item.state ? `· ${item.state}` : "· Central"}
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px]">
+                          <span
+                            className={`rounded-full px-1.5 py-0.5 font-bold ${
+                              item.status === "ELIGIBLE"
+                                ? "bg-emerald-100 text-emerald-900"
+                                : item.status === "NEED_INFO"
+                                ? "bg-amber-100 text-amber-900"
+                                : "bg-rose-100 text-rose-800"
+                            }`}
+                          >
+                            {item.status === "ELIGIBLE"
+                              ? "TRUE ✅"
+                              : item.status === "NEED_INFO"
+                              ? "UNKNOWN ⚠️"
+                              : "FALSE ❌"}
+                          </span>
+                          <span className="text-[11px] text-slate-500">
+                            {item.level} {item.state ? `· ${item.state}` : "· Central"}
+                          </span>
                         </div>
                       </div>
                       <button
@@ -614,7 +665,7 @@ export function WhatIfDrawer({
             type="button"
             disabled={saving}
             onClick={handleApplyToProfile}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#059669] px-3.5 py-1.5 font-semibold text-white hover:bg-[#047857] disabled:bg-slate-200 disabled:text-slate-500"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#059669] px-3.5 py-1.5 font-semibold text-white hover:bg-[#047857] focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:bg-slate-200 disabled:text-slate-500 dark:bg-[#10B981] dark:text-[#020617]"
           >
             <Save className="h-3.5 w-3.5" />
             {saving ? "Saving..." : isAuthenticated ? "Apply to My Profile" : "Apply to Guest Session"}
