@@ -1,6 +1,6 @@
 # Official Scheme Data Sources
 
-SahayAI curates **96 real Central, State, and Union Territory welfare schemes** across all 28 Indian States and 8 Union Territories (backed by 97 UTF-8 PDF sources in `data/raw_pdfs/`).
+SahayAI curates **135 real Central, State, and Union Territory welfare schemes** across all 28 Indian States and 8 Union Territories (backed by 136 UTF-8 PDF sources in `data/raw_pdfs/`).
 
 | # | Slug | Scheme Name | Category | Level | State | Official Source URL |
 |---|---|---|---|---|---|---|
@@ -100,3 +100,42 @@ SahayAI curates **96 real Central, State, and Union Territory welfare schemes** 
 | 94 | `mukhyamantri-bus-seva-odisha` | Mukhyamantri Bus Seva (Odisha Concessional Rural & Citizen Transit) | women | STATE | Odisha | https://odisha.gov.in/ |
 | 95 | `aahaar-yojana-odisha` | Aahaar Yojana (Odisha Rs. 5 Subsidized Meal Program) | worker | STATE | Odisha | https://urbanodisha.gov.in/ |
 | 96 | `nirman-shramik-pucca-ghar-odisha` | Nirman Shramik Pucca Ghar Yojana (Odisha BOCW Housing) | housing | STATE | Odisha | https://labour.odisha.gov.in/ |
+| 97 | `pm-kusum` | PM-KUSUM Solar Agricultural Pumps Scheme | farmer | CENTRAL | All India | https://pmkusum.mnre.gov.in/ |
+| 98 | `stand-up-india` | Stand Up India Greenfield Enterprise Loan | business | CENTRAL | All India | https://www.standupmitra.in/ |
+| 99 | `sukanya-samriddhi-yojana` | Sukanya Samriddhi Yojana (SSY) Girl Child Account | women | CENTRAL | All India | https://www.nsiindia.gov.in/ |
+| 100 | `pm-matsya-sampada` | Pradhan Mantri Matsya Sampada Yojana (PMMSY) | farmer | CENTRAL | All India | https://dof.gov.in/pmmsy |
+| 101 | `pm-daksh` | PM-DAKSH Skilling & Stipend Scheme | skilling | CENTRAL | All India | https://pmdaksh.dosje.gov.in/ |
+| 102 | `national-overseas-scholarship-sc` | National Overseas Scholarship for SC Students | student | CENTRAL | All India | https://nosmsje.gov.in/ |
+| 103 | `andaman-senior-citizen-pension` | Andaman & Nicobar UT Old Age & Widow Financial Assistance | senior_citizen | STATE | Andaman and Nicobar Islands | https://andaman.gov.in/ |
+| 104 | `jagananna-vidya-deevena-ap` | Post-Matric Tuition Fee Reimbursement (Vidya Deevena, AP) | student | STATE | Andhra Pradesh | https://jnanabhumi.ap.gov.in/ |
+| 105 | `dulari-kanya-arunachal` | Dulari Kanya Scheme (Arunachal Pradesh) | women | STATE | Arunachal Pradesh | https://www.arunachal.gov.in/ |
+| 106 | `svayem-assam` | Swami Vivekananda Assam Youth Empowerment (SVAYEM) | business | STATE | Assam | https://assam.gov.in/ |
+| 107 | `kanya-utthan-bihar` | Mukhyamantri Kanya Utthan Yojana (Bihar) | student | STATE | Bihar | https://medhasoft.bihar.gov.in/ |
+| 108 | `chandigarh-post-matric-sc-scholarship` | Chandigarh UT Post-Matric Student Financial Assistance | student | STATE | Chandigarh | https://chandigarh.gov.in/ |
+| 109 | `krishak-unnati-chhattisgarh` | Chhattisgarh Krishak Unnati Yojana (Input Subsidy) | farmer | STATE | Chhattisgarh | https://agriportal.cg.nic.in/ |
+| 110 | `dnhdd-social-security-pension` | DNH & DD Senior Citizen & Widow Monthly Pension | senior_citizen | STATE | Dadra and Nagar Haveli and Daman and Diu | https://ddd.gov.in/ |
+| 111 | `jai-bhim-mukhyamantri-pratibha-delhi` | Jai Bhim Mukhyamantri Pratibha Vikas Yojana (Delhi) | student | STATE | Delhi | https://socialwelfare.delhi.gov.in/ |
+| 112 | `dayanand-social-security-goa` | Dayanand Social Security Scheme (DSSS, Goa) | senior_citizen | STATE | Goa | https://goaonline.gov.in/ |
+| 113 | `vahli-dikri-gujarat` | Vahli Dikri Yojana (Gujarat Girl Child Support) | women | STATE | Gujarat | https://wcd.gujarat.gov.in/ |
+| 114 | `chirayu-haryana` | Chirayu Ayushman Bharat Haryana Health Cover | health | STATE | Haryana | https://chirayuayushmanharyana.in/ |
+| 115 | `mukhyamantri-sahara-himachal` | Mukhya Mantri Sahara Yojana (Himachal Pradesh) | health | STATE | Himachal Pradesh | https://sahara.hpsbys.in/ |
+| 116 | `jk-integrated-social-security` | J&K Integrated Social Security Pension (ISSS) | senior_citizen | STATE | Jammu and Kashmir | https://socialwelfarekashmir.jk.gov.in/ |
+| 117 | `savitribai-phule-kishori-jharkhand` | Savitribai Phule Kishori Samriddhi Yojana (Jharkhand) | student | STATE | Jharkhand | https://savitribaipksy.jharkhand.gov.in/ |
+| 118 | `life-mission-kerala` | Kerala LIFE Mission Housing Security Scheme | housing | STATE | Kerala | https://lifemission.kerala.gov.in/ |
+| 119 | `ladakh-post-matric-st-assistance` | Ladakh UT Higher Education & Tribal Student Stipend | student | STATE | Ladakh | https://ladakh.nic.in/ |
+| 120 | `lakshadweep-social-welfare-pension` | Lakshadweep Islander Senior Citizen & Disability Pension | senior_citizen | STATE | Lakshadweep | https://lakshadweep.gov.in/ |
+| 121 | `seekho-kamao-mp` | Mukhya Mantri Seekho Kamao Yojana (MP Youth Skilling) | skilling | STATE | Madhya Pradesh | https://mmsky.mp.gov.in/ |
+| 122 | `manipur-sc-st-obc-scholarship` | Manipur Tribal & OBC Post-Matric Scholarship Assistance | student | STATE | Manipur | https://tribalaffairsmanipur.gov.in/ |
+| 123 | `cm-elevate-meghalaya` | Meghalaya CM-ELEVATE Youth Entrepreneurship Subsidy | business | STATE | Meghalaya | https://meghalaya.gov.in/ |
+| 124 | `mizoram-post-matric-scholarship` | Mizoram State Post-Matric Merit & Tribal Scholarship | student | STATE | Mizoram | https://msb.mizoram.gov.in/ |
+| 125 | `nagaland-cmmsf-scholarship` | Nagaland State Merit & Post-Matric Student Fellowship | student | STATE | Nagaland | https://scholarship.nagaland.gov.in/ |
+| 126 | `puducherry-old-age-widow-pension` | Puducherry Old Age & Destitute Widow Monthly Pension | senior_citizen | STATE | Puducherry | https://py.gov.in/ |
+| 127 | `mai-bhago-vidya-punjab` | Mai Bhago Vidya Girl Student Education Support (Punjab) | student | STATE | Punjab | https://sswcd.punjab.gov.in/ |
+| 128 | `palanhar-rajasthan` | Rajasthan Palanhar Child Care & Education Grant | student | STATE | Rajasthan | https://sje.rajasthan.gov.in/ |
+| 129 | `sikkim-cm-merit-scholarship` | Sikkim Chief Minister's Merit & Free Scholarship | student | STATE | Sikkim | https://scholarships.sikkim.gov.in/ |
+| 130 | `pudhumai-penn-tn` | Pudhumai Penn Higher Education Allowance (Tamil Nadu) | student | STATE | Tamil Nadu | https://www.tn.gov.in/ |
+| 131 | `aasara-cheyutha-telangana` | Telangana Aasara / Cheyutha Social Security Pension | senior_citizen | STATE | Telangana | https://telangana.gov.in/ |
+| 132 | `tripura-social-welfare-pension` | Tripura Chief Minister Social Welfare Pension Scheme | senior_citizen | STATE | Tripura | https://tripura.gov.in/ |
+| 133 | `vishwakarma-shram-samman-up` | UP Vishwakarma Shram Samman Yojana | worker | STATE | Uttar Pradesh | https://up.gov.in/ |
+| 134 | `mahalaxmi-kit-uttarakhand` | Uttarakhand Mukhyamantri Mahalaxmi Kit Yojana | women | STATE | Uttarakhand | https://uk.gov.in/ |
+| 135 | `kanyashree-prakalpa-wb` | West Bengal Kanyashree Prakalpa (K1 & K2 Grants) | student | STATE | West Bengal | https://wb.gov.in/ |

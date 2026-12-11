@@ -69,7 +69,7 @@ public class SchemeController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size
     ) {
-        int safeSize = Math.min(Math.max(size, 1), 100);
+        int safeSize = Math.min(Math.max(size, 1), 250);
         Sort sort = "deadline".equalsIgnoreCase(sortBy)
                 ? Sort.by(Sort.Order.asc("deadline"), Sort.Order.asc("slug"))
                 : Sort.by("slug");

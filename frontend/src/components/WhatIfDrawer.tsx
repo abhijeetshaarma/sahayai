@@ -554,7 +554,7 @@ export function WhatIfDrawer({
                   }`}
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  Confirmed / Eligible: {eligible.length}
+                  Confirmed Eligible: {eligible.length}
                 </button>
                 <button
                   type="button"
@@ -565,7 +565,7 @@ export function WhatIfDrawer({
                   }`}
                 >
                   <HelpCircle className="h-3.5 w-3.5" />
-                  Needs Info: {needInfo.length}
+                  Needs More Info: {needInfo.length}
                 </button>
                 <button
                   type="button"

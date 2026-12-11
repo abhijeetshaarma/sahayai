@@ -11,7 +11,7 @@
 
 - **23 Languages (English + All 22 Eighth Schedule Languages):** Unicode script detection across Devanagari, Bengali–Assamese, Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada, Malayalam, Ol Chiki, Meitei Mayek, and Perso-Arabic blocks, a single unified `Language (23)` selector, localized starter prompts, and Web Speech API BCP-47 voice support with honest per-language STT/TTS availability status (`/how-we-decided`).
 - **Deterministic Kleene 3-Valued Rule Engine:** Implemented in Java 21 (`RuleNode`, `ConditionNode`, `AllNode`, `AnyNode`, `NotNode`) enforcing `TRUE` / `FALSE` / `UNKNOWN` $\rightarrow$ `ELIGIBLE` / `NOT_ELIGIBLE` / `NEED_INFO`, a strict invariant (`ELIGIBLE` requires all mandatory conditions to pass), information-gain **Next-Question Selector**, **Near-Miss Insights**, and **Unified Ranking** (`IntentClassifier`).
-- **96 Curated Pan-India Schemes & 97 UTF-8 PDFs:** Covers Central schemes plus State/UT programs across all **28 Indian States and 8 Union Territories** (`36` jurisdictions) spanning farmers, students, women, senior citizens, health, housing, MSMEs, disability, widow support, and workers.
+- **135 Curated Pan-India Schemes & 136 UTF-8 PDFs:** Covers Central schemes plus State/UT programs across all **28 Indian States and 8 Union Territories** (`36` jurisdictions) spanning farmers, students, women, senior citizens, health, housing, MSMEs, disability, widow support, and workers.
 - **Hybrid Multilingual RAG:** PyMuPDF + Tesseract OCR (`eng`, `hin`, `ori`) ingestion pipeline, 300–500 word overlapping chunks, `intfloat/multilingual-e5-small` (`passage:` / `query:` prefixes), and PostgreSQL 16 `pgvector` (HNSW) + `tsvector` (GIN) Reciprocal Rank Fusion with verdict-tied citations.
 - **Glass-Box Transparency, Benefit Stacker & Citizen Workspace:**
   - **WCAG 2.2 AA Light & Dark Theme** with `:focus-visible` emerald rings, calm landing UX (`Speak`, `State/UT`, text input, high-contrast `Find Schemes`, 3 single-row starter chips, inline 5-field `Quick Form`, and DPDP guest mode).
@@ -28,7 +28,7 @@ sahayai/
 ├── ai-service/          # Python 3.12 + FastAPI (Ingestion, Hybrid RAG, Extraction, Speech, Eval)
 ├── frontend/            # Next.js 15 + TypeScript + Tailwind CSS (PWA, WCAG 2.2 Themes, Drawers)
 ├── infra/               # Production Docker Compose, Caddyfile, deploy.sh
-├── data/                # 96 schemes in schemes_seed.json, 97 PDFs in raw_pdfs/, 35 offices, eval_questions.json
+├── data/                # 135 schemes in schemes_seed.json, 136 PDFs in raw_pdfs/, 35 offices, eval_questions.json
 ├── docs/                # architecture.md, rule-engine-spec.md, data-sources.md, api.md, setup.md, deployment.md
 └── docker-compose.yml   # Local PostgreSQL 16 (pgvector) + Redis 7 + Services
 ```
@@ -72,5 +72,5 @@ Open `http://localhost:3000` for the web UI, `http://localhost:8080/swagger-ui.h
 - [Architecture Overview](docs/architecture.md)
 - [Deterministic Rule Engine Specification](docs/rule-engine-spec.md)
 - [Design Decisions](docs/decisions.md)
-- [Official Scheme Data Sources (96 Schemes)](docs/data-sources.md)
+- [Official Scheme Data Sources (135 Schemes)](docs/data-sources.md)
 - [Project Status](PROJECT_STATUS.md), [Development Checklist](DEVELOPMENT_CHECKLIST.md), [API Reference](docs/api.md), [Setup](docs/setup.md), [Deployment](docs/deployment.md), [Troubleshooting](docs/troubleshooting.md), and [Test Report](TEST_REPORT.md)

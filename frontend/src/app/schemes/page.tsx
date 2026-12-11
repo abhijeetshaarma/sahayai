@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { SchemeItem, apiFetch, checklistPdfUrl, deadlineIcsUrl } from "@/lib/api";
+import { SchemeItem, TransparencyReport, apiFetch, checklistPdfUrl, deadlineIcsUrl } from "@/lib/api";
 import {
   CHECKED_DOCS_EVENT,
   COMPARE_ADD_EVENT,
@@ -44,6 +44,8 @@ export default function SchemesPage() {
   const [sortBy, setSortBy] = useState<"slug" | "deadline">("slug");
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
+  const [totalElements, setTotalElements] = useState(0);
+  const [transparency, setTransparency] = useState<TransparencyReport | null>(null);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -78,6 +80,9 @@ export default function SchemesPage() {
       syncDocs();
       syncShortlist();
     });
+    apiFetch<TransparencyReport>("/api/transparency")
+      .then((rep) => setTransparency(rep))
+      .catch(() => {});
     return () => {
       window.removeEventListener(CHECKED_DOCS_EVENT, syncDocs);
       window.removeEventListener(SHORTLIST_EVENT, syncShortlist);
@@ -97,6 +102,7 @@ export default function SchemesPage() {
         const data = await apiFetch<PageResponse>(`/api/schemes?${params.toString()}`);
         setSchemes(data.content);
         setTotalPages(Math.max(1, data.totalPages));
+        setTotalElements(typeof data.totalElements === "number" ? data.totalElements : data.content.length);
         localStorage.setItem("sahayai_offline_schemes", JSON.stringify(data.content));
       } catch {
         const cached = localStorage.getItem("sahayai_offline_schemes");
@@ -161,8 +167,28 @@ export default function SchemesPage() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Scheme Catalog</h1>
           <p className="text-sm text-slate-600">
-            Browse curated Central, State &amp; UT welfare schemes, check document readiness, and compare up to 3 schemes side-by-side.
+            Browse verified Central, State &amp; UT welfare schemes, check document readiness, and compare up to 3 schemes side-by-side.
           </p>
+          {(() => {
+            const stateRow = stateFilter && transparency?.stateCoverage?.find((s) => s.state === stateFilter);
+            const catalogTotal = transparency?.totalSchemes ?? totalElements;
+            return (
+              <p data-testid="catalog-coverage-note" className="mt-1 text-xs text-slate-500">
+                {stateRow ? (
+                  <span>
+                    <strong className="text-emerald-700">{stateFilter}</strong>: {stateRow.stateSchemes} state + {stateRow.centralSchemes} central = <strong>{stateRow.totalAccessible} verified schemes</strong> ({totalElements} shown with current filters).{" "}
+                  </span>
+                ) : (
+                  <span>
+                    Showing <strong className="text-slate-700">{schemes.length}</strong> of <strong className="text-slate-700">{totalElements || catalogTotal}</strong> matching schemes (<strong>{catalogTotal || 135} verified</strong> across all 36 States &amp; UTs + Central ministries).{" "}
+                  </span>
+                )}
+                <span>
+                  Last verified up to 2026-12-12. Note: India’s broader welfare landscape spans thousands of central &amp; state schemes.
+                </span>
+              </p>
+            );
+          })()}
         </div>
 
         <div className="flex flex-wrap gap-2">
