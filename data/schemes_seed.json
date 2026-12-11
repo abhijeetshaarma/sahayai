@@ -43,7 +43,24 @@
         }
       ]
     },
-    "last_verified": "2026-12-01"
+    "last_verified": "2026-12-01",
+    "min_age": 18,
+    "allowed_states": [
+      "All India"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 250000,
+    "occupation_tags": [
+      "farmer"
+    ],
+    "official_source": "Ministry of Agriculture & Farmers Welfare (pmkisan.gov.in)",
+    "source_circular": "DoA&FW PM-KISAN Operational Guidelines (Rev. 2025)"
   },
   {
     "slug": "cm-kisan-odisha",
@@ -355,7 +372,23 @@
       ]
     },
     "source_circular": "MoE PM-Vidyalaxmi Central Sector Guideline Nov 2024",
-    "last_verified": "2026-12-01"
+    "last_verified": "2026-12-01",
+    "min_age": 16,
+    "allowed_states": [
+      "All India"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 800000,
+    "occupation_tags": [
+      "student"
+    ],
+    "official_source": "Ministry of Education — Department of Higher Education (pmvidyalaxmi.co.in)"
   },
   {
     "slug": "nsp-post-matric-sc",
@@ -648,7 +681,30 @@
         }
       ]
     },
-    "last_verified": "2026-12-01"
+    "last_verified": "2026-12-01",
+    "min_age": 21,
+    "max_age": 60,
+    "allowed_states": [
+      "Odisha"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 250000,
+    "occupation_tags": [
+      "homemaker",
+      "farmer",
+      "artisan",
+      "labourer",
+      "self_employed",
+      "unemployed"
+    ],
+    "official_source": "Dept. of Women & Child Development, Govt. of Odisha (subhadra.odisha.gov.in)",
+    "source_circular": "Govt. of Odisha WCD SUBHADRA SOP & DBT Notification 2024"
   },
   {
     "slug": "lakhpati-didi",
@@ -752,7 +808,28 @@
       ]
     },
     "source_circular": "WCD Mission Shakti PMMVY 2.0 Guidelines",
-    "last_verified": "2026-12-01"
+    "last_verified": "2026-12-01",
+    "min_age": 19,
+    "max_age": 45,
+    "allowed_states": [
+      "All India"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 800000,
+    "occupation_tags": [
+      "homemaker",
+      "labourer",
+      "farmer",
+      "self_employed",
+      "salaried"
+    ],
+    "official_source": "Ministry of Women & Child Development (pmmvy.wcd.gov.in)"
   },
   {
     "slug": "pmuy-ujjwala",
@@ -1165,7 +1242,30 @@
       ]
     },
     "source_circular": "NHA PM-JAY SECC & Vaya Vandana Circular 2024",
-    "last_verified": "2026-12-01"
+    "last_verified": "2026-12-01",
+    "min_age": 0,
+    "allowed_states": [
+      "All India"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 250000,
+    "occupation_tags": [
+      "farmer",
+      "labourer",
+      "unemployed",
+      "self_employed",
+      "artisan",
+      "homemaker",
+      "retired",
+      "student"
+    ],
+    "official_source": "National Health Authority (beneficiary.nha.gov.in)"
   },
   {
     "slug": "gbsky-odisha",
@@ -1338,7 +1438,31 @@
         }
       ]
     },
-    "last_verified": "2026-12-01"
+    "last_verified": "2026-12-01",
+    "min_age": 0,
+    "allowed_states": [
+      "Odisha"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 500000,
+    "occupation_tags": [
+      "farmer",
+      "student",
+      "labourer",
+      "homemaker",
+      "retired",
+      "unemployed",
+      "self_employed",
+      "salaried"
+    ],
+    "official_source": "Odisha State Medical Corporation / Health Dept. (osmcl.nic.in)",
+    "source_circular": "Govt. of Odisha H&FW NIRAMAYA Free Medicine & Diagnostics Policy"
   },
   {
     "slug": "pmay-gramin",
@@ -1574,7 +1698,27 @@
         }
       ]
     },
-    "last_verified": "2026-12-01"
+    "last_verified": "2026-12-01",
+    "min_age": 18,
+    "allowed_states": [
+      "All India"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": null,
+    "occupation_tags": [
+      "self_employed",
+      "artisan",
+      "farmer",
+      "unemployed"
+    ],
+    "official_source": "Department of Financial Services — MUDRA (mudra.org.in)",
+    "source_circular": "DFS PMMY Tarun-Plus Rs. 20L Limit Circular 2024-25"
   },
   {
     "slug": "pm-vishwakarma",
@@ -1616,7 +1760,24 @@
         }
       ]
     },
-    "last_verified": "2026-12-01"
+    "last_verified": "2026-12-01",
+    "min_age": 18,
+    "allowed_states": [
+      "All India"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": null,
+    "occupation_tags": [
+      "artisan"
+    ],
+    "official_source": "Ministry of MSME (pmvishwakarma.gov.in)",
+    "source_circular": "MoMSME PM Vishwakarma Operational Guidelines 2023-28"
   },
   {
     "slug": "pm-svanidhi",
@@ -1665,7 +1826,25 @@
         }
       ]
     },
-    "last_verified": "2026-12-01"
+    "last_verified": "2026-12-01",
+    "min_age": 18,
+    "allowed_states": [
+      "All India"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 300000,
+    "occupation_tags": [
+      "self_employed",
+      "artisan"
+    ],
+    "official_source": "Ministry of Housing & Urban Affairs (pmsvanidhi.mohua.gov.in)",
+    "source_circular": "MoHUA PM SVANidhi Street Vendor Micro-Credit Guidelines"
   },
   {
     "slug": "pmegp",
@@ -1864,7 +2043,29 @@
         }
       ]
     },
-    "last_verified": "2026-12-01"
+    "last_verified": "2026-12-01",
+    "min_age": 18,
+    "max_age": 40,
+    "allowed_states": [
+      "All India"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 500000,
+    "occupation_tags": [
+      "labourer",
+      "artisan",
+      "self_employed",
+      "farmer",
+      "homemaker"
+    ],
+    "official_source": "PFRDA — Atal Pension Yojana (npscra.nsdl.co.in)",
+    "source_circular": "PFRDA APY Income Tax Payer Exclusion & Norms Circular"
   },
   {
     "slug": "pm-shram-yogi-maandhan",
@@ -3734,7 +3935,28 @@
         }
       ]
     },
-    "details": "Under the Ayushman Vaya Vandana Card launched in October 2024, every citizen aged 70 years and above is eligible for a dedicated Rs. 5 lakh annual family top-up cover at empanelled PM-JAY hospitals without any income cutoff."
+    "details": "Under the Ayushman Vaya Vandana Card launched in October 2024, every citizen aged 70 years and above is eligible for a dedicated Rs. 5 lakh annual family top-up cover at empanelled PM-JAY hospitals without any income cutoff.",
+    "min_age": 70,
+    "allowed_states": [
+      "All India"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": null,
+    "occupation_tags": [
+      "retired",
+      "farmer",
+      "homemaker",
+      "unemployed",
+      "salaried",
+      "self_employed"
+    ],
+    "official_source": "Ministry of Health & Family Welfare / NHA (beneficiary.nha.gov.in)"
   },
   {
     "slug": "pm-yasasvi-obc-ebc-dnt",
@@ -4301,5 +4523,573 @@
       ]
     },
     "details": "Administered by Kendriya Sainik Board (Ministry of Defence) supporting wards and widows of Armed Forces & Coast Guard ex-servicemen in recognized professional degree courses."
+  },
+  {
+    "slug": "pmsby",
+    "name": {
+      "en": "Pradhan Mantri Suraksha Bima Yojana (PMSBY)",
+      "hi": "प्रधानमंत्री सुरक्षा बीमा योजना (PMSBY)",
+      "or": "ପ୍ରଧାନମନ୍ତ୍ରୀ ସୁରକ୍ଷା ବୀମା ଯୋଜନା (PMSBY)"
+    },
+    "category": "health",
+    "level": "CENTRAL",
+    "state": null,
+    "benefits": {
+      "en": "Rs. 2,00,000 accidental death and full permanent disability insurance cover (Rs. 1,00,000 partial permanent disability) for just Rs. 20/year premium.",
+      "hi": "मात्र 20 रुपये प्रतिवर्ष प्रीमियम पर 2,00,000 रुपये का दुर्घटना मृत्यु एवं पूर्ण स्थायी दिव्यांगता बीमा कवच।",
+      "or": "ମାତ୍ର ୨୦ ଟଙ୍କା ବାର୍ଷିକ ପ୍ରିମିୟମରେ ୨,୦୦,୦୦୦ ଟଙ୍କାର ଦୁର୍ଘଟଣା ଜନିତ ମୃତ୍ୟୁ ଓ ସ୍ଥାୟୀ ଦିବ୍ୟାଙ୍ଗତା ବୀମା ସୁରକ୍ଷା।"
+    },
+    "documents_required": [
+      "Aadhaar Card",
+      "Bank Passbook / Jan Dhan Account (Auto-Debit Consent)",
+      "Age Proof (18-70 years)",
+      "Nominee Details"
+    ],
+    "deadline": null,
+    "apply_url": "https://www.jansuraksha.gov.in/",
+    "source_url": "https://financialservices.gov.in/",
+    "active": true,
+    "last_verified": "2026-12-01",
+    "source_circular": "DFS Jan Suraksha PMSBY Revised Premium (Rs. 20/yr) Circular",
+    "min_age": 18,
+    "max_age": 70,
+    "allowed_states": [
+      "All India"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": null,
+    "occupation_tags": [
+      "farmer",
+      "labourer",
+      "artisan",
+      "self_employed",
+      "salaried",
+      "homemaker",
+      "student"
+    ],
+    "official_source": "Dept. of Financial Services, Govt. of India (jansuraksha.gov.in)",
+    "rule": {
+      "all": [
+        {
+          "field": "age",
+          "op": "between",
+          "value": [
+            18,
+            70
+          ]
+        }
+      ]
+    },
+    "details": "Central accident insurance scheme available via all public/private banks and CSCs with Aadhaar-linked savings account for citizens aged 18 to 70 years."
+  },
+  {
+    "slug": "pmjjby",
+    "name": {
+      "en": "Pradhan Mantri Jeevan Jyoti Bima Yojana (PMJJBY)",
+      "hi": "प्रधानमंत्री जीवन ज्योति बीमा योजना (PMJJBY)",
+      "or": "ପ୍ରଧାନମନ୍ତ୍ରୀ ଜୀବନ ଜ୍ୟୋତି ବୀମା ଯୋଜନା (PMJJBY)"
+    },
+    "category": "health",
+    "level": "CENTRAL",
+    "state": null,
+    "benefits": {
+      "en": "Rs. 2,00,000 annual term life insurance cover payable on death due to any cause at Rs. 436/year premium for citizens aged 18-50.",
+      "hi": "18-50 वर्ष आयु के नागरिकों को 436 रुपये प्रतिवर्ष प्रीमियम पर किसी भी कारण से मृत्यु होने पर 2,00,000 रुपये जीवन बीमा कवच।",
+      "or": "୧୮-୫୦ ବର୍ଷ ବୟସର ନାଗରିକଙ୍କୁ ବାର୍ଷିକ ୪୩୬ ଟଙ୍କା ପ୍ରିମିୟମରେ ୨,୦୦,୦୦୦ ଟଙ୍କାର ଜୀବନ ବୀମା ସୁରକ୍ଷା।"
+    },
+    "documents_required": [
+      "Aadhaar Card",
+      "Bank Passbook / Active Savings Account",
+      "Age Proof (18-50 years at entry)",
+      "Nominee Details"
+    ],
+    "deadline": null,
+    "apply_url": "https://www.jansuraksha.gov.in/",
+    "source_url": "https://financialservices.gov.in/",
+    "active": true,
+    "last_verified": "2026-12-01",
+    "source_circular": "DFS Jan Suraksha PMJJBY Term Life Cover Rules (Rs. 436/yr)",
+    "min_age": 18,
+    "max_age": 50,
+    "allowed_states": [
+      "All India"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": null,
+    "occupation_tags": [
+      "farmer",
+      "labourer",
+      "artisan",
+      "self_employed",
+      "salaried",
+      "homemaker"
+    ],
+    "official_source": "Dept. of Financial Services, Govt. of India (jansuraksha.gov.in)",
+    "rule": {
+      "all": [
+        {
+          "field": "age",
+          "op": "between",
+          "value": [
+            18,
+            50
+          ]
+        }
+      ]
+    },
+    "details": "Renewable 1-year life cover of Rs. 2 lakh for savings bank account holders aged 18-50 years (risk cover continues up to age 55)."
+  },
+  {
+    "slug": "nfsa-onorc",
+    "name": {
+      "en": "NFSA Free Ration & One Nation One Ration Card (ONORC)",
+      "hi": "राष्ट्रीय खाद्य सुरक्षा (NFSA) एवं एक राष्ट्र एक राशन कार्ड (ONORC)",
+      "or": "ଜାତୀୟ ଖାଦ୍ୟ ସୁରକ୍ଷା (NFSA) ଓ ଏକ ଦେଶ ଏକ ରାସନ କାର୍ଡ (ONORC)"
+    },
+    "category": "worker",
+    "level": "CENTRAL",
+    "state": null,
+    "benefits": {
+      "en": "Free 5 kg foodgrains/person/month for Priority Households and 35 kg/family/month for Antyodaya households (portable nationwide via ONORC under PMGKAY).",
+      "hi": "पीएम गरीब कल्याण अन्न योजना के अंतर्गत प्राथमिकता परिवारों को 5 किग्रा/व्यक्ति/माह तथा अंत्योदय परिवारों को 35 किग्रा/माह निःशुल्क अनाज (देशभर में ONORC पोर्टेबिलिटी)।",
+      "or": "ପ୍ରାଥମିକ ପରିବାରକୁ ମାସିକ ମୁଣ୍ଡପିଛା ୫ କିଗ୍ରା ଏବଂ ଅନ୍ତ୍ୟୋଦୟ ପରିବାରକୁ ୩୫ କିଗ୍ରା ମାଗଣା ଚାଉଳ/ଗହମ (ସାରା ଭାରତରେ ONORC ସୁବିଧା)।"
+    },
+    "documents_required": [
+      "Ration Card / Antyodaya / PHH Card",
+      "Aadhaar Card (e-KYC seeded)",
+      "Income Certificate / SECC Priority Eligibility Proof"
+    ],
+    "deadline": null,
+    "apply_url": "https://nfsa.gov.in/",
+    "source_url": "https://dfpd.gov.in/",
+    "active": true,
+    "last_verified": "2026-12-01",
+    "source_circular": "DFPD PMGKAY 5-Year Free Foodgrain Extension & ONORC Guidelines",
+    "min_age": 0,
+    "allowed_states": [
+      "All India"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 250000,
+    "occupation_tags": [
+      "labourer",
+      "farmer",
+      "unemployed",
+      "homemaker",
+      "artisan",
+      "retired"
+    ],
+    "official_source": "Dept. of Food & Public Distribution (nfsa.gov.in)",
+    "rule": {
+      "all": [
+        {
+          "field": "secc_bpl_eligible",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 250000
+        }
+      ]
+    },
+    "details": "National Food Security Act entitlement providing free monthly foodgrains across any Fair Price Shop in India using biometric Aadhaar authentication under ONORC."
+  },
+  {
+    "slug": "kalia-odisha",
+    "name": {
+      "en": "KALIA Scheme (Krushak Assistance for Livelihood & Income Augmentation)",
+      "hi": "कालिया (KALIA) किसान आजीविका एवं आय संवर्धन योजना (ओडिशा)",
+      "or": "କାଳିଆ (KALIA) କୃଷକ ଜୀବିକା ଓ ଆୟ ବୃଦ୍ଧି ଯୋଜନା (ଓଡ଼ିଶା)"
+    },
+    "category": "farmer",
+    "level": "STATE",
+    "state": "Odisha",
+    "benefits": {
+      "en": "Rs. 4,000/year direct livelihood & cultivation assistance (2 installments of Rs. 2,000) for small/marginal farmers in Odisha alongside crop insurance & interest-free crop credit linkage (converged with CM-KISAN).",
+      "hi": "ओडिशा के छोटे व सीमांत किसानों को प्रतिवर्ष 4,000 रुपये प्रत्यक्ष आजीविका व कृषि सहायता तथा ब्याज-मुक्त फसल ऋण व जीवन सुरक्षा सहयोग।",
+      "or": "ଓଡ଼ିଶାର କ୍ଷୁଦ୍ର ଓ ନାମମାତ୍ର ଚାଷୀଙ୍କୁ ବାର୍ଷିକ ୪,୦୦୦ ଟଙ୍କା ପ୍ରତ୍ୟକ୍ଷ ସହାୟତା ଏବଂ ସୁଧମୁକ୍ତ ଫସଲ ଋଣ ଓ ଜୀବନ ସୁରକ୍ଷା ସୁବିଧା।"
+    },
+    "documents_required": [
+      "Aadhaar Card",
+      "Land Record / Patta / RoR (or Bhoomihina Cultivators Affidavit)",
+      "Bank Passbook (Aadhaar-seeded)",
+      "Odisha Residence / Ration Card"
+    ],
+    "deadline": null,
+    "apply_url": "https://kalia.odisha.gov.in/",
+    "source_url": "https://agri.odisha.gov.in/",
+    "active": true,
+    "last_verified": "2026-12-01",
+    "source_circular": "Govt. of Odisha Agriculture Dept. KALIA / CM-KISAN Convergence Guidelines",
+    "min_age": 18,
+    "max_age": 70,
+    "allowed_states": [
+      "Odisha"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 250000,
+    "occupation_tags": [
+      "farmer",
+      "labourer"
+    ],
+    "official_source": "Dept. of Agriculture & Farmers Empowerment, Govt. of Odisha (kalia.odisha.gov.in)",
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Odisha"
+        },
+        {
+          "field": "occupation",
+          "op": "eq",
+          "value": "farmer"
+        },
+        {
+          "field": "age",
+          "op": "between",
+          "value": [
+            18,
+            70
+          ]
+        },
+        {
+          "field": "land_acres",
+          "op": "lte",
+          "value": 5.0
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 250000
+        }
+      ]
+    },
+    "details": "Flagship Odisha farmer livelihood assistance program (historically KALIA, converged with CM-KISAN Odisha) supporting small/marginal cultivators and landless agricultural households."
+  },
+  {
+    "slug": "shree-anna-abhiyan-odisha",
+    "name": {
+      "en": "Shree Anna Abhiyan (Odisha Millet Mission Farmer Support)",
+      "hi": "श्री अन्न अभियान (ओडिशा मिलेट मिशन किसान सहायता)",
+      "or": "ଶ୍ରୀ ଅନ୍ନ ଅଭିଯାନ (ଓଡ଼ିଶା ମିଲେଟ୍ ମିଶନ କୃଷକ ସହାୟତା)"
+    },
+    "category": "farmer",
+    "level": "STATE",
+    "state": "Odisha",
+    "benefits": {
+      "en": "Up to Rs. 26,500/hectare over 5 years input incentive + assured MSP procurement bonus on Ragi/Millets for Odisha farmers.",
+      "hi": "ओडिशा के किसानों को रागी/मोटा अनाज खेती हेतु 5 वर्षों में 26,500 रुपये/हेक्टेयर प्रोत्साहन राशि एवं न्यूनतम समर्थन मूल्य (MSP) खरीद बोनस।",
+      "or": "ଓଡ଼ିଶାର ଚାଷୀଙ୍କୁ ମାଣ୍ଡିଆ ଓ କ୍ଷୁଦ୍ର ଶସ୍ୟ ଚାଷ ପାଇଁ ୫ ବର୍ଷରେ ହେକ୍ଟର ପିଛା ୨୬,୫୦୦ ଟଙ୍କା ପ୍ରୋତ୍ସାହନ ଏବଂ ନିଶ୍ଚିତ MSP କ୍ରୟ ସୁବିଧା।"
+    },
+    "documents_required": [
+      "Aadhaar Card",
+      "Farmer Registration / Krushak Odisha ID",
+      "Land Record / Patta (RoR)",
+      "Bank Passbook"
+    ],
+    "deadline": null,
+    "apply_url": "https://milletsodisha.com/",
+    "source_url": "https://agri.odisha.gov.in/",
+    "active": true,
+    "last_verified": "2026-12-01",
+    "source_circular": "Govt. of Odisha Shree Anna Abhiyan (Odisha Millet Mission) Phase Guidelines",
+    "min_age": 18,
+    "allowed_states": [
+      "Odisha"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": null,
+    "occupation_tags": [
+      "farmer"
+    ],
+    "official_source": "Dept. of Agriculture & Farmers Empowerment, Govt. of Odisha (agri.odisha.gov.in)",
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Odisha"
+        },
+        {
+          "field": "occupation",
+          "op": "eq",
+          "value": "farmer"
+        },
+        {
+          "field": "land_acres",
+          "op": "gt",
+          "value": 0
+        }
+      ]
+    },
+    "details": "Flagship Odisha Millet Mission program incentivizing climate-resilient millet cultivation with per-hectare DBT grants and state procurement."
+  },
+  {
+    "slug": "mukhyamantri-bus-seva-odisha",
+    "name": {
+      "en": "Mukhyamantri Bus Seva (Odisha Concessional Rural & Citizen Transit)",
+      "hi": "मुख्यमंत्री बस सेवा (ओडिशा महिला, छात्र एवं वरिष्ठ नागरिक रियायती बस सेवा)",
+      "or": "ମୁଖ୍ୟମନ୍ତ୍ରୀ ବସ୍ ସେବା (ଓଡ଼ିଶା ମହିଳା, ଛାତ୍ର ଓ ବରିଷ୍ଠ ନାଗରିକ ରିହାତି ଯାତ୍ରା)"
+    },
+    "category": "women",
+    "level": "STATE",
+    "state": "Odisha",
+    "benefits": {
+      "en": "50% bus fare concession across Odisha Gram Panchayat to Block/District routes for women, students, senior citizens, and persons with disabilities.",
+      "hi": "ओडिशा की महिलाओं, छात्रों, वरिष्ठ नागरिकों और दिव्यांग यात्रियों को ग्रामीण-से-जिला बस रूट पर 50% किराया रियायत।",
+      "or": "ଓଡ଼ିଶାର ମହିଳା, ଛାତ୍ରଛାତ୍ରୀ, ବରିଷ୍ଠ ନାଗରିକ ଏବଂ ଦିବ୍ୟାଙ୍ଗ ଯାତ୍ରୀଙ୍କ ପାଇଁ ବସ୍ ଭଡ଼ାରେ ୫୦% ରିହାତି।"
+    },
+    "documents_required": [
+      "Aadhaar Card / Valid ID",
+      "Student ID Card / UDID Card / Senior Citizen Age Proof (as applicable)"
+    ],
+    "deadline": null,
+    "apply_url": "https://odishatransport.gov.in/",
+    "source_url": "https://odisha.gov.in/",
+    "active": true,
+    "last_verified": "2026-12-01",
+    "source_circular": "Odisha Commerce & Transport Dept. Mukhyamantri Bus Seva Fare Concession Order",
+    "min_age": 5,
+    "allowed_states": [
+      "Odisha"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": null,
+    "occupation_tags": [
+      "student",
+      "women",
+      "retired",
+      "farmer",
+      "labourer",
+      "homemaker"
+    ],
+    "official_source": "OSRTC / Commerce & Transport Dept., Govt. of Odisha (odishatransport.gov.in)",
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Odisha"
+        },
+        {
+          "any": [
+            {
+              "field": "gender",
+              "op": "eq",
+              "value": "female"
+            },
+            {
+              "field": "occupation",
+              "op": "eq",
+              "value": "student"
+            },
+            {
+              "field": "age",
+              "op": "gte",
+              "value": 60
+            },
+            {
+              "field": "disability",
+              "op": "eq",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    "details": "Statewide rural-urban connectivity program in Odisha offering 50% concessional transit passes for women, students, senior citizens (60+), and PwD citizens."
+  },
+  {
+    "slug": "aahaar-yojana-odisha",
+    "name": {
+      "en": "Aahaar Yojana (Odisha Rs. 5 Subsidized Meal Program)",
+      "hi": "आहार योजना (ओडिशा 5 रुपये रियायती भोजन योजना)",
+      "or": "ଆହାର ଯୋଜନା (ଓଡ଼ିଶା ୫ ଟଙ୍କିଆ ସୁଲଭ ଭୋଜନ ଯୋଜନା)"
+    },
+    "category": "worker",
+    "level": "STATE",
+    "state": "Odisha",
+    "benefits": {
+      "en": "Hot cooked nutritious meal (rice + dalma) at Rs. 5 per meal across 160+ urban hospital, bus-stand, and market Aahaar centres in Odisha (saving ~Rs. 3,000/month).",
+      "hi": "ओडिशा के 160+ शहरी अस्पताल व बस अड्डा केंद्रों पर मात्र 5 रुपये में पौष्टिक गर्म भोजन (मासिक लगभग 3,000 रुपये बचत)।",
+      "or": "ଓଡ଼ିଶାର ୧୬୦ରୁ ଅଧିକ ସହରାଞ୍ଚଳ ଡାକ୍ତରଖାନା ଓ ବସ୍‌ଷ୍ଟାଣ୍ଡ କେନ୍ଦ୍ରରେ ମାତ୍ର ୫ ଟଙ୍କାରେ ଗରମ ଓ ପୌଷ୍ଟିକ ଆହାର।"
+    },
+    "documents_required": [
+      "Walk-in Service (No prior documentation needed for subsidized Rs. 5 meal)",
+      "Aadhaar Card (optional for urban labour / hospital attendant priority)"
+    ],
+    "deadline": null,
+    "apply_url": "https://aahaar.odisha.gov.in/",
+    "source_url": "https://urbanodisha.gov.in/",
+    "active": true,
+    "last_verified": "2026-12-01",
+    "source_circular": "Odisha Housing & Urban Development Dept. Aahaar Society Operational Norms",
+    "min_age": 0,
+    "allowed_states": [
+      "Odisha"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": null,
+    "occupation_tags": [
+      "labourer",
+      "student",
+      "unemployed",
+      "farmer",
+      "artisan"
+    ],
+    "official_source": "Housing & Urban Development Dept., Govt. of Odisha (aahaar.odisha.gov.in)",
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Odisha"
+        },
+        {
+          "any": [
+            {
+              "field": "residence_type",
+              "op": "eq",
+              "value": "urban"
+            },
+            {
+              "field": "occupation",
+              "op": "in",
+              "value": [
+                "labourer",
+                "student",
+                "unemployed",
+                "artisan"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "details": "Urban food security initiative across Odisha municipalities providing cooked daytime & evening meals at Rs. 5 near hospitals, railway stations, and transit hubs."
+  },
+  {
+    "slug": "nirman-shramik-pucca-ghar-odisha",
+    "name": {
+      "en": "Nirman Shramik Pucca Ghar Yojana (Odisha BOCW Housing)",
+      "hi": "निर्माण श्रमिक पक्का घर योजना (ओडिशा श्रमिक आवास सहायता)",
+      "or": "ନିର୍ମାଣ ଶ୍ରମିକ ପକ୍କା ଘର ଯୋଜନା (ଓଡ଼ିଶା ଶ୍ରମିକ ଗୃହ ସହାୟତା)"
+    },
+    "category": "housing",
+    "level": "STATE",
+    "state": "Odisha",
+    "benefits": {
+      "en": "Rs. 1,20,000–Rs. 1,30,000 financial assistance for registered Odisha Building & Construction Workers without a pucca house.",
+      "hi": "पक्का मकान न होने पर ओडिशा के पंजीकृत निर्माण श्रमिकों को आवास निर्माण हेतु 1,20,000 से 1,30,000 रुपये अनुदान।",
+      "or": "ପକ୍କା ଘର ନଥିବା ଓଡ଼ିଶାର ପଞ୍ଜୀକୃତ ନିର୍ମାଣ ଶ୍ରମିକଙ୍କୁ ପକ୍କା ଘର ନିର୍ମାଣ ପାଇଁ ୧,୨୦,୦୦୦ ରୁ ୧,୩୦,୦୦୦ ଟଙ୍କା ସହାୟତା।"
+    },
+    "documents_required": [
+      "OB&OCWWB Building/Construction Worker Registration Card (>= 1 year valid)",
+      "Aadhaar Card",
+      "Domicile / Residence Proof (Odisha)",
+      "Bank Passbook",
+      "Affidavit of No Existing Pucca House"
+    ],
+    "deadline": null,
+    "apply_url": "https://nirmanshramik.odisha.gov.in/",
+    "source_url": "https://labour.odisha.gov.in/",
+    "active": true,
+    "last_verified": "2026-12-01",
+    "source_circular": "Odisha Labour & ESI Dept. OB&OCWWB Pucca Ghar Housing Guidelines",
+    "min_age": 18,
+    "max_age": 60,
+    "allowed_states": [
+      "Odisha"
+    ],
+    "allowed_categories": [
+      "GENERAL",
+      "OBC",
+      "SC",
+      "ST",
+      "EWS"
+    ],
+    "max_income": 300000,
+    "occupation_tags": [
+      "labourer"
+    ],
+    "official_source": "Odisha Building & Other Construction Workers Welfare Board (nirmanshramik.odisha.gov.in)",
+    "rule": {
+      "all": [
+        {
+          "field": "state",
+          "op": "eq",
+          "value": "Odisha"
+        },
+        {
+          "field": "occupation",
+          "op": "eq",
+          "value": "labourer"
+        },
+        {
+          "field": "age",
+          "op": "between",
+          "value": [
+            18,
+            60
+          ]
+        },
+        {
+          "field": "owns_pucca_house",
+          "op": "eq",
+          "value": false
+        },
+        {
+          "field": "annual_income",
+          "op": "lte",
+          "value": 300000
+        }
+      ]
+    },
+    "details": "Odisha BOCW Board housing grant enabling registered construction workers without permanent pucca houses to build weather-safe pucca homes."
   }
 ]

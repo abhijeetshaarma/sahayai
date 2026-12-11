@@ -483,6 +483,14 @@ public class BenefitStackerService {
         m.put("pmkvy-4-skilling", new SchemeBenefitMeta(BenefitType.IN_KIND, 0L, 0L, 0L, "Free NSQF skill certification", null, true, "100% free industry training & placement support"));
         m.put("naps-apprenticeship-stipend", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 18000L, 0L, 0L, "₹18,000/yr govt DBT stipend share", null, true, "₹1,500/mo central DBT share alongside employer stipend"));
         m.put("smile-transgender-welfare", new SchemeBenefitMeta(BenefitType.INSURANCE_COVER, 12000L, 0L, 500000L, "₹5L TG Plus cover + ₹1k/mo skill stipend", null, true, "PM-JAY TG Plus health cover + skilling & shelter"));
+        m.put("pmsby", new SchemeBenefitMeta(BenefitType.IN_KIND, 0L, 0L, 0L, "₹2L accidental insurance (₹20/yr)", null, false, "Accidental death/disability insurance cover (not hospitalization cash)"));
+        m.put("pmjjby", new SchemeBenefitMeta(BenefitType.IN_KIND, 0L, 0L, 0L, "₹2L term life cover (₹436/yr)", null, false, "Annual term life insurance cover"));
+        m.put("nfsa-onorc", new SchemeBenefitMeta(BenefitType.IN_KIND, 0L, 0L, 0L, "Free 5kg–35kg/mo foodgrains (ONORC)", null, false, "Subsidized/free monthly foodgrains via ration card"));
+        m.put("kalia-odisha", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 4000L, 0L, 0L, "₹4,000/yr Odisha KALIA support", "FARMER_PM_KISAN_COMBINED", true, "Odisha farmer assistance converged with CM-KISAN Odisha"));
+        m.put("shree-anna-abhiyan-odisha", new SchemeBenefitMeta(BenefitType.ANNUAL_CASH, 5300L, 0L, 0L, "~₹5,300/yr/ha millet incentive", null, true, "₹26,500/ha over 5 years + MSP procurement bonus"));
+        m.put("mukhyamantri-bus-seva-odisha", new SchemeBenefitMeta(BenefitType.IN_KIND, 0L, 0L, 0L, "50% Odisha bus fare concession", null, false, "State concessional transit across Gram Panchayat to district routes"));
+        m.put("aahaar-yojana-odisha", new SchemeBenefitMeta(BenefitType.IN_KIND, 0L, 0L, 0L, "₹5 subsidized urban hot meal", null, false, "Daily ₹5 subsidized cooked meal at Odisha urban centres"));
+        m.put("nirman-shramik-pucca-ghar-odisha", new SchemeBenefitMeta(BenefitType.LUMP_SUM_GRANT, 0L, 120000L, 0L, "₹1.20L–₹1.30L worker housing grant", "HOUSING_CAPITAL_GRANT", false, "Odisha BOCW registered construction worker pucca house grant"));
 
         return Map.copyOf(m);
     }

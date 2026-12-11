@@ -25,6 +25,7 @@ import {
   FileDown,
   FileSearch,
   Home,
+  Printer,
   ShieldCheck,
   TrendingDown,
   Trash2,
@@ -439,16 +440,28 @@ export function SavedShortlistDrawer({
               <Trash2 className="h-3.5 w-3.5" />
               Clear Shortlist
             </button>
-            <button
-              type="button"
-              data-testid="one-click-citizen-kit-btn"
-              disabled={downloadingPdf || items.length === 0}
-              onClick={() => void handleDownloadCitizenKit()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#059669] px-4 py-1.5 font-semibold text-white hover:bg-[#047857] disabled:opacity-40"
-            >
-              <FileDown className="h-3.5 w-3.5" />
-              {downloadingPdf ? "Generating Citizen Kit..." : "1-Click Citizen Kit Export"}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                data-testid="print-citizen-kit-btn"
+                disabled={items.length === 0}
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-40"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                Print Citizen Kit
+              </button>
+              <button
+                type="button"
+                data-testid="one-click-citizen-kit-btn"
+                disabled={downloadingPdf || items.length === 0}
+                onClick={() => void handleDownloadCitizenKit()}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#059669] px-4 py-1.5 font-semibold text-white hover:bg-[#047857] disabled:opacity-40 dark:bg-[#10b981] dark:text-slate-950"
+              >
+                <FileDown className="h-3.5 w-3.5" />
+                {downloadingPdf ? "Generating Citizen Kit..." : "Download Citizen Kit (PDF)"}
+              </button>
+            </div>
           </div>
         </div>
       </div>

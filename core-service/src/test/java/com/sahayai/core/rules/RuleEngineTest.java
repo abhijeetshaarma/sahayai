@@ -518,4 +518,34 @@ class RuleEngineTest {
         );
         assertThat(resolved).isEmpty();
     }
+
+    @Test
+    void expandedCentralAndOdishaRulesEvaluateDeterministically() {
+        var kaliaNode = parser.parse(Map.of(
+                "all", List.of(
+                        Map.of("field", "state", "op", "eq", "value", "Odisha"),
+                        Map.of("field", "occupation", "op", "eq", "value", "farmer"),
+                        Map.of("field", "age", "op", "between", "value", List.of(18, 70)),
+                        Map.of("field", "land_acres", "op", "lte", "value", 5.0),
+                        Map.of("field", "annual_income", "op", "lte", "value", 250000)
+                )
+        ));
+        assertThat(kaliaNode.evaluate(Map.of(
+                "state", "Odisha", "occupation", "farmer", "age", 42, "land_acres", 2.0, "annual_income", 120000
+        )).value().toEligibilityStatus()).isEqualTo(EligibilityStatus.ELIGIBLE);
+        assertThat(kaliaNode.evaluate(Map.of(
+                "state", "Maharashtra", "occupation", "farmer", "age", 42, "land_acres", 2.0, "annual_income", 120000
+        )).value().toEligibilityStatus()).isEqualTo(EligibilityStatus.NOT_ELIGIBLE);
+
+        var nfsaNode = parser.parse(Map.of(
+                "all", List.of(
+                        Map.of("field", "secc_bpl_eligible", "op", "eq", "value", true),
+                        Map.of("field", "annual_income", "op", "lte", "value", 250000)
+                )
+        ));
+        assertThat(nfsaNode.evaluate(Map.of("annual_income", 120000)).value().toEligibilityStatus())
+                .isEqualTo(EligibilityStatus.NEED_INFO);
+        assertThat(nfsaNode.evaluate(Map.of("secc_bpl_eligible", true, "annual_income", 120000)).value().toEligibilityStatus())
+                .isEqualTo(EligibilityStatus.ELIGIBLE);
+    }
 }

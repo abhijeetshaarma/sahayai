@@ -109,7 +109,7 @@ body {
 :root[data-theme="dark"] .border-slate-300,
 :root[data-theme="dark"] .border-amber-200\/70,
 :root[data-theme="dark"] .border-amber-200\/80 {
-  border-color: #1e293b !important;
+  border-color: #334155 !important;
 }
 
 :root[data-theme="dark"] .border-emerald-200,
@@ -125,7 +125,17 @@ body {
 
 :root[data-theme="dark"] .ring-slate-200,
 :root[data-theme="dark"] .ring-slate-300 {
-  --tw-ring-color: #334155 !important;
+  --tw-ring-color: #475569 !important;
+}
+
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+:root[data-theme="dark"] .bg-slate-200 {
+  background-color: #1e293b !important;
+  color: #cbd5e1 !important;
 }
 
 :root[data-theme="dark"] .text-slate-950,

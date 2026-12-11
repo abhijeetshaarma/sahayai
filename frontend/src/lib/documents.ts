@@ -1091,7 +1091,7 @@ const SHORTLIST_OVERLAP_FAMILIES: Array<{
   {
     label: "Farmer Direct Income Support",
     reason: "Excluded because central and certain state farmer income transfers apply overlap caps; count the primary benefit ceiling.",
-    slugs: ["pm-kisan", "cm-kisan-odisha", "cm-kisan-rajasthan", "annadata-sukhibhava-ap", "rythu-bharosa-telangana"],
+    slugs: ["pm-kisan", "cm-kisan-odisha", "kalia-odisha", "cm-kisan-rajasthan", "annadata-sukhibhava-ap", "rythu-bharosa-telangana"],
   },
   {
     label: "Post-Matric Scholarship",
@@ -1106,7 +1106,7 @@ const SHORTLIST_OVERLAP_FAMILIES: Array<{
   {
     label: "Housing Capital Subsidy",
     reason: "Excluded because a household can claim only one housing construction subsidy (PMAY-U / PMAY-G / state housing).",
-    slugs: ["pmay-urban", "pmay-gramin", "antyodaya-gruha-odisha"],
+    slugs: ["pmay-urban", "pmay-gramin", "antyodaya-gruha-odisha", "nirman-shramik-pucca-ghar-odisha"],
   },
 ];
 
