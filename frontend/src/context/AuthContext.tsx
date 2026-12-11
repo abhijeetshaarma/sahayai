@@ -29,20 +29,49 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    try {
-      const rawUser = localStorage.getItem("sahayai_user");
-      if (rawUser) {
-        setUser(JSON.parse(rawUser));
+    const syncAuthFromStorage = () => {
+      try {
+        const rawUser = localStorage.getItem("sahayai_user");
+        const accessToken = localStorage.getItem("sahayai_access_token");
+        if (rawUser && accessToken) {
+          let validToken = true;
+          const parts = accessToken.split(".");
+          if (parts.length === 3) {
+            try {
+              const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
+              if (typeof payload.exp === "number" && payload.exp * 1000 < Date.now()) {
+                validToken = false;
+              }
+            } catch {
+              // ignore malformed base64 and rely on backend validation
+            }
+          }
+          if (validToken) {
+            setUser(JSON.parse(rawUser));
+          } else {
+            clearAuthSession();
+            setUser(null);
+          }
+        } else {
+          if (rawUser && !accessToken) {
+            clearAuthSession();
+          }
+          setUser(null);
+        }
+        const savedLang = localStorage.getItem("sahayai_lang") as Lang | null;
+        if (savedLang && LANGUAGE_CODE_SET.has(savedLang)) {
+          setLangState(savedLang);
+        }
+      } catch {
+        clearAuthSession();
+        setUser(null);
+      } finally {
+        setReady(true);
       }
-      const savedLang = localStorage.getItem("sahayai_lang") as Lang | null;
-      if (savedLang && LANGUAGE_CODE_SET.has(savedLang)) {
-        setLangState(savedLang);
-      }
-    } catch {
-      clearAuthSession();
-    } finally {
-      setReady(true);
-    }
+    };
+    syncAuthFromStorage();
+    window.addEventListener("storage", syncAuthFromStorage);
+    return () => window.removeEventListener("storage", syncAuthFromStorage);
   }, []);
 
   const setLang = (l: Lang) => {

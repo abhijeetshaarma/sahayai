@@ -34,6 +34,16 @@ body {
   transition: background-color 150ms ease, color 150ms ease;
 }
 
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px #34d399;
+}
+
 /* Semantic surface tokens for WCAG 2.2 AA/AAA Dark Mode parity across all drawers, modals & cards */
 :root[data-theme="dark"] .bg-white,
 :root[data-theme="dark"] .bg-white\/95,
@@ -130,7 +140,8 @@ body {
 
 :root[data-theme="dark"] input::placeholder,
 :root[data-theme="dark"] textarea::placeholder {
-  color: #94a3b8 !important;
+  color: #cbd5e1 !important;
+  opacity: 0.85 !important;
 }
 
 :root[data-theme="dark"] .bg-slate-200 {

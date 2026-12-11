@@ -196,9 +196,9 @@ export function Navbar() {
               type="button"
               data-testid="theme-toggle-btn"
               onClick={toggleTheme}
-              aria-label={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
-              title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
-              className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-slate-200 bg-white px-2 text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50/40"
+              aria-label={theme === "dark" ? "Switch to Light Theme" : "Switch to Dark Theme"}
+              title={theme === "dark" ? "Switch to Light Theme" : "Switch to Dark Theme"}
+              className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-slate-200 bg-white px-2 text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50/40 focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
               {theme === "dark" ? (
                 <Sun className="h-4 w-4 text-amber-400" />
@@ -280,8 +280,9 @@ export function Navbar() {
             {user ? (
               <button
                 type="button"
+                data-testid="navbar-auth-btn"
                 onClick={logout}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">{t.navLogout}</span>
@@ -289,7 +290,8 @@ export function Navbar() {
             ) : (
               <Link
                 href="/login"
-                className="inline-flex min-h-[36px] items-center rounded-lg bg-[#059669] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#047857] dark:bg-[#10b981] dark:text-slate-950"
+                data-testid="navbar-auth-btn"
+                className="inline-flex min-h-[36px] items-center rounded-lg bg-[#059669] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#047857] focus-visible:ring-2 focus-visible:ring-emerald-400 dark:bg-[#10B981] dark:text-[#020617]"
               >
                 {t.navLogin}
               </Link>
