@@ -130,3 +130,9 @@
 - [x] Surface explicit `TRUE ✅` / `FALSE ❌` / `UNKNOWN ⚠️` inline rule condition badges, direct card **`Rule Proof`** button (`view-rule-proof-<slug>`), and active-bar **`Rule Ledger`** button (`active-inspect-rule-ledger-btn`)
 - [x] Add `Education Level` (`whatif-education-select`) & `focus-visible:ring-2 focus-visible:ring-emerald-400` across [`WhatIfDrawer.tsx`](file:///D:/Projects/SahayAI/frontend/src/components/WhatIfDrawer.tsx) so all 8 profile dimensions (`state`, `occupation`, `annual_income`, `social_category`, `age`, `gender`, `land_acres`, `education_level`) simulate cleanly in real time
 - [x] Re-verify `mvn verify` (`80` unit + `1` IT), `ruff` + `pytest` (`23/23`), `npm run lint && npm run build` (`12` routes), and full live E2E checks (multi-turn context preservation, `< 5 lakhs` -> `499999`, zero `(Docs: )`, strict `ELIGIBLE` check, Checklist PDF export)
+
+
+## Final Completion, Hardening & Docs Sync (`release/final-completion-and-audit`)
+- [x] Fix `WhatIfDrawer.tsx` `education_level` enum mismatch (`"diploma"` -> `"iti_diploma"` matching `ProfileFieldRegistry.java`)
+- [x] Create [`docs/rule-engine-spec.md`](file:///D:/Projects/SahayAI/docs/rule-engine-spec.md), regenerate [`docs/data-sources.md`](file:///D:/Projects/SahayAI/docs/data-sources.md) for all **96 schemes**, and update [`README.md`](file:///D:/Projects/SahayAI/README.md), [`docs/architecture.md`](file:///D:/Projects/SahayAI/docs/architecture.md), [`docs/api.md`](file:///D:/Projects/SahayAI/docs/api.md), and [`docs/setup.md`](file:///D:/Projects/SahayAI/docs/setup.md) + validate Compose configs (`docker compose config -q`)
+- [x] Execute full automated test verification (`mvn verify` `80` unit + `1` IT, `ruff` + `pytest` `23/23`, `npm run lint && npm run build` `12` routes), fresh evaluation run `f72203a5-7fc4-4a8b-80a3-d53374615e2d` (`25/25`: `1.0`), and full live E2E release smoke run (`:3000`, `:8080/actuator/health`, `:8000/health`)

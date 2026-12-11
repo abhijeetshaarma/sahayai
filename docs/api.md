@@ -3,52 +3,40 @@
 ## Core Service (`http://localhost:8080`)
 Interactive OpenAPI / Swagger UI is available at `/swagger-ui.html`.
 
-### Public & Auth Endpoints
-- `GET /api/health` — Database, Redis, AI Service readiness, and seeded/indexed counts
-- `POST /api/auth/register` — Register a `CITIZEN` user (`email`, `password`, `preferredLang`)
-- `POST /api/auth/login` — Authenticate and receive JWT access + refresh tokens
-- `POST /api/auth/refresh` — Exchange refresh token for new token pair
-- `GET /api/auth/me` — Current authenticated user summary
-- `GET /api/schemes` — Paginated scheme catalog with optional `?category=&level=&state=&page=&size=`
-- `GET /api/schemes/{id}` — Full scheme details & rules
+### Public, Guest & Reference Endpoints
+- `GET /actuator/health` & `GET /api/health` — Database, Redis, AI Service readiness, and seeded/indexed counts (`schemesSeeded=96`, `chunksIndexed=97`, `officesSeeded=35`)
+- `POST /api/auth/register` / `/api/auth/login` / `/api/auth/refresh` / `GET /api/auth/me` — Citizen JWT authentication
+- `GET /api/languages` & `GET /api/states` — Canonical 23-language metadata registry and all 36 Indian States & UTs
+- `GET /api/schemes` — Paginated catalog (`?category=&level=&state=&urgency=&sortBy=slug|deadline&page=&size=`)
+- `GET /api/schemes/{id}` & `GET /api/schemes/{id}/citations` — Scheme metadata, rule AST, and ingested `document_chunks`
+- `POST /api/chat/guest` — Privacy-first stateless multilingual chat + deterministic eligibility + citations (no login required)
+- `POST /api/schemes/evaluate-guest` — Stateless What-If profile evaluation returning `RuleCheckTrace`, `BenefitStackSummary`, `NearMissInsight`, and `profileWarnings`
+- `GET /api/transparency` — Public transparency report (`disclaimer`, `privacyModel`, per-state coverage, honest 23-language STT/TTS table, `eval_runs`, circular log)
+- `POST /api/reports/error` — Submit per-scheme rule accuracy error reports
 - `GET /api/offices` — Nearest CSC / government office finder (`?district=&state=&office_type=&category=&lat=&lng=` with Haversine distance sorting)
-- `GET /api/export/checklist/{schemeId}` — Download Document Checklist PDF
-- `GET /api/webhooks/messaging` — Meta WhatsApp Cloud API verification challenge (`hub.mode`, `hub.verify_token`, `hub.challenge`)
-- `POST /api/webhooks/messaging` — Incoming WhatsApp / SMS webhook (`application/json` or Twilio `application/x-www-form-urlencoded`)
+- `GET /api/export/checklist/{schemeId}` & `POST /api/export/checklist` — Multilingual Citizen Kit Document Checklist PDF (`?checkedDocs=&lang=`)
+- `GET /api/export/deadline/{schemeId}.ics` — Downloadable `.ics` calendar deadline reminder
+- `GET/POST /api/webhooks/messaging` — Meta WhatsApp / Twilio SMS verification & messaging webhook
 
 ### Citizen Endpoints (Bearer JWT Required)
-- `GET /api/profile` — Retrieve citizen's 13-field profile JSON (`age`, `gender`, `occupation`, `land_acres`, `annual_income`, `social_category`, `state`, `district`, `disability`, `marital_status`, `education_level`, `residence_type`, `owns_pucca_house`)
-- `PUT /api/profile` — Validate and replace citizen's profile
-- `POST /api/schemes/evaluate` — Run deterministic Kleene 3-valued evaluation + next-question selection
-- `POST /api/chat` — Send multilingual (`en`/`hi`/`or`) message through 8-step RAG + rule engine pipeline
-- `GET /api/chat/conversations` — List user's conversations
-- `GET /api/chat/conversations/{id}/messages` — List messages & citations for a conversation
-- `POST /api/feedback` — Submit thumbs up/down (`helpful`) feedback for an assistant message
-- `POST /api/reminders` — Schedule a deadline email reminder (`schemeId`, `email`, `remindBeforeDays`)
-- `GET /api/reminders` — List citizen's scheduled/sent/cancelled reminders
-- `DELETE /api/reminders/{id}` — Cancel a pending reminder
+- `GET/PUT /api/profile` — Retrieve and validate citizen's 19-field profile
+- `POST /api/schemes/evaluate` — Evaluate profile deterministically (`RuleCheckTrace` + `BenefitStackSummary` + `NextQuestion`)
+- `POST /api/chat`, `GET /api/chat/conversations`, `GET /api/chat/conversations/{id}/messages` — Persistent multilingual chat history
+- `GET/POST/PUT/DELETE /api/shortlist` — Server-synced citizen scheme shortlist
+- `PUT/GET /api/tracker/{schemeId}` — Track application stages (`SAVED`, `PREPARING_DOCS`, `APPLIED`, `UNDER_REVIEW`, `APPROVED`, `REJECTED`)
+- `GET/POST/DELETE /api/household` & `POST /api/household/{id}/evaluate` — Multi-member family evaluation
+- `POST /api/feedback`, `POST/GET/DELETE /api/reminders` — Response feedback and email/local-outbox reminders
 
 ### Admin Endpoints (`ROLE_ADMIN` Required)
-- `POST /api/admin/schemes` — Create scheme + optional eligibility rule (validated)
-- `PUT /api/admin/schemes/{id}` — Update scheme metadata
-- `PUT /api/admin/schemes/{id}/rule` — Validate and update scheme eligibility rule JSON
-- `DELETE /api/admin/schemes/{id}` — Delete scheme
-- `POST /api/admin/schemes/{id}/upload-pdf` — Upload scheme PDF and trigger `ai-service` ingestion
-- `POST /api/admin/reindex` — Trigger full `data/raw_pdfs` re-indexing
-- `GET /api/admin/ingestion-jobs` — Inspect ingestion job statuses
-- `POST /api/admin/eval/run` — Trigger RAG + eligibility evaluation run
-- `GET /api/admin/eval-runs` — View historical evaluation metrics
+- `POST/PUT/DELETE /api/admin/schemes/**`, `POST /api/admin/schemes/{id}/upload-pdf`, `POST /api/admin/reindex`, `GET /api/admin/ingestion-jobs`, `POST /api/admin/eval/run`, `GET /api/admin/eval-runs`, `GET /api/admin/error-reports`
 
 ### Internal Service Endpoints (`X-Internal-API-Key` Required)
-- `POST /internal/eligibility/evaluate` — Evaluate all active schemes for a profile and return `nextQuestion`
+- `POST /internal/eligibility/evaluate` — Deterministic Kleene rule evaluation across all active schemes + `nextQuestion` + `BenefitStackSummary` + `NearMissInsight`
 
 ## AI Service (`http://localhost:8000`)
-- `GET /health` — Service, `pgvector` DB health, `chunks_indexed`, `embedding_model`, `llm_provider`, `speech_provider`
-- `GET /speech/capabilities` — Speech STT/TTS mode & supported locales (`en-IN`, `hi-IN`, `or-IN`)
-- `POST /speech/transcribe` — Speech-to-text endpoint (browser fallback or cloud/Bhashini REST)
-- `POST /speech/synthesize` — Text-to-speech endpoint (browser fallback or cloud/Bhashini REST)
-- `POST /ingest` — Queue background PDF ingestion (`X-Internal-API-Key`)
-- `POST /ingest/reindex-all` — Queue ingestion for all PDFs (`X-Internal-API-Key`)
-- `POST /retrieve` — Hybrid `pgvector` + `tsvector` RRF search
-- `POST /chat` — 8-step language detection, profile extraction, core-service rule evaluation, and grounded citation synthesis (`X-Internal-API-Key`)
-- `POST /eval/run` — Execute `data/eval_questions.json` and persist metrics in `eval_runs` (`X-Internal-API-Key`)
+Interactive OpenAPI docs available at `/docs`.
+- `GET /health` — Service, `pgvector` DB status, `chunks_indexed`, `embedding_model`, `llm_provider`, `speech_provider`
+- `GET /languages` & `GET /speech/capabilities` — Supported 23-language metadata and honest STT/TTS status
+- `POST /speech/transcribe` & `POST /speech/synthesize` — Speech-to-text / text-to-speech endpoints
+- `POST /ingest` & `POST /ingest/reindex-all` — PDF extraction + embedding ingestion (`X-Internal-API-Key`)
+- `POST /retrieve`, `POST /chat`, `POST /eval/run` — Hybrid RAG retrieval, 8-step orchestrator, and automated evaluation (`X-Internal-API-Key`)

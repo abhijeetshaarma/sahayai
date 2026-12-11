@@ -184,3 +184,12 @@
 - **Live Localhost E2E & Multi-Turn Verification (`:3000`, `:8080`, `:8000`):**
   - Verified built bundle markers (`tab-all-`, `tab-eligible-`, `tab-need-info-`, `tab-not-eligible-`, `TRUE ✅`, `FALSE ❌`, `UNKNOWN ⚠️`, `active-inspect-rule-ledger-btn`, `view-rule-proof-`, `whatif-education-select`).
   - Verified multi-turn guest chat (`Turn 1`: `< 5 lakhs` -> `499999`, `occupation: student`, zero `(Docs: )`, `ayushman-bharat-pmjay` never in `ELIGIBLE`; `Turn 2`: Maharashtra + SC merge retaining `occupation: student`), `education_level: graduate` evaluation (`>= 10` eligible for Odisha farmer, cash > `0`), and Hindi Checklist PDF export (`%PDF-`).
+
+
+## 22. Final Release Completion, Hardening & Docs Sync Verification (2026-12-12)
+- **Compose Validation:** `docker compose --env-file .env.example config -q` & `docker compose -f infra/docker-compose.prod.yml --env-file .env.example config -q` -> **exited 0**.
+- **Core Service (`mvn verify`):** `80` Surefire unit tests + `1` Testcontainers `CoreServiceIntegrationIT` -> **BUILD SUCCESS** (`51.339 s`, exit code `0`).
+- **AI Service (`ruff check .` & `pytest -v`):** **All checks passed!**; **23 passed, 1 warning in 11.38s**.
+- **Frontend (`npm run lint && npm run build`):** Zero ESLint warnings/errors; production build succeeded cleanly across **12 static routes** (`/` `80.9 kB`, `/profile` `8.12 kB`, `/schemes` `6.02 kB`).
+- **Evaluation Harness (`ai-service/scripts/run_eval.py`):** Run `f72203a5-7fc4-4a8b-80a3-d53374615e2d` -> `total_questions: 25`, `retrieval_top5_recall: 1.0`, `eligibility_accuracy: 1.0`, `language_detection_accuracy: 1.0`.
+- **Live Release E2E Verification (`:3000`, `:8080`, `:8000`):** Verified `/actuator/health` (`UP`), `/api/health` (`96` schemes, `97` chunks, `35` offices), `/v3/api-docs` & `/openapi.json`, `/health` (`UP`, `97` chunks), frontend bundle (`iti_diploma`, deduplicated footer copy), `"College student"` (`course_level=undergraduate`, no `graduate` assumption, `< 5 lakhs` -> `499999`, zero `NOT_ELIGIBLE` source leakage, `ayushman-bharat-pmjay` excluded from `ELIGIBLE`), `iti_diploma` What-If guest evaluation (`96` schemes), `%PDF-` checklist export, and authenticated citizen chat + `/api/feedback` (`201`) -> `ALL RELEASE E2E VERIFICATIONS PASSED!`.

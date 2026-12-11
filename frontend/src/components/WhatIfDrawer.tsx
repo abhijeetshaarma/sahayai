@@ -374,7 +374,7 @@ export function WhatIfDrawer({
                 <option value="">Unspecified</option>
                 <option value="secondary">Secondary (Class 10)</option>
                 <option value="higher_secondary">Higher Secondary (Class 12)</option>
-                <option value="diploma">ITI / Diploma</option>
+                <option value="iti_diploma">ITI / Diploma</option>
                 <option value="graduate">Graduate</option>
                 <option value="postgraduate">Postgraduate</option>
               </select>
