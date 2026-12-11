@@ -356,7 +356,7 @@ class CoreServiceIntegrationIT {
         // 16. Transparency, error reporting, tracker + ICS calendar export, and household endpoints
         mockMvc.perform(get("/api/transparency"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalSchemes", greaterThanOrEqualTo(85)))
+                .andExpect(jsonPath("$.totalSchemes", greaterThanOrEqualTo(96)))
                 .andExpect(jsonPath("$.languageCapabilities", not(empty())))
                 .andExpect(jsonPath("$.stateCoverage", hasSize(36)));
 

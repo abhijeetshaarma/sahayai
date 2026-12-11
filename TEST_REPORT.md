@@ -141,3 +141,17 @@
 - **Live Stack E2E & UI/SSR Audit (`:3000`, `:8080`, `:8000`):**
   - SSR HTML verification (`http://localhost:3000/`): confirmed `sahayai-theme` / `sahayai-font-scale` bootstrap script, `theme-toggle-btn`, `font-scale-controls`, `22 Scheduled + EN` (`23`) label, shortened placeholder, `quick-form-toggle-btn`, `recently-audited-sources` (`pm-vidyalaxmi.pdf`, `pmay-urban.pdf`, `nsp-post-matric.pdf`, `pm-kisan.pdf`), `inspect-rule-ledger-btn`, top-navbar without `CSC Mode`, and all secondary routes `200 OK`.
   - Strict 3-valued student check, `/api/schemes/{id}/citations`, multilingual `POST /api/export/checklist` (`lang: "hi"`, `.gov.in/.nic.in` verification tag, `2 / 4 Ready (50%)`, zero `????`), V7 tracker lifecycle (`SAVED` -> `PREPARING_DOCS` -> `UNDER_REVIEW` -> `APPROVED`), and multilingual/near-miss checks all passed (`ALL COMPREHENSIVE UPGRADE CHECKS PASSED!`).
+
+
+## 18. Frontend Functionality, Dark-Mode Polish & Central/Odisha Catalog Expansion (2026-12-12)
+- **Core Service (`mvn verify`):** `80` unit tests (`RuleEngineTest`: `58` tests including `expandedCentralAndOdishaRulesEvaluateDeterministically`) + `1` Testcontainers `CoreServiceIntegrationIT` (`V8__expand_central_and_odisha_source_circulars.sql`, `/api/transparency` >= `96` schemes) -> **BUILD SUCCESS** (`58.866 s`, exit code `0`).
+- **AI Service (`ruff check .` & `pytest -v`):** **All checks passed!**; **23 passed, 1 warning in 19.68s**.
+- **Frontend (`npm run lint && npm run build`):** Zero ESLint warnings/errors; production build succeeded across **12 static routes** (`/` `81.1 kB`, `/schemes` `5.73 kB`, `/how-we-decided` `5.67 kB`, `/intermediary` `4.85 kB`) with `CategorySchemesDrawer`, 6-field `Quick Form`, `Featured Flagship Schemes` strip, `Print Citizen Kit`, and dark-mode contrast fixes.
+- **Ingestion & Evaluation Harness:**
+  - `scripts/ingest_all.py`: **97 PDFs -> 97 chunks indexed** in `pgvector` with zero mojibake across all 96 seeded schemes.
+  - `scripts/run_eval.py`: Run `00395d54-7fd0-4a1c-b877-14e7219fe942` -> `total_questions: 25`, `retrieval_top5_recall: 1.0`, `eligibility_accuracy: 1.0`, `language_detection_accuracy: 1.0`.
+- **Live Stack E2E Verification (`:3000`, `:8080`, `:8000`):**
+  - `/api/health`: `UP` (`schemesSeeded: 96`, `chunksIndexed: 97`, `officesSeeded: 35`); `/health`: `UP` (`chunks_indexed: 97`); `/api/transparency`: `totalSchemes: 96`, `totalChunksIndexed: 97`.
+  - Catalog & filters: all `96` schemes verified mojibake-free (`????` count = `0`), including all 8 new Central/Odisha slugs and category filter queries across 6 core categories.
+  - Deterministic rules & conflicts: Odisha farmer evaluation returned `13` eligible schemes (`kalia-odisha`, `pm-kisan`, `shree-anna-abhiyan-odisha`, `pmsby`, `pmjjby`, `niramaya-odisha`, etc.) with `KALIA` / `PM-KISAN` mutual-exclusion conflict surfaced; `Maharashtra` farmer returned `kalia-odisha=NOT_ELIGIBLE`; Odisha student never placed `ayushman-bharat-pmjay` in `ELIGIBLE` and every `ELIGIBLE` item satisfied `status == TRUE`.
+  - Citizen Kit PDF export (`25,491` bytes `%PDF-`), Odia guest chat (`/api/chat/guest`, zero `????`), and frontend SSR HTML + dark-mode CSS (`#0b1120`, `#334155`, `featured-schemes-strip`, `Audited ✓`, `Languages (22+EN)`) all verified cleanly (`ALL LIVE E2E CHECKS PASSED!`).

@@ -1,6 +1,7 @@
 package com.sahayai.core.scheme;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -161,6 +162,7 @@ public class SchemeSeedLoader implements ApplicationRunner {
         log.info("Scheme seed loader complete: {} new schemes inserted, {} existing schemes backfilled (total in seed: {})", inserted, enriched, entries.size());
     }
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record SeedEntry(
             String slug,
             Map<String, String> name,

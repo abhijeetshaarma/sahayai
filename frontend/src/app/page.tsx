@@ -75,6 +75,7 @@ import { HouseholdDrawer } from "@/components/HouseholdDrawer";
 import { SharePlanModal } from "@/components/SharePlanModal";
 import { ReportIssueModal } from "@/components/ReportIssueModal";
 import { RuleLedgerModal } from "@/components/RuleLedgerModal";
+import { CategorySchemesDrawer } from "@/components/CategorySchemesDrawer";
 import {
   AppTrackerStatus,
   CHECKED_DOCS_EVENT,
@@ -303,6 +304,12 @@ export default function HomePage() {
     open: false,
     slug: null,
   });
+  const [activeCategoryDrawer, setActiveCategoryDrawer] = useState<{
+    id: string;
+    categoryFilter: string;
+    label: string;
+    defaultQuery: string;
+  } | null>(null);
 
   const [quickFormOpen, setQuickFormOpen] = useState(false);
   const [qfAge, setQfAge] = useState("22");
@@ -610,7 +617,12 @@ export default function HomePage() {
 
   const handleLifeStageClick = (chip: LifeStageCategoryChip) => {
     setSelectedIntentCategory(chip.categoryFilter);
-    void sendMessage(chip.queryTemplate(stateScope));
+    setActiveCategoryDrawer({
+      id: chip.id,
+      categoryFilter: chip.categoryFilter,
+      label: chip.label,
+      defaultQuery: chip.queryTemplate(stateScope),
+    });
   };
 
   const submitFeedback = async (turnId: string, messageId: string | null | undefined, helpful: boolean) => {
@@ -887,10 +899,10 @@ export default function HomePage() {
               Guided 30-Second Quick-Fill (Deterministic Rule Check)
             </span>
             <span className="text-[11px] text-slate-500">
-              Scope: {stateScope || "All India"} (change via dropdown above)
+              Scope synced with State/UT &amp; deterministic rule engine
             </span>
           </div>
-          <div className="grid gap-2.5 sm:grid-cols-5">
+          <div className="grid gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
             <label className="space-y-1">
               <span className="font-semibold text-slate-700">Age</span>
               <input
@@ -912,6 +924,22 @@ export default function HomePage() {
                 <option value="female">Female</option>
                 <option value="male">Male</option>
                 <option value="other">Other</option>
+              </select>
+            </label>
+            <label className="space-y-1">
+              <span className="font-semibold text-slate-700">State / UT</span>
+              <select
+                data-testid="quick-form-state-select"
+                value={stateScope}
+                onChange={(e) => handleStateScopeChange(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500"
+              >
+                <option value="">All India (Central)</option>
+                {INDIA_STATES_AND_UTS.map((st) => (
+                  <option key={st} value={st}>
+                    {st}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="space-y-1">
@@ -1005,7 +1033,7 @@ export default function HomePage() {
                 type="button"
                 data-testid="clear-local-data-btn"
                 onClick={handleClearGuestData}
-                className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 font-medium text-slate-600 ring-1 ring-slate-200 hover:bg-rose-50 hover:text-rose-700"
+                className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-2.5 py-1 font-medium text-slate-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
               >
                 <Trash2 className="h-3 w-3" />
                 Clear Local Data
@@ -1042,6 +1070,83 @@ export default function HomePage() {
             ))}
           </div>
 
+          {/* Featured Schemes Quick-Check Strip */}
+          <div
+            data-testid="featured-schemes-strip"
+            className="mt-4 rounded-2xl border border-slate-200/90 bg-white/95 p-3.5 shadow-2xs"
+          >
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-emerald-700">
+                <Sparkles className="h-3.5 w-3.5" />
+                Featured Flagship Schemes — 1-Click Eligibility Check
+              </div>
+              <span className="text-[11px] text-slate-500">
+                Central + Odisha flagship welfare programs
+              </span>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
+              {[
+                {
+                  slug: "pm-kisan",
+                  name: "PM-KISAN",
+                  scope: "Central · Farmers",
+                  benefit: "₹6,000 / year",
+                },
+                {
+                  slug: "pm-vidyalaxmi",
+                  name: "PM-Vidyalaxmi",
+                  scope: "Central · Students",
+                  benefit: "3%–100% Interest Subsidy",
+                },
+                {
+                  slug: "ayushman-bharat-pmjay",
+                  name: "Ayushman Bharat PM-JAY",
+                  scope: "Central · Health",
+                  benefit: "₹5 Lakh / family cover",
+                },
+                {
+                  slug: "subhadra-yojana-odisha",
+                  name: "SUBHADRA",
+                  scope: "Odisha · Women",
+                  benefit: "₹10,000 / year",
+                },
+                {
+                  slug: "kalia-odisha",
+                  name: "KALIA",
+                  scope: "Odisha · Farmers",
+                  benefit: "₹4,000 / year + Cover",
+                },
+                {
+                  slug: "pm-vishwakarma",
+                  name: "PM Vishwakarma",
+                  scope: "Central · Artisans",
+                  benefit: "₹15k Toolkit + 5% Loan",
+                },
+              ].map((feat) => (
+                <div
+                  key={feat.slug}
+                  className="flex flex-col justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 text-xs"
+                >
+                  <div>
+                    <div className="font-bold text-slate-900">{feat.name}</div>
+                    <div className="text-[10px] font-medium text-slate-500">{feat.scope}</div>
+                    <div className="mt-1 text-[11px] font-semibold text-emerald-700">
+                      {feat.benefit}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    data-testid={`test-scheme-${feat.slug}`}
+                    onClick={() => setRuleLedgerState({ open: true, slug: feat.slug })}
+                    className="w-full rounded-lg bg-[#059669] px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#047857] dark:bg-[#10b981] dark:text-slate-950"
+                  >
+                    Test Eligibility
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
           {/* 3-Column Trust & Audited Sources + Life-Stage Intent Grid (Vertically Balanced) */}
           <div
             data-testid="quick-explore-grid"
@@ -1064,19 +1169,21 @@ export default function HomePage() {
                   </div>
                   <div className="rounded-xl bg-slate-100 p-2">
                     <div className="text-base font-extrabold text-slate-800">23</div>
-                    <div className="text-[10px] font-medium text-slate-600">22 Scheduled + EN</div>
+                    <div className="text-[10px] leading-tight font-medium text-slate-600">
+                      Languages (22+EN)
+                    </div>
                   </div>
                 </div>
 
                 <div
                   data-testid="recently-audited-sources"
-                  className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50/80 p-2.5"
+                  className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/80 p-3"
                 >
-                  <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-slate-600">
-                    <FileCheck2 className="h-3 w-3 text-emerald-600" />
-                    Recently Audited Official Sources
+                  <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-700">
+                    <FileCheck2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                    <span>Recently Audited Official Sources</span>
                   </div>
-                  <div className="grid grid-cols-2 gap-1.5 text-[11px]">
+                  <div className="flex flex-col gap-1.5 text-[11px]">
                     {[
                       { file: "pm-vidyalaxmi.pdf", slug: "pm-vidyalaxmi" },
                       { file: "pmay-urban.pdf", slug: "pmay-urban" },
@@ -1087,10 +1194,12 @@ export default function HomePage() {
                         key={src.slug}
                         type="button"
                         onClick={() => setRuleLedgerState({ open: true, slug: src.slug })}
-                        className="flex items-center justify-between gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-left font-medium text-slate-700 hover:border-emerald-300 hover:bg-emerald-50"
+                        className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-left font-medium text-slate-700 hover:border-emerald-300 hover:bg-emerald-50"
                       >
-                        <span className="truncate">{src.file}</span>
-                        <span className="shrink-0 text-[10px] font-bold text-emerald-700">✓</span>
+                        <span className="break-all">{src.file}</span>
+                        <span className="shrink-0 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                          Audited ✓
+                        </span>
                       </button>
                     ))}
                   </div>
@@ -2048,7 +2157,29 @@ export default function HomePage() {
         initialSlug={ruleLedgerState.slug}
         lang={lang}
         profile={profileSnapshot}
+        onRunEligibilityCheck={(schemeName) => {
+          const query = stateScope
+            ? `Am I eligible for ${schemeName} in ${stateScope}? Please check my eligibility.`
+            : `Am I eligible for ${schemeName}? Please check my eligibility.`;
+          void sendMessage(query);
+        }}
         onClose={() => setRuleLedgerState({ open: false, slug: null })}
+      />
+
+      <CategorySchemesDrawer
+        category={activeCategoryDrawer}
+        stateScope={stateScope}
+        lang={lang}
+        checkedDocs={checkedDocs}
+        onCheckEligibility={(queryText) => {
+          setActiveCategoryDrawer(null);
+          void sendMessage(queryText);
+        }}
+        onInspectRule={(slug) => {
+          setActiveCategoryDrawer(null);
+          setRuleLedgerState({ open: true, slug });
+        }}
+        onClose={() => setActiveCategoryDrawer(null)}
       />
 
       <ReportIssueModal

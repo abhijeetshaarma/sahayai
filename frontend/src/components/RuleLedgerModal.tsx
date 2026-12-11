@@ -31,6 +31,7 @@ interface RuleLedgerModalProps {
   lang: string;
   profile: Record<string, unknown>;
   chatSources?: ChatSource[];
+  onRunEligibilityCheck?: (schemeName: string) => void;
   onClose: () => void;
 }
 
@@ -46,6 +47,7 @@ export function RuleLedgerModal({
   initialSlug,
   lang,
   profile,
+  onRunEligibilityCheck,
   onClose,
 }: RuleLedgerModalProps) {
   const [transparency, setTransparency] = useState<TransparencyReport | null>(null);
@@ -306,13 +308,28 @@ export function RuleLedgerModal({
               </a>
             )}
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg bg-[#059669] px-4 py-1.5 font-semibold text-white hover:bg-[#047857]"
-          >
-            Close
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {onRunEligibilityCheck && (activeScheme || evalItem) && (
+              <button
+                type="button"
+                data-testid="rule-ledger-test-eligibility-btn"
+                onClick={() => {
+                  onClose();
+                  onRunEligibilityCheck(title);
+                }}
+                className="rounded-lg bg-[#059669] px-4 py-1.5 font-semibold text-white hover:bg-[#047857] dark:bg-[#10b981] dark:text-slate-950"
+              >
+                Test Full Eligibility →
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg border border-slate-300 bg-white px-4 py-1.5 font-semibold text-slate-700 hover:bg-slate-100"
+            >
+              Close
+            </button>
+          </div>
         </div>
       </div>
     </div>
